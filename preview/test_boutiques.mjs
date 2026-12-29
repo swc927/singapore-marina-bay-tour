@@ -53,7 +53,7 @@ for(const n of recent){
  assert(evidence({name:n}).note.length>42,n)
 }
 const videos=new Set(),refs=Object.values(films).flat();
-assert.equal(Object.keys(films).length,130);
+assert.equal(Object.keys(films).length,132);
 for(const name of new Set([...Object.keys(films),...Object.keys(angles)])){
  assert(data.some(r=>r.name===name),name);
  const gallery=angles[name];
@@ -67,8 +67,8 @@ for(const name of new Set([...Object.keys(films),...Object.keys(angles)])){
    assert(by&&note,name);videos.add(url.split('&')[0])
  }
 }
-assert.equal(videos.size,159);
-assert.equal(refs.length,217);
+assert.equal(videos.size,162);
+assert.equal(refs.length,220);
 assert.equal(refs.filter(v=>v.viewed).length,9);
 // Both banks have equal lighting for equal, mirrored lamp and furniture positions.
 const bake=displayLight();

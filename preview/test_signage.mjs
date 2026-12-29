@@ -44,8 +44,16 @@ for(const [name,s] of plan){
  assert(u.cell.value.equals(uv)&&u.porcelain.value===+!!m.colour);
  const eye=gallery.entrance(name).position;
  const normal=new Vector3(0,0,1).applyQuaternion(panel.quaternion);
- assert(normal.dot(eye.clone().sub(panel.position))>4&&panel.position.z===s.z,name);
- assert(panel.position.y-s.y>3.5&&panel.position.y-s.y<4.5);
+ assert(normal.dot(eye.clone().sub(panel.position))>4,name);
+ const mount={'Ray-Ban':[.965,2.836,0,.46],'Crocs':[1.145,2.117,-2.55,.343],'Clé de Peau Beauté':[.452,3.052,0,.471]}[name];
+ if(mount){
+   const [d,y,z,limit]=mount;
+   assert(panel.position.distanceTo(new Vector3(s.x+s.dir*d,s.y+y,s.z+s.dir*z))<1e-6,name);
+   assert(h<=limit,name)
+ }else{
+   assert(panel.position.z===s.z,name);
+   assert(panel.position.y-s.y>3.5&&panel.position.y-s.y<4.5)
+ }
  gallery.update(0,eye,.8);assert(panel.visible&&u.late.value===.8);
  gallery.update(0,eye.clone().add(new Vector3(0,0,98)),0);
  assert(!panel.visible&&u.late.value===0)

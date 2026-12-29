@@ -3,8 +3,6 @@
 import * as T from 'three';
 import {wharfPoint} from './wharf.js';
 
-import fernData from '../.cache/scans/ferns.json' with {type:'json'};
-
 export function scanGeometry(data){
   const g=new T.BufferGeometry();
   for(const [k,attribute,n] of [['p','position',3],['n','normal',3],['uv','uv',2],['i','index',1]]){
@@ -15,7 +13,7 @@ export function scanGeometry(data){
   return g
 }
 
-export function plantWharf(scene,resources={}){
+export function plantWharf(scene,resources,fernData){
  const group=new T.Group();scene.add(group);group.name='Promenade | palms and border planting';
  const v=(...a)=>new T.Vector3(...a),Y=v(0,1,0),tau=2*Math.PI;
  let seed=2024;

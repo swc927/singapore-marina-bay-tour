@@ -1,13 +1,11 @@
 // Plant scans from Poly Haven, see SCANS.md. The species, spacing and size
 // here are representative. Keep the actual arrival and bridge paths clear.
 import * as T from 'three';
-import pachira from '../.cache/scans/pachira.json' with {type:'json'};
-import ferns from '../.cache/scans/ferns.json' with {type:'json'};
 import {arrivalBeds,arrivalBorder} from './arrival.js';
 import {scanGeometry} from './palms.js';
 import {linkBeds} from './sandsapproach.js';
 
-export function plantHotel(scene,resources){
+export function plantHotel(scene,resources,{ferns,pachira}){
  const collection=new T.Group();collection.name='Hotel planting';scene.add(collection);
  function sample(name,color=false){
    const t=resources[name+'_1k.jpg']?.clone();

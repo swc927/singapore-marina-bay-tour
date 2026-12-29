@@ -270,50 +270,139 @@ export function clothiers({name},kit){
    }
  }
  function sport(){
-   room(white,0xd9d3c5,white);
+   const khaki=0xb39b7b, graphite=0x2e3033;
+   function cap(x,y,z,c=white){
+     // Shallow arch across the brim and thin contrasting piping at its edge.
+     p(x,y+.037,z,.202,.064,.179,c);
+     o(x,y+.064,z,.204,.137,.181,c);
+     p(x,y+.136,z,.02,.009,.016,c);
+     for(let i=-2;i<=2;i++){
+       const Z=z+.031*i,Y=y+.024-.0035*i*i,angle=-.205*i;
+       b(x-.119,Y,Z,.148-.013*i*i,.008,.035,c,'silk',0,0,angle);
+       b(x-.119,Y-.007,Z,.15-.013*i*i,.006,.035,ink,'silk',0,0,angle)
+     }
+   }
+   function poloTop(x,y,z,c,thick){
+     const D=thick ? .211 : .089,half=.5*D,edge=c===green?white:c;
+     r(x,y,z,D,.596,.44,c);
+     o(x,y+.221,z,D+.012,.207,.514,c);
+     p(x,y+.318,z,.169,.056,.192,c);
+     for(const s of sides){
+       const tilt=-s*.331;
+       p(x,y+.169,z+s*.257,D*.879,.256,.146,c,'silk',0,0,tilt);
+       o(x,y+.263,z+s*.221,D*.874,.118,.149,c);
+       p(x,y+.064,z+s*.292,D*.893,.024,.15,edge,'silk',0,0,tilt);
+       p(x,y+.047,z+s*.298,D*.89,.012,.15,c,'silk',0,0,tilt);
+       b(x-half-.015,y+.276,z+s*.071,.044,.107,.091,c,'silk',0,0,-s*.557);
+       b(x-half-.036,y+.274,z+s*.105,.008,.101,.012,edge,'silk',0,0,-s*.557)
+     }
+     b(x-half-.007,y+.163,z,.021,.216,.045,c);
+     if(c!==graphite)for(let i=0;i<3;i++)o(x-half-.021,y+.231-i*.071,z,.012,.015,.015,graphite);
+     for(const s of sides){
+       b(x-half+.007,y-.253,z+s*.189,.016,.084,.016,c,'silk',0,0,s*.117);
+       if(c===green)p(x,y+.087,z+s*.286,D*.895,.009,.15,ink,'silk',0,0,-s*.331)
+     }
+   }
+   function figure(x,y,z,c,pants,withCap=false){
+     p(x,y+.019,z,.449,.032,.513,smoke,metal);
+     r(x,y+.917,z,.202,.189,.349,pants);
+     for(const s of sides){
+       const Z=z+s*.104;
+       shoe(x,y+.035,Z,ink);
+       p(x,y+.356,Z,.156,.469,.141,pants);
+       p(x,y+.158,Z,.159,.028,.144,pants);
+       p(x,y+.735,Z,.177,.412,.162,pants);
+       b(x-.078,y+.344,Z,.009,.339,.011,pants);
+       b(x-.09,y+.715,Z,.01,.339,.011,pants);
+       // Upper arm, forearm, wrist and palm on a shop display form.
+       p(x,y+1.171,z+s*.31,.095,.263,.099,white,'silk',0,0,-s*.106);
+       o(x-.031,y+.947,z+s*.323,.099,.318,.092,white,'silk',0,-.215);
+       o(x-.062,y+.771,z+s*.325,.093,.143,.067,white)
+     }
+     p(x,y+1.55,z,.12,.185,.129,white);
+     o(x,y+1.693,z,.192,.256,.161,white);
+     poloTop(x,1.233+y,z,c,true);
+     if(withCap)cap(x,y+1.74,z)
+   }
+   function fold(x,y,z,c,n=3){
+     for(let i=0;i<n;i++){
+       const X=x+.013*sin(i);
+       b(X,y+i*.046+.023,z,.356,.044,.304,c);
+       p(X-.176,y+i*.046+.023,z,.046,.296,.047,c,'silk',0,0,PI*.5)
+     }
+     for(const s of sides)
+       b(x+.094,y+.011+n*.046,z+.044*s,.093,.024,.059,c,'silk',s*.54)
+   }
+   room(0xf3ead9,0xe7dbc5,white);
+   // Recessed band over an asymmetric line of fixtures.
+   b(3.391,4.281,0,5.706,.343,5.879,0xdcbe97,wood);
    for(const s of sides){
-     const z=s*2.522;
-     b(3.482,4.288,z,6.364,.31,.152,ink,metal);
-     glow(3.481,4.12,z,6.325,.099);
-     base(3.321,s*4.263,6.288,.805,3.442);
-     b(3.396,.134,4.268*s,6.238,.206,.875,ink,metal);
-     b(3.396,3.399,4.268*s,6.238,.103,.875,ink,metal);
-     glow(3.396,3.332,4.113*s,6.172,.164);
-     for(let i=0;i<4;i++)b(.257+i*2.064,1.75,3.872*s,.036,3.314,.067,ink,metal);
-     for(let i=0;i<3;i++){
-       const x=1.286+i*2.064;
-       rail(s,x,1.905,1.868,9,[green,ink,white,navy,white],steel);
-       for(const h of [.662,2.209]){
-         b(x,h,4.219*s,1.987,.058,.677,smoke,metal);
-         if(h>2)for(const j of [-1,0,1])stacks(x+j*.513,h+.03,s*4.146,i===1?green:navy,4);
-         else for(let j=-1;j<=1;j++)shoe(x+.518*j,h+.03,4.191*s,j===1?white:ink)
+     glow(3.392,4.259,s*3.061,5.842,.184);
+     glow(3.392+s*2.968,4.257,0,.183,6.194);
+     for(let j=0;j<4;j++){
+       p(1.231+j*1.41,4.086,s*2.431,.138,.058,.138,ink,metal);
+       p(1.221+j*1.41,4.047,s*2.431,.106,.022,.106,white,lit)
+     }
+     const Z=s*4.223;
+     base(3.361,Z,6.213,.91,3.742);
+     b(3.361,.176,Z,6.207,.293,.856,0xc5ab82,wood);
+     b(3.361,3.566,Z,6.207,.124,.817,ink,metal);
+     glow(3.361,3.471,Z,6.203,.162);
+     for(let j=0;j<4;j++){
+       const X=.284+j*2.043;
+       b(X,1.878,Z-s*.381,.041,3.326,.076,ink,metal);
+       b(X,1.878,Z+s*.414,.044,3.326,.046,ink,metal)
+     }
+     for(let j=0;j<3;j++){
+       const X=1.29+j*2.043;
+       rail(s,X,1.934,1.829,j===1?6:8,s<0?[white,white,graphite,khaki,ink]:[graphite,ink,green,green,white],steel);
+       for(const h of [.665,2.173]){
+         b(X,h,Z,1.919,.049,.742,0xccbca5,wood);
+         if(h>2){
+           glow(X,h-.048,Z-s*.251,1.733,.048);
+           for(const k of sides)fold(X+k*.344,h+.028,Z,j===1?green:graphite,3)
+         }else for(const k of sides)shoe(X+k*.335,h+.026,Z,k>0?ink:white)
        }
      }
-     const X=s<0?2.09:3.673;
-     base(X,z,1.816,1.604,1.293);
-     for(const h of [.138,.913]){
-       b(X,h,z,1.793,.061,1.59,ink,metal);
-       for(const t of sides)for(const u of sides)
-         stacks(X+.437*t,h+.032,z+.38*u,t===u?green:u>0?ink:white)
+   }
+   // Two staggered displays keep the walking line clear.
+   for(const s of sides){
+     const x=s<0?1.788:4.084,z=s*2.386;
+     base(x,z,1.776,1.598,1.322);
+     for(const h of [.162,.896]){
+       b(x,h,z,1.739,.061,1.561,0xbda986,wood);
+       for(const t of sides)for(const u of sides){
+         if(h>.5&&t===-1&&s===-1)cap(x+.39*t,h+.033,z+.384*u);
+         else fold(x+.412*t,h+.033,z+.378*u,t===u?green:u>0?graphite:white,h>.5?2:3)
+       }
      }
      for(const t of sides)for(const u of sides)
-       p(X+t*.832,.478,z+u*.728,.039,.899,.039,steel,metal);
-     const x=s<0?3.988:1.658;
-     base(x,z,1.106,1.546,2.104);
-     b(x,.111,z,1.102,.168,1.543,ink,metal);
-     for(const t of sides)form(x,.196,z+t*.373,t===s?green:white,t===s?navy:ink,'sport')
+       p(x+t*.832,.478,z+u*.728,.041,.899,.041,ink,metal);
+     const X=s<0?4.217:1.682;
+     base(X,z,1.223,1.546,2.181);
+     b(X,.111,z,1.207,.168,1.54,ink,metal);
+     b(X,.204,z,1.206,.024,1.54,smoke,metal);
+     for(const u of sides)figure(X+u*.164,.217,z+u*.373,u===s?green:graphite,u===s?ink:khaki,s===1&&u===1)
    }
-   base(6.081,0,1.044,7.332,3.618);
+   base(6.061,0,1.125,7.411,3.814);
+   b(6.476,1.951,0,.343,3.791,7.312,0xb7a98e,wood);
    for(let j=-2;j<=2;j++){
-     const z=j*1.426;
-     b(6.493,1.961,z,.299,3.787,1.406,j===0?ink:0xe1e3df);
-     b(6.104,2.79,z,.042,.031,1.312,ink,metal);
-     hang(6.104,2.777,z,[ink,navy,green,white,green][j+2],1.18,true);
-     for(const h of [.336,1.082]){
-       b(6.012,h,z,.742,.053,1.326,ink,metal);
-       for(const t of sides)stacks(5.998,h+.027,z+t*.285,t===1?green:white,5)
+     const z=j*1.428;
+     b(6.262,1.947,z,.108,3.658,1.395,j===0?ink:0xebdec4,stone);
+     b(6.015,2.727,z,.042,.031,1.334,ink,metal);
+     for(const s of sides)b(6.102,2.727,z+s*.611,.222,.034,.034,ink,metal);
+     p(6.017,2.669,z,.018,.14,.017,steel,metal);
+     for(const s of sides)
+       b(6.013,2.556,z+s*.114,.054,.033,.246,oak,wood,0,0,s*.297);
+     poloTop(6.015,2.255,z,[graphite,white,green,graphite,white][j+2],false);
+     for(const h of [.366,1.137]){
+       b(5.943,h,z,.806,.051,1.379,ink,metal);
+       for(const t of sides){
+         if(h>1&&j%2)shoe(5.899,h+.027,z+t*.264,t>0?white:ink);
+         else fold(5.901,h+.027,z+t*.258,t>0?green:white,3)
+       }
      }
-     glow(6.068,3.41,z,.343,1.237)
+     glow(6.042,3.422,z,.339,1.213)
    }
  }
  if(name==='BOSS Green')sport();

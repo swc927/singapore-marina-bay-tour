@@ -1,6 +1,6 @@
 # Sailing off Marina Barrage
 
-Choose **Sail** to board offshore. With the skyline ahead, the yacht starts on a northwesterly course. W and S increase and decrease the speed setting. Hold S to stop. Use A and D to steer, release to hold course, drag to look around and press V to switch between deck and chase views. The arrow keys also work. A change of course or breeze changes speed, heel and sail trim. The readout gives heading clockwise from north and speed in knots. When **Turn back** appears, hold a turn until the bow points away from the limit. You can still steer at rest.
+Choose **Sail** to board offshore. With the skyline ahead, the yacht starts on a northwesterly course. W and S increase and decrease the speed setting. Hold S to stop. Use A and D to steer, release to hold course, drag to look around and press V to switch between deck and chase views. The arrow keys also work. Hold W to fill the sails, then switch on Breeze. Press V to watch the bow lift. To see the old wake persist, switch back to chase view, turn for two seconds and release. A change of course or breeze changes speed, heel and sail trim. The readout gives heading clockwise from north and speed in knots. When **Turn back** appears, hold a turn until the bow points away from the limit. You can still steer at rest.
 
 ## Evidence and interpretation
 
@@ -10,6 +10,10 @@ The [BENETEAU First 27 SE specifications and sailing photographs](https://www.be
 
 ## Implementation
 
-[Sailing](sailing.js) creates the hull, rig and wake on first use. The animated visitor stands in the aft cockpit. The long wave trains in [swell.js](swell.js) set the vertical motion and the differences in surface heights across the boat set pitch and roll. Transparent wake strips follow the smaller waves. They model nearby turbulence and curve with the helm. The simulated easterly wind, assisted turns, sail response, lights and wake are illustrative. Steering remains available into the wind for sightseeing.
+[Sailing](sailing.js) creates the hull, rig and wake on first use. The animated visitor stands in the aft cockpit. The long wave trains in [swell.js](swell.js) set the vertical motion and the differences in surface heights across the boat set pitch and roll. [Wake](wake.js) records the sailed path at 34 cm intervals. In front, the ribbon follows the moving hull. Farther aft, the samples remain in world space. The fragment shader combines the spreading shoulders, broken foam, stern turbulence and fading eddies. Bow droplets follow short arcs. These surfaces use the short waves as well as the swell. Foam fades with age and decays after braking.
+
+The cockpit now has a stern ladder, lifebuoy, instrument panels, coiled sheets, moving tackle and linked rudders. Camber changes as the sail passes through a tack. Corner reinforcement, seams and wrinkles follow the fabric. Planing assistance raises the bow at speed and reduces the turn rate. In a fixed-step run at 325° with W held, the boat reached 13.7 knots in ordinary wind and 16.2 with Breeze. The numbers are game settings, not a measured polar for the [First 27 SE](https://www.beneteau.com/en-us/first-se-heritage/first-27-se). Its maker describes a light planing hull, carbon rig, square-top mainsail and twin rudders.
+
+The visitor uses the existing idle animation. Her hands do not track the tiller. The simulated easterly wind, assisted turns, sail response, lights and wake are illustrative. Steering remains available into the wind for sightseeing.
 
 Run `node preview/test_sailing.mjs` and `node preview/test_water.mjs`. Check the launch and deck views, a turn, braking, speed after a turn, the breeze control, night lighting and a return to land. The static model archive excludes this runtime feature.

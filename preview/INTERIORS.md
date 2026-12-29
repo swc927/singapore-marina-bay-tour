@@ -1,14 +1,29 @@
 # Inside The Shoppes
 
-[Explore Bacha Coffee](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.14.0&start=Bacha%20Coffee) · [Find a shop, its photographs and videos](https://swc927.github.io/singapore-marina-bay-tour/walks.html) · [Compare the in-game views](https://github.com/swc927/singapore-marina-bay-tour/releases/download/v1.14.0/13-Shops.html)
+[Explore Bacha Coffee](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.15.0&start=Bacha%20Coffee) · [Find a shop, its photographs and videos](https://swc927.github.io/singapore-marina-bay-tour/walks.html) · [Compare the in-game views](https://github.com/swc927/singapore-marina-bay-tour/releases/download/v1.14.0/13-Shops.html)
 
-Open **Store guide** while shopping. The **13 redesigned shops** filter selects this release’s six enclosed shops and seven open displays. Use **Start here** to change starting points or **Walk here** for a continuous route. Use W to cross the threshold, drag to look in any direction, then step to one side with A or D. Press V to change cameras. Opening a reference on a publisher’s site leaves the game in place.
+Open **Store guide** while shopping. The **13 redesigned shops** filter selects the earlier group of six enclosed shops and seven open displays. Use **Start here** to change starting points or **Walk here** for a continuous route. Use W to cross the threshold, drag to look in any direction, then step to one side with A or D. Press V to change cameras. Opening a reference on a publisher’s site leaves the game in place.
 
 ## What the references establish
 
-The 245 names come from a directory snapshot. The 237 venue references include older configurations, pop-ups, window views, galleries that mix branches and partial views. A reference might show just one cabinet. Each of the 243 gallery studies uses an individual selection of finishes, fixtures and products in a compressed space. Some use related layouts and shared meshes. Examples include brass-trimmed tea tins, perfume atomisers, camera lenses, shoe straps, shirt rails and watch links. All are modelled examples. Displays, brightness, inventory, room dimensions, signage and paths are approximate. No interiors were scanned.
+The 245 names come from a directory snapshot. The 240 venue references include older configurations, pop-ups, window views, galleries that mix branches and partial views. A reference might show just one cabinet. Each of the 243 gallery studies uses an individual selection of finishes, fixtures and products in a compressed space. Some use related layouts and shared meshes. Examples include brass-trimmed tea tins, perfume atomisers, camera lenses, shoe straps, shirt rails and watch links. All are modelled examples. Displays, brightness, inventory, room dimensions, signage and paths are approximate. No interiors were scanned.
 
-## What changed in v1.14.0
+## Eight further studies in v1.15.0
+
+| Destination | Evidence and limits |
+|---|---|
+| [Clé de Peau Beauté](VANITIES.md) | Three Astique photos captioned MBS inform the gold grid, facets, counters and tester lighting. |
+| [Ray-Ban](ISLANDS.md) | Two public walk previews show the suspended red logo, uprights, side racks and portrait panels. The illustrated panels in the game feature modelled glasses. |
+| [Crocs](ISLANDS.md) | One mall walk preview shows the green lintel above two illuminated bays. The side and rear racks are inferred. |
+| [ActionCity Plus](ISLANDS.md) | Four playback positions in the 2025 clip show the canopy, circular shelf marker, cartons and lighting. The collaboration can change. |
+| [Tom Ford Beauty](VANITIES.md) | Seasonal preview images show compact cases, lipsticks and mirrored steps. |
+| [Creed](VANITIES.md) | Brand photos inform the flasks, ribbons, seals and tray. |
+| [AHKAH](ISLANDS.md) | Product photos inform the diamond bands and earrings. |
+| [BOSS Green](CLOTHIERS.md) | Catalog views inform the polos, caps, trousers and display figures. |
+
+The first three above have venue photographs or a clearly identifiable video preview as their primary source. Five retain product references. A YouTube preview does not establish a playback timestamp. The last four have no verified permanent room view. The links in the guide open external references. All displays are original, simplified geometry. There is no complete filmed circuit of these eight units in the evidence.
+
+## Earlier work in v1.14.0
 
 | Study | Evidence used in the model |
 |---|---|
@@ -17,13 +32,13 @@ The 245 names come from a directory snapshot. The 237 venue references include o
 | [La Prairie](VANITIES.md) | Two photographs of the B2-K2 activation. For Clé de Peau Beauté, Tom Ford Beauty and Creed, product evidence is stronger than room evidence. |
 | [ActionCity Plus, Crocs, AHKAH, Ray-Ban](ISLANDS.md) | Product photographs. ActionCity Plus also uses frames of the illuminated canopy, cases, carton stacks and shelves. |
 
-The guide counts the primary image or page for each entry. Eight of these thirteen links lead to product imagery. Video and supplementary references are listed separately. Seven K units now have free-standing counters and an open front. Shared partitions were removed at four boundaries. The timber and glass arcade behind the counters is an interpretation of the compressed district. The game preserves the earlier directory snapshot and estimated positions.
+The guide counts the primary image or page for each entry. In v1.14.0 eight of these thirteen links led to product imagery. Video and supplementary references are listed separately. Seven K units now have free-standing counters and an open front. Shared partitions were removed at four boundaries. The timber and glass arcade behind the counters is an interpretation of the compressed district. The game preserves the earlier directory snapshot and estimated positions.
 
-The guide includes 330 gallery photo positions for 167 businesses and 17 supplementary source links. Photo numbers reflect the sequence at review and can change. Gallery captions and assignment to a branch can be unreliable. For example, the LAC gallery also shows a GNC fascia and the Jasons Deli gallery includes a Cold Storage view. Use the LAC-signed and Jasons-signed frames. All new photographs and YouTube footage remain on their publishers’ sites.
+The guide includes 330 gallery photo positions for 167 businesses and 22 supplementary source links. Photo numbers reflect the sequence at review and can change. Gallery captions and assignment to a branch can be unreliable. For example, the LAC gallery also shows a GNC fascia and the Jasons Deli gallery includes a Cold Storage view. Use the LAC-signed and Jasons-signed frames. All new photographs and YouTube footage remain on their publishers’ sites.
 
 ## Video evidence
 
-The expanded video index has 217 citations to 159 distinct YouTube videos covering 130 businesses. A single mall walk may cover several doors. Some videos are opening events, restaurant visits or shopping features. Nine samples were inspected in the player. Other entries rely on public titles, chapters and descriptions. The links do not establish full interior coverage or continued availability.
+The expanded video index has 220 citations to 162 distinct YouTube videos covering 132 businesses. A single mall walk may cover several doors. Some videos are opening events, restaurant visits or shopping features. Nine samples were inspected in the player. Other entries rely on public titles, chapters and descriptions. The links do not establish full interior coverage or continued availability.
 
 | Viewed scene | Useful detail |
 |---|---|

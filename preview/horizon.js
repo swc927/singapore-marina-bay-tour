@@ -4,7 +4,10 @@ import {facadeLighting} from './city18.js';
 export const horizonNames=['Office envelopes','Metal roof bays','Lower city buildings','Marina Bay Sands podium'];
 
 export async function readHorizon(data){
- const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+ const bytes=data.startsWith('./')?await fetch(data).then(async r=>{
+   if(!r.ok)throw Error('Unable to load the skyline');
+   return new Uint8Array(await r.arrayBuffer())
+ }):Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0));
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
  const buffer=await new Response(stream).arrayBuffer(),end=new Uint8Array(buffer).indexOf(10);
  const result={};

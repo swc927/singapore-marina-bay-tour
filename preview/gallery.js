@@ -52,6 +52,13 @@ export function retailPlan(records){
  }
  return plan
 }
+// Mount the sign on its photographed fixture. Coordinates in shop space
+// are depth, height, lateral position and maximum artwork dimensions.
+const mounts=new Map([
+ ['Ray-Ban',[.965,2.836,0,2.37,.46]],
+ ['Crocs',[1.145,2.117,-2.55,1.58,.343]],
+ ['Clé de Peau Beauté',[.452,3.052,0,2.39,.471]]
+]);
 function shop(site,kit,detail=false){
  const {x,y,z,dir:s,item,name}=site,turn=s===1?0:PI;
  // Rotate a store (including every display and obstacle) as one rigid unit.
@@ -96,6 +103,21 @@ function shop(site,kit,detail=false){
        for(let j=0;j<22;j++)b(-.039,2.19,d*(4.12+j*.039),.089,4.38,.022,ivory,j%2?'lit':'stone')
      }
    }
+   if(mounts.has(name)){
+     // The room beyond the photographed stand is unknown. Continue the
+     // arcade floor and use restrained cladding behind the open display.
+     const cool=name==='Crocs',pale=name==='Clé de Peau Beauté';
+     for(let j=-3;j<=3;j++){
+       b(6.779,2.272,j*1.42,.087,4.49,1.413,cool?0xe6e4d8:pale?0xe5d9bd:0x392823,pale?'stone':'silk');
+       b(6.724,.091,j*1.42,.036,.169,1.408,pale?brass:steel,'metal')
+     }
+     b(3.396,.019,0,6.752,.002,9.92,pale?0xf7f3df:cool?0xd7d4c8:0x884731,pale?'stone':'timber');
+     if(pale){
+       b(.548,3.055,0,.156,.583,2.527,0x132135,'metal');
+       b(.546,2.752,0,.124,.017,2.419,brass,'metal')
+     }
+     return
+   }
    if(island){
      // Recessed arcade joinery behind the displays. The glass and timber
      // layers stay separate so highlights travel relative to the mullions.
@@ -123,7 +145,8 @@ function shop(site,kit,detail=false){
    }else b(0,4.045,0,.22,1.105,10,color);
    return
  }
- kit.mark(name,x-s*.146,y+4.035,z,heading,tint);
+ const [depth,high,offset,maxWidth,maxHeight]=mounts.get(name)??[-.146,4.035,0];
+ kit.mark(name,x+s*depth,y+high,z+s*offset,heading,tint,maxWidth,maxHeight);
  kit.light.begin(site,scheme);
  furnish(item,{b,block,glow,sign,p:solid(kit.p),r:solid(kit.r),o:solid(kit.o),shade:planar(kit.shade)});
  kit.light.end()
@@ -341,18 +364,47 @@ export function createGallery(plan){
  b(16,-10.85,0,7.32,.2,440,0x2b636b);
  const ripple=canal(group),shine=polish(group);
  const open=new Set(sites.filter(a=>studyOf(a.name).layout==='open').map(a=>[a.x,a.y,a.z].join('/')));
- const kit={...batch,root:group,nearby,open,block,shade,glow,mark:shopSign(group,night,nearby)},built=new Set();
+ const kit={...batch,root:group,nearby,open,block,shade,glow,mark:shopSign(group,night,nearby)},built=new Set(),complete=new Set();
  for(const site of sites)shop(site,kit);
  finish();
  // Keep architectural shells present. Defer illuminated signs, product meshes
  // and casework until the visitor approaches that stretch of the arcade.
- function dress(z){
+ // The inner walls of the side galleries enclose each floor. An eye
+ // looking through a bank of shopfronts cannot see the opposite aisle.
+ // Test all four view rays at the frontage. Reflections across the
+ // horizontal floor have the same horizontal footprint.
+ const eye=V(),ray=V(),inv=new T.Matrix4();
+ function frontage(q,cam){
+   if(!cam||![0,-5,-10].includes(q.y))return;
+   const x=q.x<12.5?7:q.x>19.5?27:null;
+   if(!x)return;
+   const dir=x===7?-1:1;
+   inv.copy(group.matrixWorld).invert();
+   eye.copy(cam.position).applyMatrix4(inv);
+   if((x-eye.x)*dir>5||eye.y<=q.y||eye.y>q.y+3.8)return;
+   for(const u of [-1,1])for(const v of [-1,1]){
+     ray.set(u,v,.5).applyMatrix4(cam.projectionMatrixInverse).applyQuaternion(cam.quaternion).transformDirection(inv);
+     if(dir*ray.x<.28||Math.abs(ray.z/ray.x)>2.1)return
+   }
+   // Leave an extra bay either side, including open-sided stands.
+   const centre=Math.round((eye.z-5)/10)*10+5;
+   for(let z=centre-20;z<=centre+20;z+=10)
+     if(portal(x,q.y,z))return;
+   if(x===7&&q.y===0||x===7&&q.y===-5&&Math.abs(eye.z+19)<20)return;
+   return x
+ }
+ function dress(z,side,y){
    const centre=Math.floor(z/40);
    for(const section of [centre,centre-1,centre+1]){
-     if(built.has(section))continue;
-     built.add(section);
-     for(const site of sites)if(Math.floor(site.z/40)===section)shop(site,kit,true);
-     finish()
+     if(complete.has(section))continue;
+     if(!side)complete.add(section);
+     let changed=false;
+     for(const site of sites){
+       if(built.has(site)||Math.floor(site.z/40)!==section)continue;
+       if(side&&(site.x!==side||site.y!==y||abs(site.z-z)>30+1e-6))continue;
+       built.add(site);shop(site,kit,true);changed=true
+     }
+     if(changed)finish()
    }
  }
  if(typeof document==='undefined')for(const z of slots)dress(z);
@@ -422,6 +474,12 @@ export function createGallery(plan){
    if(q.x>33.9&&q.y< -6)return 'B2M · Mezzanine';
    return q.y<-7?'B2 · Canal level':q.y<-2?'B1 · Galleria':q.x<0?'Bayfront promenade':'L1 · The Shoppes'
  }
- return {group,move,camera,label,entrance,update(dt,q,n){night.value=n;if(q.x> -14)dress(q.z);ripple(dt,q);shine(dt,q);
-   for(const [mesh,z,reach] of nearby)mesh.visible=abs(q.z-z)<(reach??47)}}
+ return {group,move,camera,label,entrance,update(dt,q,n,cam){
+   night.value=n;
+   const side=frontage(q,cam);
+   if(q.x> -14)dress(q.z,side,q.y);
+   ripple(dt,q);shine(dt,q);
+   for(const [mesh,z,reach] of nearby)mesh.visible=abs(q.z-z)<(reach??47);
+   return side
+ }}
 }

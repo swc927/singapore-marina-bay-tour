@@ -64,56 +64,62 @@ export function assembly(root){
    obj.position.set(x,y,z);obj.rotation.y=yaw;root.add(obj);nearby.push([obj,z,85])
  }
  const night={value:0};
+ const geometries={post:new T.CylinderGeometry(.5,.5,1,12),orb:new T.SphereGeometry(.5,10,7),round:new RoundedBoxGeometry(1,1,1,1,.12),box:new T.BoxGeometry()};
+ const small={post:new T.CylinderGeometry(.5,.5,1,8),orb:new T.SphereGeometry(.5,7,5)};
+ const finishes=new Map();
+ function finishMaterial(style){
+   if(finishes.has(style))return finishes.get(style);
+   const lit=style==='lit',ao=style==='ao',glass=style==='glass',metal=style==='metal';
+   const mat=lit||ao?new T.MeshBasicMaterial({map:map(style),transparent:ao,depthWrite:!ao}):
+     new T.MeshStandardMaterial({map:map(style),roughness:glass?.085:metal?.28:style==='floor'?.24:.69,metalness:glass?.38:metal?.58:.04,transparent:glass,depthWrite:!glass,opacity:glass?.21:1});
+   if(lit)mat.color.setRGB(4,3.25,2.05);
+   if(!lit&&!ao){
+     mat.onBeforeCompile=s=>{
+       s.uniforms.late=night;
+       s.vertexShader='varying vec3 arcade;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\narcade=(instanceMatrix*vec4(position,1.)).xyz;');
+       s.fragmentShader='varying vec3 arcade; uniform float late;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+         vec3 q=arcade;
+         float indoor=smoothstep(-1.,3.,q.x);
+         float store=max(1.-smoothstep(6.8,8.2,q.x),smoothstep(26.,27.5,q.x))*smoothstep(-.15,.1,q.x);
+         vec2 spot=mod(q.xz+vec2(.4,.0),vec2(2.,2.5))-vec2(1.,1.25);
+         float arch=exp(-3.*abs(mod(q.y+.6,5.)-4.80));
+         float wall=clamp((abs(q.x-17.)-7.)*.2,0.,1.);
+         float sky=exp(-.058*abs(q.y-4.));
+         float sparkle=exp(-3.7*dot(spot,spot));
+         vec3 warm=vec3(1.,.745,.49)*(.16+.28*store+.24*wall+.29*arch+.44*sparkle);
+         float rise=mod(q.y+.05,5.);
+         float ao=.54+.46*smoothstep(.0,.75,abs(rise-.05));
+         float rim=exp(-6.8*abs(q.x-27.))+.6*exp(-3.*abs(q.x-7.));
+         float floorBand=(1.-step(.08,rise))*step(.015,rise);
+         float base=exp(-3.8*abs(mod(q.z,10.)-5.));
+         float tile=fract(sin(dot(floor(q.xz*.66),vec2(16.62,38.53)))*1481.);
+         float edge=exp(-3.1*min(mod(q.z,10.),10.-mod(q.z,10.)));
+         float litBay=pow(max(0.,.5+.5*cos(q.z*3.14159)),6.)*exp(-2.2*abs(q.x-25.1));
+         float lightPool=exp(-.61*pow(abs(mod(q.z,10.)-5.),2.)-.42*abs(q.x-26.))+litBay;
+         ao=mix(ao,.8+.16*tile-.32*rim-.19*base*wall,floorBand);
+         ao*=1.-.26*edge*store;
+         warm*=.82+.42*lightPool;
+         vec3 indirect=warm+vec3(.25,.203,.17)*store+vec3(.38,.4,.47)*sky*(1.-.91*late);
+         float skylight=.74+.25*cos(q.z*.58)*cos(q.x*.34);
+         float bottom=step(q.y,-1.);
+         outgoingLight*=mix(.67,.47-.26*bottom,indoor)*skylight;
+         outgoingLight+=diffuseColor.rgb*(indirect+vec3(1.,.68,.39)*floorBand*lightPool)*max(indoor,.49*store);
+         float joint=min(mod(q.z,10.),10.-mod(q.z,10.));
+         float floorLight=exp(-1.12*max(0.,rise-.05));
+         float recess=exp(-2.4*min(joint,min(abs(q.x-.33),abs(q.x-33.67))));
+         outgoingLight*=ao*(1.-store*(.21*recess+.15*floorLight));
+         outgoingLight+=vec3(.36,.27,.17)*floorBand*lightPool;
+         #include <opaque_fragment>
+       `)
+       illuminate(s,light)
+     };
+     mat.customProgramCacheKey=()=>'gallery-light-v3'
+   }
+   finishes.set(style,mat);return mat
+ }
  function finish(){
-   const geometries={post:new T.CylinderGeometry(.5,.5,1,12),orb:new T.SphereGeometry(.5,10,7),round:new RoundedBoxGeometry(1,1,1,1,.12),box:new T.BoxGeometry()};
-   const small={post:new T.CylinderGeometry(.5,.5,1,8),orb:new T.SphereGeometry(.5,7,5)};
-   for(const [key,{style,type,items,zone}] of parts){
-     const lit=style==='lit',ao=style==='ao',glass=style==='glass',metal=style==='metal';
-     const mat=lit||ao?new T.MeshBasicMaterial({map:map(style),transparent:ao,depthWrite:!ao}):
-       new T.MeshStandardMaterial({map:map(style),roughness:glass?.085:metal?.28:style==='floor'?.24:.69,metalness:glass?.38:metal?.58:.04,transparent:glass,depthWrite:!glass,opacity:glass?.21:1});
-     if(lit)mat.color.setRGB(4,3.25,2.05);
-     if(!lit&&!ao){
-       mat.onBeforeCompile=s=>{
-         s.uniforms.late=night;
-         s.vertexShader='varying vec3 arcade;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\narcade=(instanceMatrix*vec4(position,1.)).xyz;');
-         s.fragmentShader='varying vec3 arcade; uniform float late;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-           vec3 q=arcade;
-           float indoor=smoothstep(-1.,3.,q.x);
-           float store=max(1.-smoothstep(6.8,8.2,q.x),smoothstep(26.,27.5,q.x))*smoothstep(-.15,.1,q.x);
-           vec2 spot=mod(q.xz+vec2(.4,.0),vec2(2.,2.5))-vec2(1.,1.25);
-           float arch=exp(-3.*abs(mod(q.y+.6,5.)-4.80));
-           float wall=clamp((abs(q.x-17.)-7.)*.2,0.,1.);
-           float sky=exp(-.058*abs(q.y-4.));
-           float sparkle=exp(-3.7*dot(spot,spot));
-           vec3 warm=vec3(1.,.745,.49)*(.16+.28*store+.24*wall+.29*arch+.44*sparkle);
-           float rise=mod(q.y+.05,5.);
-           float ao=.54+.46*smoothstep(.0,.75,abs(rise-.05));
-           float rim=exp(-6.8*abs(q.x-27.))+.6*exp(-3.*abs(q.x-7.));
-           float floorBand=(1.-step(.08,rise))*step(.015,rise);
-           float base=exp(-3.8*abs(mod(q.z,10.)-5.));
-           float tile=fract(sin(dot(floor(q.xz*.66),vec2(16.62,38.53)))*1481.);
-           float edge=exp(-3.1*min(mod(q.z,10.),10.-mod(q.z,10.)));
-           float litBay=pow(max(0.,.5+.5*cos(q.z*3.14159)),6.)*exp(-2.2*abs(q.x-25.1));
-           float lightPool=exp(-.61*pow(abs(mod(q.z,10.)-5.),2.)-.42*abs(q.x-26.))+litBay;
-           ao=mix(ao,.8+.16*tile-.32*rim-.19*base*wall,floorBand);
-           ao*=1.-.26*edge*store;
-           warm*=.82+.42*lightPool;
-           vec3 indirect=warm+vec3(.25,.203,.17)*store+vec3(.38,.4,.47)*sky*(1.-.91*late);
-           float skylight=.74+.25*cos(q.z*.58)*cos(q.x*.34);
-           float bottom=step(q.y,-1.);
-           outgoingLight*=mix(.67,.47-.26*bottom,indoor)*skylight;
-           outgoingLight+=diffuseColor.rgb*(indirect+vec3(1.,.68,.39)*floorBand*lightPool)*max(indoor,.49*store);
-           float joint=min(mod(q.z,10.),10.-mod(q.z,10.));
-           float floorLight=exp(-1.12*max(0.,rise-.05));
-           float recess=exp(-2.4*min(joint,min(abs(q.x-.33),abs(q.x-33.67))));
-           outgoingLight*=ao*(1.-store*(.21*recess+.15*floorLight));
-           outgoingLight+=vec3(.36,.27,.17)*floorBand*lightPool;
-           #include <opaque_fragment>
-         `)
-         illuminate(s,light)
-       };
-       mat.customProgramCacheKey=()=>'gallery-light-v3'
-     }
+   for(const {style,type,items,zone} of parts.values()){
+     const mat=finishMaterial(style);
      const geometry=(zone===null?null:small[type])||geometries[type];
      // Instance-local room ids let a batch span shops without mixing light fields.
      const shape=new T.BufferGeometry();
@@ -124,7 +130,7 @@ export function assembly(root){
      const m=new T.InstancedMesh(shape,mat,items.length);
      if(zone!==null)nearby.push([m,30*zone+15]);
      items.forEach(([a,c],i)=>{m.setMatrixAt(i,a);m.setColorAt(i,c)});
-     m.castShadow=false;m.receiveShadow=!ao&&!lit;
+     m.castShadow=false;m.receiveShadow=style!=='ao'&&style!=='lit';
      m.name='Galleria · '+style;root.add(m)
    }
    parts.clear()

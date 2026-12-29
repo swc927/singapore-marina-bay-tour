@@ -24,14 +24,22 @@ images.lettering='preview/lettering.webp';
 const credits=['three','suncalc'].map(name=>name+'\n'+text('node_modules/'+name+'/LICENSE'));
 credits.push(text('preview/VISITOR-LICENSE.txt'));
 const [source]=(await build({entryPoints:['preview/scene.js'],write:false,bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'inline'})).outputFiles;
+const trees=Object.fromEntries(['ferns','pachira'].map(k=>[k,JSON.parse(text('.cache/scans/'+k+'.json'))]));
 function write(file,m,p){
- const js='const HORIZON='+JSON.stringify(horizon)+';const SKY_MIP='+JSON.stringify('data:image/jpeg;base64,'+skyMip)+';const PHOTOS='+JSON.stringify(p)+';const MODELS='+JSON.stringify(m)+';const COPYRIGHT='+JSON.stringify(credits.join('\n\n'))+';'+source.text;
- fs.writeFileSync(file,text('preview/index.html').replace('/*BUNDLE*/',()=>js.replace(/<\/script/gi,'<\\/script')));
+ const web=file==='dist/site/light.html';
+ const js='const PLANTS='+JSON.stringify(web?'./terrain/plants.json':trees)+';const HORIZON='+JSON.stringify(web?'./models/horizon.bin':horizon)+';const SKY_MIP='+JSON.stringify(web?'./photos/sky.jpg':'data:image/jpeg;base64,'+skyMip)+';const PHOTOS='+JSON.stringify(p)+';const MODELS='+JSON.stringify(m)+';const COPYRIGHT='+JSON.stringify(credits.join('\n\n'))+';'+source.text;
+ // Every route uses the same visitor. Let the browser start the fetch
+ // while parsing the scene. Keep the file edition self-contained.
+ const preload=web?'<link rel="preload" as="fetch" crossorigin href="./models/Visitor.glb">':'';
+ fs.writeFileSync(file,text('preview/index.html').replace('<title>',preload+'<title>').replace('/*BUNDLE*/',()=>js.replace(/<\/script/gi,'<\\/script')));
  console.log(file,fs.statSync(file).size)
 }
 fs.mkdirSync('dist/site/models',{recursive:true});
 fs.mkdirSync('dist/site/photos',{recursive:true});
 fs.mkdirSync('dist/site/terrain',{recursive:true});
+fs.writeFileSync('dist/site/models/horizon.bin',Buffer.from(horizon,'base64'));
+fs.writeFileSync('dist/site/terrain/plants.json',JSON.stringify(trees));
+fs.writeFileSync('dist/site/photos/sky.jpg',Buffer.from(skyMip,'base64'));
 const pairs=(src,convert)=>Object.fromEntries(Object.entries(src).map(([k,path])=>[k,convert(k,path)]));
 const copy=(from,to)=>{fs.copyFileSync(from,'dist/site/'+to);return './'+to};
 write('dist/site/light.html',pairs(models,(k,p)=>copy(p,'models/'+k+'.glb')),

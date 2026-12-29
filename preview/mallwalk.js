@@ -52,10 +52,10 @@ export function createShoppes(plan){
    const p=region(v);
    return p?zone(p).label(inside(p,v)):gallery.label(v)
  }
- function update(dt,q,night){
-   gallery.update(dt,q,night);
+ function update(dt,q,night,cam){
+   const side=gallery.update(dt,q,night,cam);
    for(const p of piers){
-     const visible=abs(q.z-p.z)<74||q.x<0&&q.x> -17&&q.y>-.1;
+     const visible=!side&&(abs(q.z-p.z)<74||q.x<0&&q.x> -17&&q.y>-.1);
      if(!visible&&!zones.has(p))continue;
      const z=zone(p);
      z.group.visible=visible;

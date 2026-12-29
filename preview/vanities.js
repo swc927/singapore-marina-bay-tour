@@ -140,7 +140,7 @@ function prairie({b,p,r,o,base,spot,chair,dais}){
 // Fragrance and colour studies. The 2024 pop-up cover shows a tiered,
 // mirrored display. The K4 fixture plan is illustrative.
 function ford({b,p,r,base,spot,dais}){
- const cocoa=0x29191b,bronze=0xae8460;
+ const cocoa=0x29191b,bronze=0xae8460,champagne=0xdbc098;
  const lip=[0xb21824,0x9c484b,0x7e1837,0xd47369,0xa14b36,0x9f2749];
  const quad=[0xe6c8b7,0xc28b7b,0x8d6655,0x653441,0x332031,0xda9f7c];
  dais(6.15,7.66,0x302e30);
@@ -156,22 +156,64 @@ function ford({b,p,r,base,spot,dais}){
    spot(x,z)
  }
  function flacon(x,y,z,i){
-   const c=[white,black,0xb74860,white][i%4],cap=i%2?bronze:gold;
-   b(x,y+.114,z,.104,.221,.147,c);
-   b(x-.054,y+.116,z,.007,.107,.107,cap,metal);
-   for(let j=-1;j<=1;j++)b(x-.059,y+.116+j*.019,z,.004,.005,j===0?.074:.048,black);
-   b(x,y+.237,z,.084,.034,.092,c);
-   b(x,y+.267,z,.104,.031,.157,c);
-   b(x,y+.291,z,.126,.023,.172,cap,metal)
+   const c=[white,black,0xae4558,gold][i%4];
+   const finish=i===3?metal:'silk',label=i===3?white:i===1?bronze:black;
+   b(x,y+.093,z,.121,.186,.127,c,finish);
+   b(x-.061,y+.092,z,.004,.109,.095,label,metal);
+   for(let j=-1;j<=1;j++)
+     b(x-.065,y+.091+j*.019,z,.004,.004,j?.049:.071,i===3?black:white);
+   b(x,y+.194,z,.087,.017,.091,c,finish);
+   b(x,y+.216,z,.111,.036,.113,c,finish);
+   b(x,y+.251,z,.137,.036,.141,c,finish);
+   b(x,y+.271,z,.115,.005,.119,i?white:gold,metal)
+ }
+ function clearFlacon(x,y,z){
+   b(x,y+.092,z,.094,.183,.168,0xfcdca8);
+   b(x,y+.099,z,.121,.195,.194,white,glass);
+   b(x-.059,y+.099,z,.009,.095,.108,black);
+   for(const j of [-1,0,1])b(x-.065,y+.099+j*.018,z,.004,.005,j?.054:.079,champagne,metal);
+   p(x,y+.239,z,.085,.087,.085,chrome,metal)
  }
  desk(5.12,0,1.44,4.5);
+ // The MBS preview shows a single gold bottle on the lower step, an
+ // asymmetrical group on the next, and a small plinth under the hero scent.
  for(let i=0;i<3;i++){
    const x=4.673+i*.391,y=1.111+i*.243;
    b(x,y-.066,0,.378,.098,4.27,black);
    b(x,y-.004,0,.388,.027,4.301,chrome,metal);
    b(x-.183,y-.062,0,.009,.073,4.27,0xb8c3ce,glass);
    if(i)b(x,y-.217,0,.349,.218,4.196,cocoa);
-   for(let j=-5;j<=5;j++)flacon(x,y+.01,j*.363,i===1?j+5:i===0?0:3)
+   if(i===0){
+     flacon(x,y+.01,-.096,3);
+     flacon(x,y+.01,.747,0)
+   }else if(i===1){
+     clearFlacon(x,y+.01,-.652);
+     flacon(x,y+.01,-.286,0);
+     b(x,y+.076,.121,.265,.132,.268,black,metal);
+     b(x,y+.145,.121,.271,.009,.276,chrome,metal);
+     flacon(x,y+.15,.121,0);
+     flacon(x,y+.01,.512,0)
+   }else{
+     // A lit lightbox retains the silhouette of the campaign display.
+     // The advertising portrait is omitted from the model.
+     b(x+.157,2.328,0,.073,1.518,1.615,black);
+     b(x+.113,2.328,0,.027,1.464,1.549,champagne,lit);
+     b(x+.079,1.666,0,.181,.124,1.201,black,metal);
+     // Study the gold-and-ivory flacon in relief in place of the model photo.
+     b(x+.074,2.246,0,.072,.631,.446,gold,metal);
+     b(x+.034,2.246,0,.019,.376,.331,white);
+     b(x+.074,2.602,0,.064,.104,.262,gold,metal);
+     b(x+.074,2.731,0,.072,.149,.382,champagne,metal);
+     b(x+.074,2.866,0,.073,.133,.483,gold,metal);
+     for(const j of [-1,1])flacon(x+.042,1.729,j*.479,0)
+   }
+   for(const s of [-1,1]){
+     const z=s*1.433;
+     b(x,y+.036,z,.303,.053,.701,black,metal);
+     flacon(x,y+.063,z+.17,i);
+     if(i===0)clearFlacon(x,y+.063,z-.148);
+     else flacon(x,y+.063,z-.17,s>0?1:3)
+   }
  }
  for(const j of [-1,1])spot(5.1,j*1.59,4.45);
  for(const s of [-1,1]){
@@ -194,87 +236,183 @@ function ford({b,p,r,base,spot,dais}){
      b(x,(y+.986)/2,s*2.238,.406,y-.986,1.781,black);
      if(s<0)for(let j=0;j<11;j++){
        const z=s*2.238+(j-5)*.148;
-       b(x,y+.047,z,.052,.094,.056,black);
+       b(x,y+.047,z,.052,.094,.056,i?black:white);
+       b(x-.027,y+.046,z,.005,.073,.043,i?cocoa:gold,metal);
        b(x,y+.096,z,.053,.015,.057,gold,metal);
        p(x,y+.132,z,.041,.066,.041,gold,metal);
        p(x,y+.181,z,.033,.053,.033,lip[(i*5+j)%lip.length])
      }
      else for(let j=-2;j<=2;j++){
-       const z=s*2.238+j*.343;
-       b(x,y+.022,z,.239,.045,.279,cocoa);
-       b(x+.111,y+.144,z,.023,.241,.277,cocoa);
+       const z=s*2.238+j*.343,ivory=i===0;
+       const shell=ivory?white:cocoa;
+       b(x,y+.022,z,.239,.045,.279,shell);
+       b(x+.111,y+.144,z,.023,.241,.277,shell);
        b(x+.098,y+.15,z,.006,.183,.225,chrome,metal);
-       for(let l=0;l<4;l++)b(x-.063+.093*(l%2),y+.048,z+(l<2?1:-1)*.061,.087,.011,.113,quad[(l+i+j+2)%6])
+       p(x+.099,y+.05,z,.019,.234,.019,chrome,metal,0,0,tau/4);
+       b(x-.122,y+.023,z,.009,.019,.064,gold,metal);
+       if(ivory&&Math.abs(j)===1){
+         b(x-.064,y+.048,z,.091,.011,.238,0xc95058);
+         b(x+.036,y+.048,z,.091,.011,.238,0xdec5ae)
+       }else{
+         for(let l=0;l<4;l++)b(x-.063+.093*(l%2),y+.048,z+(l<2?1:-1)*.061,.087,.011,.113,
+           ivory?[0x312026,0xb79680,0x7d4237,0xe6c0a0][l]:quad[(l+i+j+2)%6],l===1?metal:'silk')
+       }
      }
    }
  }
 }
 
+// Three views of Astique Design's MBS kiosk. The open side faces the
+// arcade. Counter offsets leave the guide's centre lane free to x=3.8.
 function peau({b,p,r,o,base,spot,chair,dais}){
- const pearl=0xe9e7e0;
- dais(5.83,7.51,pearl);
- // The Singapore product photography shows tall gold tops, translucent
- // blue serum, navy liquid lip caps and square foundation bottles.
- function serum(x,y,z){
-   p(x,y+.112,z,.092,.223,.092,0x9ecfe7);
-   p(x,y+.112,z,.108,.221,.108,0xadd7ed,glass);
-   p(x,y+.222,z,.105,.019,.105,gold,metal);
-   p(x,y+.281,z,.089,.108,.089,gold,metal);
-   o(x,y+.332,z,.09,.028,.09,gold,metal);
-   p(x,y+.145,z,.096,.012,.096,white)
- }
+ const pearl=0xeee6d6,bronze=0xb48b4d,champagne=0xe3c082;
+ dais(6.21,6.72,pearl);
  const colours=[0xa52c46,0xc14a59,0xfe8392,0xad3544,0xd59774,0xa83c5e];
  const sand=[0xd59f75,0xf9e4cf,0xe9bf91,0xbc866c,0xac6551,0xdfaf87];
+ function serum(x,y,z,scale=1){
+   const w=.068*scale;
+   p(x,y+w,z,w,2*w,w,0xc1dfec);
+   p(x,y+w,z,w*1.12,2*w,w*1.12,0xdbe7ed,glass);
+   p(x,y+2*w,z,w*1.09,w*.16,w*1.09,gold,metal);
+   p(x,y+2.54*w,z,w*.85,w*.93,w*.85,gold,metal);
+   o(x,y+3*w,z,w*.86,w*.22,w*.86,gold,metal);
+   p(x,y+1.06*w,z,w*1.035,.006,w*1.035,white)
+ }
+ // Open brass grid. The long edges span the two illuminated side displays.
+ for(const z of [-3.12,-1.59,1.59,3.12])
+   b(3.47,3.373,z,5.95,.113,.104,bronze,metal);
+ for(const x of [.548,2.394,4.45,6.398])
+   b(x,3.371,0,.106,.125,6.32,bronze,metal);
  for(const s of [-1,1]){
-   const z=s*2.553;
-   base(2.62,z,2.986,1.04);
-   r(2.62,.482,z,2.82,.896,.903,navy);
-   r(2.62,.896,z,2.904,.046,.982,gold,metal);
-   r(2.62,.959,z,2.986,.083,1.04,pearl,stone);
-   for(let j=0;j<29;j++)b(1.308+j*.093,.468,z-s*.461,.045,.744,.028,0x243058);
-   for(let i=0;i<8;i++)b(1.198,.47,z-.311+.089*i,.035,.69,.046,0x354064,metal);
-   b(1.189,.879,z,.021,.027,.801,gold,metal);
-   for(let j=0;j<3;j++)spot(1.672+j*.984,z);
-   for(let j=0;j<2;j++){
-     const x=1.536+2.166*j;
-     p(x,1.404,z,.045,.809,.045,gold,metal);
-     p(x,1.844,z,.831,.078,.831,gold,metal,0,tau/4);
-     p(x-.043,1.844,z,.791,.011,.791,white,lit,0,tau/4);
-     p(x-.054,1.844,z,.719,.014,.719,0xb1c4d0,metal,0,tau/4)
+   const z=2.58*s;
+   base(5.454,2.84*s,2.301,1.52,3.32);
+   b(5.454,1.677,z,1.948,3.273,1.118,pearl,stone);
+   b(5.454,1.68,z,1.96,.011,1.133,bronze,metal);
+   // Square gold light boxes hold a solitary bottle at each end.
+   for(const k of [-1,1]){
+     const x=5.454+k*.985;
+     b(x,1.534,z,.039,.606,.606,bronze,metal);
+     b(x+k*.028,1.534,z,.021,.524,.524,0xffefb2,lit);
+     b(x+k*.092,1.256,z,.148,.038,.551,bronze,metal);
+     serum(x+k*.112,1.275,z,1.48)
    }
-   for(let i=0;i<2;i++)for(let j=0;j<6;j++){
-     const x=1.914+.276*j,t=z+(i-.5)*.315;
-     b(x,1.031,t,.247,.061,.288,white,stone);
-     if(s>0){
-       const h=i?.191:.132;
-       b(x,1.062+h/2,t,.085,h,.084,sand[j]);
-       b(x,1.069+h,t,.091,.023,.09,gold,metal);
-       b(x,1.125+h,t,.092,.092,.091,navy)
-     }else{
-       b(x,1.128,t,.063,.133,.068,colours[(j+3*i)%6]);
-       b(x,1.127,t,.073,.133,.079,white,glass);
-       b(x,1.202,t,.079,.012,.077,gold,metal);
-       b(x,1.269,t,.079,.123,.077,navy)
+   // Upright illuminated product study in place of campaign photographs.
+   b(5.446,1.766,3.156*s,1.397,2.098,.066,bronze,metal);
+   b(5.446,1.766,3.198*s,1.308,2.004,.023,0xffe6af,lit);
+   b(5.446,.784,3.37*s,1.308,.041,.427,bronze,metal);
+   serum(5.446,.805,3.391*s,4.91);
+   for(const x of [.548,2.394,4.45])spot(x,z,3.293)
+ }
+ // The reverse has a clear lower pane and a suspended facet mosaic.
+ base(6.389,0,.123,2.064,3.23);
+ b(6.389,1.672,0,.029,3.231,1.967,0xd9e6ec,glass);
+ for(const s of [-1,1]){
+   b(6.389,1.67,s*.992,.096,3.283,.067,bronze,metal);
+   b(6.389,.086,s*.48,.083,.035,.949,white,lit)
+ }
+ b(6.389,1.993,0,.046,2.132,1.922,chrome,metal);
+ const tile=[0xa9b0b2,0x625957,0xe9e4ce,0xdcd9d4,0x525863,0xefe2bc,0xa3927b];
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+   if(i===0&&j===0)continue;
+   const n=13+i+5*j;
+   b(6.392,1.99+.393*i,.355*j,.067,.303,.303,tile[n%7],metal,.127*(n%3-1),0,tau/8);
+   if(i<2&&j<2)b(6.375,2.188+.393*i,.355*j+.178,.054,.242,.244,tile[(n+3)%7],metal,.09*(n%4-1),0,tau/8)
+ }
+ for(const s of [-1,1]){
+   p(6.389+s*.073,1.99,0,1.007,.045,1.007,0xffd68c,lit,0,tau/4);
+   p(6.389+s*.111,1.99,0,.949,.041,.949,0x925523,metal,0,tau/4)
+ }
+ // Small hanging crystals follow a circular band under the open centre.
+ p(3.787,3.206,0,1.824,.194,1.824,bronze,metal);
+ p(3.787,3.105,0,1.706,.023,1.706,0x342a28,metal);
+ for(let j=0;j<22;j++){
+   const a=j*tau/22,x=3.787+.722*Math.cos(a),z=.722*Math.sin(a);
+   const drop=.134+.052*(j%4);
+   p(x,3.092-drop/2,z,.009,drop,.009,chrome,metal);
+   for(let k=0;k<3;k++)b(x,3.085-drop+k*.053,z,.034,.042,.034,j%3?chrome:white,k===0&&j%4===0?lit:metal,a,tau/8,0)
+ }
+ // Dark rug, consultation table, halo mirror and seat.
+ p(3.969,.037,0,2.758,.014,2.867,navy);
+ base(4.555,0,1.303,2.263,.93);
+ b(4.621,.469,0,1.021,.862,1.874,black);
+ for(const s of [-1,1]){
+   b(4.061,.51,s*.876,.157,.843,.116,white,stone);
+   r(4.036,.77,s*.382,.125,.128,.791,navy);
+   p(3.968,.756,.381*s,.022,.023,.022,gold,metal,0,tau/4)
+ }
+ b(4.555,.929,0,1.303,.081,2.263,white,stone);
+ p(4.584,1.257,-.336,.042,.57,.042,champagne,metal);
+ p(4.584,1.54,-.336,.596,.056,.596,gold,metal,0,tau/4);
+ p(4.548,1.54,-.336,.565,.018,.565,white,lit,0,tau/4);
+ p(4.531,1.54,-.336,.511,.018,.511,chrome,metal,0,tau/4);
+ chair(4.5,-1.489,-1,navy,bronze);
+ b(4.278,.987,.569,.383,.033,.787,navy);
+ for(let i=0;i<4;i++)serum(4.256,1.004,.281+i*.192,.95+.057*i);
+ base(5.788,0,.493,.493,.669);
+ p(5.788,.662,0,.464,.067,.464,black);
+ for(const s of [-1,1])for(const k of [-1,1])
+   p(5.788+s*.133,.336,k*.133,.024,.597,.024,bronze,metal);
+ // Two outward-facing stations have warm underlighting and black tester decks.
+ function station(x,z,angle){
+   const rotated=angle!==0;
+   base(x,z,rotated?2.082:.985,rotated?.985:2.082,1.896);
+   const c=Math.cos(angle),s=Math.sin(angle);
+   function box(u,y,v,w,h,d,col,m){
+     b(x+u*c+v*s,y,z-u*s+v*c,w,h,d,col,m,angle)
+   }
+   box(0,.529,0,.953,.979,2.045,pearl,stone);
+   box(-.478,.472,.652,.036,.874,.735,bronze,metal);
+   box(-.493,.917,-.331,.015,.038,1.325,0xffecb3,lit);
+   box(-.483,.966,0,.054,.044,2.051,black);
+   box(0,1.069,0,.956,.116,2.072,black,metal);
+   box(.362,1.451,-.157,.101,.646,1.633,black);
+   box(.304,1.451,-.157,.024,.575,1.562,white,lit);
+   for(let j=0;j<3;j++){
+     box(.273,1.448,-.68+.52*j,.038,.532,.443,j===1?bronze:pearl);
+     box(.237,1.421,-.68+.52*j,.035,.359,.174,j===1?navy:champagne,metal)
+   }
+   for(let j=0;j<2;j++){
+     const u=-.33+.299*j,h=1.163+.099*j;
+     box(u,h-.021,-.16,.302,.041,1.662,rotated?black:white);
+     if(j)box(u,h-.085,-.16,.287,.089,1.619,black);
+     for(let i=0;i<9;i++){
+       const v=-.863+i*.175;
+       if(!rotated&&i<6)serum(x+u,h,v+z,.95+.18*((i+j)%3));
+       else if(rotated&&j===0){
+         box(u,h+.048,v,.046,.096,.054,colours[i%6]);
+         box(u,h+.048,v,.061,.097,.062,white,glass);
+         box(u,h+.103,v,.059,.012,.064,gold,metal);
+         box(u,h+.159,v,.058,.101,.065,navy)
+       }else{
+         box(u,h+.083,v,.068,.166,.085,sand[i%6]);
+         box(u,h+.174,v,.073,.026,.093,gold,metal);
+         box(u,h+.221,v,.078,.069,.091,navy)
+       }
      }
    }
-   chair(2.6,z-s*.983,-s,navy,gold)
  }
- const x=5.337;
- base(x,0,1.923,1.923);
- for(const [i,w,h] of [[0,1.897,.87],[1,1.244,.193],[2,.822,.215]]){
-   const y=[.035,.905,1.098][i];
-   p(x,y+h/2,0,w,h,w,i?white:navy);
-   p(x,y+h-.04,0,w+.011,.034,w+.011,gold,metal);
-   p(x,y+.027,0,w+.01,.027,w+.01,white,lit);
-   const n=[15,9,5][i];
-   for(let j=0;j<n;j++)serum(x+(w-.221)/2*Math.sin(tau*j/n),y+h,(w-.221)/2*Math.cos(tau*j/n))
+ station(.983,2.183,0);
+ station(2.936,-2.607,-tau/4);
+ for(const x of [1.907,3.959]){
+   b(x,1.683,-3.121,.062,3.303,.065,bronze,metal);
+   base(x,-3.121,.075,.072,3.31)
  }
- for(let j=0;j<7;j++){
-   const a=j*tau/7;
-   spot(x+Math.cos(a),Math.sin(a),4.45)
- }
+ b(2.936,2.652,-3.09,1.982,1.084,.075,bronze,metal);
+ b(2.936,2.652,-3.049,1.877,.991,.029,0xdac5a1,stone);
+ b(2.936,2.692,-3.136,1.881,.918,.023,0xf3dec4,stone);
+ for(let i=0;i<2;i++)for(let j=0;j<3;j++)
+   b(2.477+i*.313,2.681+(j-1)*.238,-3.156,.276,.216,.024,sand[3*i+j]);
+ b(3.331,2.541,-3.166,.187,.429,.044,colours[1]);
+ b(3.331,2.925,-3.166,.204,.339,.047,navy)
+ // The small gold-framed front stand displays one bottle.
+ base(.933,-2.427,.833,.863,1.473);
+ b(.933,.523,-2.427,.833,.983,.863,bronze,metal);
+ b(.933,1.03,-2.427,.842,.056,.877,black);
+ b(.933,1.093,-2.427,.506,.073,.659,white,lit);
+ b(1.123,1.378,-2.427,.065,.619,.666,champagne,metal);
+ b(1.075,1.378,-2.427,.041,.547,.596,white,lit);
+ serum(.887,1.131,-2.427,1.44)
 }
-
 // Consultation, wrapping and the Aventus flask are supported. The cabinet
 // arrangement, finishes, seats and light placements remain interpretive.
 function creed({b,p,r,o,base,spot,chair}){
@@ -290,24 +428,40 @@ function creed({b,p,r,o,base,spot,chair}){
    for(let j=0;j<19;j++)b(.346+j*.352,1.176,s*4.676,.056,2.208,.055,0x54301d,wood);
    for(let j=0;j<3;j++)spot(1.465+j*2.017,s*2.678,4.441)
  }
- function flask(x,y,z){
-   // Curved glass shoulders above the black wrap. A tapered stack
-   // approximates the flared cap with the gallery's shared cylinder mesh.
-   p(x,y+.092,z,.087,.169,.164,0xc4ad75);
-   p(x,y+.089,z,.103,.163,.193,white,glass);
-   o(x,y+.168,z,.1,.061,.18,0xe5d4af);
-   p(x,y+.101,z,.104,.114,.191,black);
-   b(x-.052,y+.094,z,.006,.049,.099,white);
-   b(x-.056,y+.092,z,.003,.006,.056,black);
-   p(x,y+.211,z,.059,.04,.064,chrome,metal);
-   for(let j=0;j<3;j++)p(x,y+.239+j*.017,z,.061+.008*j,.02,.06+.009*j,black)
+ function flask(x,y,z,variant=0){
+   // White band, dark band and gold bottle have different necks and caps.
+   const imperial=variant===2,band=imperial?gold:variant?white:black,ink=variant?brass:white;
+   const cap=variant?gold:black,finish=imperial?metal:'silk';
+   p(x,y+.092,z,.087,.169,.164,imperial?gold:0xc4ad75,finish);
+   p(x,y+.089,z,.103,.163,.193,imperial?gold:white,imperial?metal:glass);
+   o(x,y+.168,z,.1,.061,.18,imperial?gold:0xe5d4af,finish);
+   p(x,y+.087,z,.104,.112,.191,band,finish);
+   p(x,y+.018,z,.106,.019,.198,imperial?gold:0xece0ce,finish);
+   b(x-.053,y+.091,z,.006,.051,.099,ink);
+   b(x-.058,y+.092,z,.003,.006,.057,variant?white:black);
+   p(x,y+.211,z,.059,.04,.064,variant?gold:chrome,metal);
+   for(let j=0;j<3;j++)
+     p(x,y+.239+j*.017,z,.061+.008*j,.02,.06+.009*j,cap,variant?metal:'silk')
  }
  function gift(x,y,z,w,c){
-   b(x,y+w*.38,z,w*.73,w*.76,w,c);
-   b(x,y+w*.766,z,w*.77,w*.115,w*1.03,c);
-   b(x,y+w*.825,z,.047,.004,w,brass,metal);
-   b(x,y+w*.41,z,w*.79,w*.837,.043,brass,metal);
-   for(const s of [-1,1])o(x,y+w*.875,z+s*.043,.061,.041,.106,brass,metal,0,0,-s*.265)
+   // Off-centre ribbon and a circular white seal on the pale gift box.
+   const ribbon=c===green?gold:black;
+   b(x,y+w*.376,z,w*.824,w*.752,w,c);
+   b(x,y+w*.764,z,w*.86,w*.118,w*1.03,c);
+   b(x,y+w*.823,z-w*.263,w*.882,.008,w*.131,ribbon);
+   b(x-w*.436,y+w*.414,z-w*.263,.011,w*.83,w*.131,ribbon);
+   p(x+w*.185,y+w*.842,z-w*.263,w*.212,.012,w*.212,white);
+   b(x-w*.418,y+w*.378,z+w*.124,.015,w*.264,w*.291,brass,metal)
+ }
+ function vialSet(x,y,z,n){
+   b(x,y+.012,z,.23,.024,.146*n+.063,chrome,metal);
+   for(let k=0;k<n;k++){
+     const v=z+.146*(k-(n-1)*.5);
+     p(x,y+.112,v,.043,.176,.043,0xefce9d);
+     p(x,y+.115,v,.054,.179,.054,white,glass);
+     p(x,y+.23,v,.051,.062,.051,black);
+     b(x-.025,y+.117,v,.005,.051,.019,0x41251b)
+   }
  }
  base(6.282,0,.816,9.147,3.88);
  b(6.557,2.233,0,.246,4.435,9.515,green);
@@ -329,8 +483,15 @@ function creed({b,p,r,o,base,spot,chair}){
      b(5.846,y,z,.021,.051,1.652,brass,metal);
      b(5.984,y+.574,z,.045,.034,1.504,white,lit);
      if(j===0||Math.abs(j)===1&&i<2){
-       for(let n=-2;n<=2;n++)flask(6.113,y+.036,z+n*.291)
-     }else for(let n=-1;n<=1;n++)gift(6.087,y+.036,z+n*.449,.353,(i+n)%2?cream:green)
+       const n=i===2?2:1;
+       for(let t=-n;t<=n;t++)flask(6.113,y+.036,z+t*(n===2?.285:.393),(i+j+3)%3)
+     }else if(i===1){
+       vialSet(6.089,y+.036,z,5)
+     }else{
+       gift(6.087,y+.036,z-.403,.429,i===2?green:white);
+       gift(6.087,y+.036,z+.329,.34,white);
+       if(i===0)gift(6.087,y+.317,z+.329,.286,green)
+     }
    }
  }
  const z=-2.678;
@@ -340,15 +501,23 @@ function creed({b,p,r,o,base,spot,chair}){
    p(x,.468,z,.321,.881,.409,oak,wood);
    p(x,.084,z,.587,.113,.682,brass,metal);
    chair(x+.045,z+.978,1,green,brass);
-   b(x,1.035,z,.606,.031,.48,green);
+   r(x,1.035,z,.606,.031,.48,chrome,metal);
+   for(const m of [-1,1]){
+     b(x,1.058,z+m*.218,.528,.027,.031,brass,metal);
+     b(x+m*.278,1.058,z,.028,.027,.381,brass,metal)
+   }
    flask(x-.126,1.051,z);
    p(x+.126,1.138,z,.103,.174,.103,white,glass);
    for(let i=-2;i<=2;i++)b(x+.126,1.228,z+i*.021,.012,.309,.019,white,'silk',0,0,i*.121)
  }
+ vialSet(2.71,1.02,z,3);
  base(2.652,2.69,2.063,1.64);
  b(2.652,.551,2.69,1.853,1.014,1.442,green);
  b(2.652,1.073,2.69,2.063,.101,1.64,oak,wood);
  b(2.652,.991,2.69,1.914,.062,1.504,brass,metal);
  for(let i=0;i<3;i++)gift(2.322,1.124,2.211+i*.481,.441,i%2?green:cream);
- for(let i=0;i<3;i++)p(3.071,1.221,2.39+i*.313,.212,.191,.212,[white,brass,green][i])
+ for(let i=0;i<3;i++){
+   p(3.071,1.221,2.39+i*.313,.212,.191,.212,[black,brass,green][i]);
+   p(3.071,1.317,2.39+i*.313,.105,.005,.105,cream)
+ }
 }

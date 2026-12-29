@@ -70,9 +70,9 @@ const fragmentShader=`
  }`;
 
 export function shopSign(root,night,nearby){
- return (name,x,y,z,yaw,tint)=>{
+ return (name,x,y,z,yaw,tint,maxWidth=6.84,maxHeight)=>{
    const entry=marks[name],ratio=entry.w/entry.h;
-   const h=Math.min(ratio<3?.87:.75,6.84/ratio),w=h*ratio;
+   const h=Math.min(maxHeight??(ratio<3?.87:.75),maxWidth/ratio),w=h*ratio;
    const ink=new T.Color(tint);
    const material=new T.ShaderMaterial({
      uniforms:{sheet:{value:sheet()},cell:{value:region(entry)},metres:{value:new T.Vector2(w,h)},

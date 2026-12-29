@@ -59,3 +59,27 @@ assert(sail.position.distanceTo(stop)>8);
 sail.exit();
 assert.equal(visitor.focus.intensity,0);
 console.log('Sailing passed. Course, speed, tacking, offshore boundary, recovery, waves, cameras and character reset checked.');
+
+// Timed speed and wake checks use the original heading in a steady breeze.
+water.material.uniforms.gust.value=1;
+sail.enter();tick('KeyW',60);
+const knots=()=>parseFloat(sail.status.split('·').pop());
+const cruise=knots();assert(cruise>12&&cruise<17);
+water.material.uniforms.gust.value=1.58;tick('KeyW',45);
+const fast=knots();assert(fast>cruise+1&&fast<20);
+const track=scene.getObjectByName('Keel track and bow waves').geometry;
+const centre=i=>new T.Vector3().fromBufferAttribute(track.attributes.position,i*21+10);
+const ahead=centre(0).sub(centre(21)).setY(0).normalize();
+tick('KeyA',17);
+const newBow=centre(0).sub(centre(21)).setY(0).normalize();
+const oldWater=centre(78).sub(centre(108)).setY(0).normalize();
+assert(newBow.angleTo(ahead)>.45&&oldWater.angleTo(ahead)<.04,'foam should retain the previous course');
+const rudder=boat.getObjectByName('Rudder port');
+assert(Math.abs(rudder.rotation.y)>.1);
+assert.equal(rudder.rotation.y,boat.getObjectByName('Rudder starboard').rotation.y);
+tick('KeyS',138,1);
+assert.equal(knots(),0);
+assert.equal(scene.getObjectByName('Bow spray').visible,false);
+for(let i=0;i<track.attributes.track.count;i++)assert(track.attributes.track.getZ(i)<.001);
+sail.exit();
+console.log('Straight course',cruise,'kn, Breeze',fast,'kn. Turn history, rudders, spray and foam decay passed.');

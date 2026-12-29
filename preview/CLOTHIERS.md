@@ -16,7 +16,18 @@ The [Grandwork portfolio](https://www.grandwork.com.sg/project-detail/dolce-gabb
 
 ## BOSS Green · B2-15
 
-The [MBS directory](https://www.marinabaysands.com/shopping/boss-green.html) confirms golf and leisure wear. The [BOSS locator](https://www.hugoboss.com/tn/en/boss-store-2-bayfront-avenue-b2-15-singapore/) matches the unit but serves a generic menswear image. Its pale room, dark framed fixtures, display forms and coves informed an illustrative display. The [green cotton piqué product views](https://www.hugoboss.com/sg/en/cotton-pique-polo-shirt-with-logo-details/hbeu50469055_320.html) show a short button placket, tipped collar and cuff stripes, modelled on the central shirts. The layout, product availability and exact lighting here remain unverified. The other BOSS branch in the mall has separate evidence.
+The [MBS directory](https://www.marinabaysands.com/shopping/boss-green.html) identifies this menswear unit and its golf and leisure focus. The [BOSS locator](https://www.hugoboss.com/tn/en/boss-store-2-bayfront-avenue-b2-15-singapore/) confirms the address. Its shared menswear photograph informs the pale floor, dark uprights and recessed lighting in this illustrative bay. The display tables, light positions, colours of the fixtures and stock on sale at B2-15 remain unverified.
+
+The following brand photographs were examined for product construction. The US [golf collection](https://www.hugoboss.com/us/boss-men-golf-apparel/) supplies styling references only. No catalogue image is in the game.
+
+| Reference | Detail to inspect |
+| --- | --- |
+| [Green cotton piqué polo, Singapore](https://www.hugoboss.com/sg/en/cotton-pique-polo-shirt-with-logo-details/hbeu50469055_320.html) | Three exposed buttons, a tipped collar and striped sleeves on the display forms. |
+| [Dark grey wool-blend polo](https://www.hugoboss.com/us/wool-blend-slim-fit-polo-shirt-with-concealed-placket/hbna50569904_010.html) | Concealed buttons, dark collar and plain cuffs on the contrasting shirts. |
+| [Slim-fit trousers](https://www.hugoboss.com/us/slim-fit-pants/hbna50534303_334.html) | Tan-toned cloth in the photo, pressed legs and narrow hems above dark shoes. The catalogue colour name is light green. |
+| [Contrast-trim cap](https://www.hugoboss.com/us/cotton-twill-cap-with-contrast-trim-and-embroidered-logo/hbna50492716_100.html) | Front and angled views show a white crown with a top button and a curved bill edged in black. Look at the low front table and the right mannequin. |
+
+The far right of [this Visit Bayfront photograph](https://assets.visitbayfront.com/78217/6d55b67ddb.jpg) of [Bacha Coffee at B2-13/14](https://visitbayfront.com/shop/bacha-coffee-fashion-avenue-at-the-shoppes-at-marina-bay-sands) shows part of a lime-coloured sign behind a pillar. The lettering and date cannot be checked, so the image was excluded as evidence of the BOSS Green fit-out. The mall also has a separate BOSS shop at B2M-222.
 
 ## Walking video leads
 

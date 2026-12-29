@@ -53,6 +53,29 @@ function jewellery({b,p,o,r,footprint}){
      o(x-.069,yy,z,.009,.011,.009,white)
    }
  }
+ // Diamond face on the forward half of a narrow, open gold band.
+ function tina(x,y,z){
+   for(let i=0;i<14;i++){
+     const a=i*Math.PI/7,px=x-.019*Math.cos(a),pz=z+.019*Math.sin(a);
+     b(px,y+.005,pz,.003,.009,.0089,gold,metal,a);
+     if(Math.cos(a)>0)o(px-.002,y+.007,pz,.0035,.005,.005,white,metal)
+   }
+ }
+ // A single asymmetric threader on a velvet paddle. The right tail
+ // ends in a smooth post, the left in a line of small, faceted stones.
+ function earring(x,z){
+   b(x,1.039,z,.042,.031,.105,gold,metal);
+   r(x,1.117,z,.019,.158,.091,0x302936);
+   b(x-.011,1.16,z,.003,.002,.025,steel,metal);
+   for(const t of both){
+     const l=t===1?.081:.044;
+     b(x-.012,1.16-l*.5,z+.012*t,.002,l,.002,steel,metal)
+   }
+   b(x-.012,1.066,z+.012,.003,.026,.003,steel,metal);
+   for(let i=0;i<9;i++){
+     o(x-.014,1.113-i*.005,z-.012,.005,.006,.006,white,metal)
+   }
+ }
  function casework(x,z,w,d,h,open){
    footprint(x,z,w,d,h+.4);
    b(x,.078,z,w,.093,d,gold,metal);
@@ -84,10 +107,11 @@ function jewellery({b,p,o,r,footprint}){
      }
      if(j%2===0)b(cx+dx,1.237,z,.333,.012,.014,warm,lit,theta);
      r(cx+dx,.989,z,.207,.071,.221,j===0?0x303035:silk);
-     for(let k=-1;k<=1;k++){
-       const tx=cx+dx+k*.048;
-       p(tx,1.034,z,.033,.018,.033,gold,metal);
-       o(tx,1.05,z,.016,.014,.016,white)
+     if(j%2)earring(cx+dx,z);
+     else{
+       tina(cx+dx-.032,1.025,z);
+       r(cx+dx+.049,1.041,z,.065,.028,.078,cream);
+       tina(cx+dx+.049,1.055,z)
      }
    }
    casework(5.04,s*2.84,.77,1.27,.953,true);
@@ -105,12 +129,52 @@ function jewellery({b,p,o,r,footprint}){
  }
 }
 
-function eyewear({b,p,r,o,footprint}){
- const red=0xc91f2b,charcoal=0x212429,ice=0xf3faf6;
- function glasses(x,y,z,i){
-   const pilot=i%3!==1;
-   const frame=pilot?(i%2?gold:steel):black;
-   const lens=[0x273926,0x232830,0x675044,0x345466][i%4];
+function eyewear(kit){
+ const {b,p,r,o,footprint}=kit;
+ const red=0x921932,charcoal=0x17171c,ice=0xf3faf6;
+ // From both the arcade and the frontal approach, the upper truss is open.
+ for(const s of both){
+   const z=s*2.145;
+   for(const x of [1.01,5.36]){
+     b(x,1.623,z,.096,3.192,.096,charcoal,metal);
+     if(x>5)footprint(x,z,.125,.125,3.22)
+   }
+   b(3.185,3.16,z,4.437,.132,.094,charcoal,metal);
+   b(3.185,3.118,z-.506*s,4.348,.061,.062,charcoal,metal);
+   for(const x of [1.19,2.188,3.187,4.184,5.18]){
+     b(x,3.118,z-.247*s,.038,.039,.513,charcoal,metal);
+     p(x,3.017,z-.506*s,.105,.142,.105,charcoal,metal);
+     p(x,2.939,z-.506*s,.082,.014,.082,ice,lit)
+   }
+   // Corner lightboxes use raised product shapes in place of ad portraits.
+   const c=s*1.812;
+   footprint(.971,c,.204,.797,1.697);
+   b(.971,.862,c,.19,1.67,.795,charcoal,metal);
+   b(.871,.861,c,.015,1.596,.721,s===1?0xb8d5ae:0xc6dcef);
+   b(.861,.338,c,.013,.43,.721,red);
+   for(const t of both){
+     b(.859,.969,c+t*.342,.013,1.316,.012,ice,lit);
+     const q=c+t*.147;
+     o(.845,1.08,q,.024,.211,.254,gold,metal,0,0,.27*t);
+     o(.833,1.08,q,.015,.195,.239,s===1?0x21362d:0x3b2c22,metal,0,0,.27*t)
+   }
+   for(const h of [1.111,1.173])b(.841,h,c,.01,.012,h>1.16?.205:.088,gold,metal)
+ }
+ for(const x of [1.01,3.185,5.36]){
+   b(x,3.16,0,.091,.132,4.289,charcoal,metal);
+   b(x,2.836,0,.068,.519,2.612,red,metal);
+   b(x,2.566,0,.073,.016,2.565,0xffbdac,lit)
+ }
+ // A rack uses local depth and width. Rotate all merchandise with its rack.
+ function side(t){
+   const turn=fn=>(x,y,z,w,h,d,c,m,a=0,roll=0,tilt=0)=>
+     fn(3.185-t*z,y,t*x,w,h,d,c,m,a-t*Math.PI/2,roll,tilt);
+   return {b:turn(b),o:turn(o),r:turn(r)}
+ }
+ function glasses({b,o,r},x,y,z,i){
+   const brow=i%6===0,pilot=i%3!==1;
+   const frame=pilot?(brow||i%2?gold:steel):black;
+   const lens=brow?0x875938:[0x273926,0x232830,0x675044,0x345466][i%4];
    const centre=y+.026;
    for(const s of both){
      const u=z+s*.036;
@@ -121,6 +185,11 @@ function eyewear({b,p,r,o,footprint}){
        r(x,centre,u,.011,.048,.066,frame);
        b(x-.004,centre,u,.009,.037,.054,lens,metal)
      }
+     if(brow){
+       b(x-.008,centre+.021,u,.008,.011,.066,0x112920,undefined,0,0,.075*s);
+       b(x-.007,centre+.012,z+s*.066,.01,.017,.009,0x112920);
+       for(const h of [.01,.017])o(x-.013,centre+h,z+s*.066,.003,.003,.003,gold,metal)
+     }
      // Highlight at the hinge, folding arm and curved earpiece.
      b(x-.005,centre+.012,z+s*.067,.007,.004,.009,steel,metal);
      b(x+.057,centre+.012,z+s*.066,.116,pilot?.004:.01,.006,frame,metal);
@@ -128,61 +197,48 @@ function eyewear({b,p,r,o,footprint}){
      if(pilot)o(x+.011,centre-.007,z+s*.011,.016,.014,.007,0xddddd4,glass)
    }
    b(x,centre+.006,z,.005,.005,.023,frame,metal);
-   if(pilot)b(x,centre+.02,z,.005,.003,.055,frame,metal);
+   if(pilot&&!brow)b(x,centre+.02,z,.005,.003,.055,frame,metal);
    b(x+.019,y+.011,z,.022,.022,.016,0xc3c4bb,glass)
  }
  for(const s of both){
-   const x=s===1?1.83:2.42,z=s*2.68;
-   footprint(x,z,.872,2.282,1.12);
-   b(x,.102,z,.738,.139,2.175,black);
-   b(x,.533,z,.79,.775,2.2,charcoal,wood);
-   b(x,.91,z,.837,.05,2.243,red);
-   b(x,.952,z,.864,.046,2.279,ice,stone);
-   for(let k=-2;k<=2;k++){
-     b(x-.174,.988,z+k*.39,.279,.026,.299,0xd3cfbe);
-     glasses(x-.224,1.001,z+k*.39,k+4)
+   const local=side(s);
+   footprint(3.185,s*1.913,3.738,.72,1.832);
+   b(3.185,.097,s*1.924,3.655,.127,.612,charcoal,metal);
+   b(3.185,.405,s*1.913,3.72,.498,.703,red,metal);
+   b(3.185,.668,s*1.913,3.735,.043,.718,charcoal,metal);
+   b(3.185,1.26,s*2.186,3.654,1.144,.083,0x332c32);
+   b(3.185,1.841,s*1.928,3.74,.066,.685,charcoal,metal);
+   for(const k of [-1.81,0,1.81]){
+     b(3.185+k,1.253,s*1.922,.043,1.134,.675,charcoal,metal);
+     b(3.185+k,1.248,s*1.568,.013,1.137,.015,ice,lit)
    }
-   // A narrow mirror and a return row of hinged spectacle cases.
-   b(x+.216,1.223,z,.033,.487,.446,black,metal,0,-.115);
-   b(x+.196,1.223,z,.015,.458,.417,0xafbfc5,metal,0,-.115);
-   for(const k of [-2,-1,1,2]){
-     r(x+.172,1.011,z+k*.373,.095,.072,.17,k%2?0x664734:black);
-     b(x+.124,1.019,z+k*.373,.004,.007,.157,0xb48c57)
-   }
-   b(x,3.525,z,.081,.063,2.25,charcoal,metal);
-   for(const k of both)b(x,4.035,z+k*.89,.018,1.002,.018,black,metal);
-   b(x,3.483,z,.057,.018,2.162,white,lit)
- }
- // Two bright frame displays separated by a low service counter.
- for(const s of both){
-   const z=s*2.21;
-   footprint(4.932,z,.763,2.284,2.412);
-   b(4.96,.335,z,.684,.617,2.25,charcoal);
-   b(5.19,1.475,z,.12,1.718,2.18,ice);
-   b(4.936,2.311,z,.721,.167,2.269,red);
-   for(const t of both){
-     b(4.941,1.44,z+t*1.093,.7,1.69,.059,black,metal);
-     b(4.66,1.448,z+t*1.053,.026,1.636,.019,ice,lit)
-   }
-   for(let j=0;j<5;j++){
-     const y=.734+j*.308;
-     b(4.878,y-.018,z,.476,.036,2.135,0xc8cccb,metal);
-     b(4.808,y-.041,z,.021,.007,2.021,white,lit);
-     for(let k=-2;k<=2;k++)glasses(4.752,y,z+k*.407,j+k+6)
+   for(let j=0;j<4;j++){
+     const y=.791+j*.277;
+     b(3.185,y-.018,s*1.873,3.641,.036,.566,0xc8cccb,metal);
+     b(3.185,y-.037,s*1.611,3.631,.009,.02,white,lit);
+     for(let k=0;k<6;k++)glasses(local,1.689,y,(k-2.5)*.59,j+k+2)
    }
  }
- footprint(4.93,0,.768,2.12,1);
- b(4.93,.512,0,.751,.962,2.095,black,wood);
- b(4.93,1.017,0,.768,.052,2.111,red);
- b(4.824,.171,0,.073,.025,2.031,red,lit)
+ // Low service plinth and a shallow tray of open-arm samples at the rear.
+ footprint(4.967,0,.811,2.163,1.128);
+ b(4.967,.512,0,.758,.962,2.121,red,metal);
+ b(4.967,1.017,0,.811,.052,2.163,black,stone);
+ b(4.574,.171,0,.024,.025,2.031,red,lit);
+ for(let k=-2;k<=2;k++){
+   b(4.79,1.054,k*.398,.269,.023,.291,0xd3cfbe);
+   glasses(kit,4.738,1.066,k*.398,k+5);
+   r(5.125,1.079,k*.398,.095,.072,.17,k%2?0x664734:black);
+   b(5.077,1.079,k*.398,.004,.007,.157,0xb48c57)
+ }
 }
 
 function footwear({b,p,o,r,footprint}){
- const mint=0xa4cc4a,ink=0x363e42;
+ const mint=0x89aa66,ink=0x363e42;
  const palette=[0xf8f6ee,0x222223,0xf4adbd,0x414d72,0x93c0cd,0xcabde4,0xf4dfbd,0xc0c0b9];
- function clog(x,y,z,col){
+ function clog(x,y,z,col,band=false){
    // Each upper and sole is an ellipsoid. Dots follow the surface of the toe.
-   o(x,y+.025,z,.308,.056,.132,col);
+   o(x,y+.025,z,.308,.056,.132,band?white:col);
+   if(band)o(x,y+.026,z,.312,.012,.134,ink);
    o(x-.044,y+.047,z,.22,.089,.137,col);
    o(x+.07,y+.047,z,.138,.012,.095,0x474342);
    for(let j=-1;j<=1;j++){
@@ -217,23 +273,50 @@ function footwear({b,p,o,r,footprint}){
    const y=.544+.421*j;
    b(5.212,y-.027,0,.558,.054,4.56,white);
    b(4.971,y-.057,0,.037,.009,4.534,white,lit);
-   for(let k=0;k<6;k++)clog(5.169,y,(k-2.5)*.768,palette[(k+2*j)%palette.length])
+   for(let k=0;k<6;k++)clog(5.169,y,(k-2.5)*.768,palette[(k+2*j)%palette.length],j===2&&k%2===1)
  }
  b(5.223,2.157,0,.767,.141,5.49,ink);
  b(5.213,2.076,0,.641,.021,4.535,white,lit);
  b(4.833,2.147,0,.014,.034,5.487,mint);
  for(const s of both){
-   // Paired sample shoes on stepped stands with a separate fitting bench.
-   const x=1.507,z=2.53*s;
-   footprint(x,z,1.486,1.633,1.18);
-   p(x,.079,z,1.338,.098,1.524,ink);
-   p(x,.461,z,1.287,.69,1.478,white);
-   p(x,.782,z,1.413,.044,1.552,mint);
-   p(x,.846,z,1.482,.084,1.617,white);
-   for(let j=0;j<3;j++){
-     const h=.054+j*.109,q=z+(j-1)*.363;
-     b(x,.888+h/2,q,.413,h,.344,ink);
-     for(const d of both)clog(x,.888+h,q+d*.074,palette[(j+(s===1?3:0))%8])
+   // Pale, two-column end display with the green lintel seen beside adidas.
+   if(s===-1){
+     const x=1.647,z=-2.55,oak=0xddbe95;
+     footprint(x,z,1.125,1.914,2.337);
+     b(x,.101,z,1.125,.144,1.914,white,stone);
+     b(x,.222,z,1.031,.112,1.823,oak,wood);
+     b(x+.309,1.091,z,.139,1.628,1.791,white);
+     b(x,2.117,z,.982,.407,1.829,0x799c66);
+     b(x-.478,1.899,z,.027,.024,1.672,white,lit);
+     for(const k of [-1,0,1]){
+       b(x,1.094,z+k*.881,.968,1.64,.057,oak,wood);
+       b(x-.471,1.097,z+k*.881,.041,1.624,.059,white)
+     }
+     for(const k of both){
+       const v=z+k*.443;
+       b(x+.232,1.081,v,.025,1.587,.822,k===1?0xf6f4da:0xe1eef6);
+       for(const d of both)b(x+.134,1.082,v+d*.391,.019,1.561,.021,white,lit);
+       for(let j=0;j<3;j++){
+         const y=.429+j*.394;
+         b(x-.114,y-.018,v,.635,.036,.818,white);
+         b(x-.388,y-.044,v,.017,.017,.75,warm,lit);
+         clog(x-.167,y,v,palette[(k===1?[1,0,1]:[3,2,4])[j]],j===1)
+       }
+       for(let j=0;j<3;j++)b(x+.21,1.737-j*.054,v,.011,.017,.42-j*.084,0x70654d)
+     }
+   }else{
+     // Paired sample shoes and separate fitting benches are display studies.
+     const x=1.507,z=2.53*s;
+     footprint(x,z,1.486,1.633,1.18);
+     p(x,.079,z,1.338,.098,1.524,ink);
+     p(x,.461,z,1.287,.69,1.478,white);
+     p(x,.782,z,1.413,.044,1.552,mint);
+     p(x,.846,z,1.482,.084,1.617,white);
+     for(let j=0;j<3;j++){
+       const h=.054+j*.109,q=z+(j-1)*.363;
+       b(x,.888+h/2,q,.413,h,.344,ink);
+       for(const d of both)clog(x,.888+h,q+d*.074,palette[(j+(s===1?3:0))%8])
+     }
    }
    footprint(3.46,s*3.29,.61,1.918,.46);
    b(3.46,.205,s*3.29,.527,.346,1.846,0x949a99,metal);
@@ -249,7 +332,7 @@ function collectables({b,p,r,o,footprint}){
  p(2.37,3.078,2.62,1.787,.04,1.787,ink,metal);
  for(const t of both){
    b(2.37,3.046+t*.008,2.62,1.476,.023,.072,white,lit,t*.7854);
-   b(2.37,3.812,2.62+t*.731,.034,1.11,.034,steel,metal)
+   b(2.37,3.89,2.62+t*.731,.034,1.296,.034,steel,metal)
  }
  const colours=[0xf4cb63,0xe5a7b2,0xb8ddcb,0xb1a4cf,0xe45d3c,0x77b5b3];
  // Twelve sealed boxes in three rows. A printed band and raised graphic
@@ -271,8 +354,8 @@ function collectables({b,p,r,o,footprint}){
      b(u-.066,y+.13,v,.004,.032,.032,white,undefined,0,0,.785)
    }
  }
- function plinth(x,z,width,depth,h,tone){
-   footprint(x,z,width,depth,h+.367);
+ function plinth(x,z,width,depth,h,tone,top=h+.367){
+   footprint(x,z,width,depth,top);
    b(x,.091,z,width-.082,.118,depth-.082,ink);
    b(x,.15+(h-.217)/2,z,width-.04,h-.217,depth-.04,tone);
    b(x,h-.0335,z,width,.067,depth,white);
@@ -295,7 +378,7 @@ function collectables({b,p,r,o,footprint}){
      }
      continue
    }
-   plinth(x,z,1.365,1.99,.79,ink);
+   plinth(x,z,1.365,1.99,.79,ink,3.016);
    b(x+.281,.924,z,.572,.268,1.78,blue);
    for(let j=-1;j<=1;j++){
      tray(x-.35,.79,z+j*.607,2+j+s);
@@ -308,14 +391,50 @@ function collectables({b,p,r,o,footprint}){
    }
    b(x,2.964,z,1.36,.103,1.99,ink,metal);
    b(x,2.898,z,.906,.019,1.379,white,lit);
-   b(x,3.641,z,.074,.051,1.97,ink,metal);
-   b(x,3.605,z,.052,.025,1.854,white,lit);
-   for(const t of both)b(x,4.089,z+t*.787,.019,.848,.019,ink,metal)
+   // 0:12. White circular shelf marker with a narrow red border.
+   p(x-.681,2.152,z+.746,.243,.022,.243,0xaf3636,undefined,0,Math.PI/2);
+   p(x-.695,2.152,z+.746,.218,.011,.218,white,undefined,0,Math.PI/2);
+   for(const j of [-1,0,1])b(x-.705,2.152+j*.039,z+.746,.006,.014,j?.093:.151,0xb33232);
+   // 0:27. Outer cartons with their own illustrated front lips, two rows
+   // of small packs above them. 0:48. Yellow cartons under a lit shelf.
+   for(let level=0;level<3;level++){
+     const y=1.485+level*.449;
+     const face=level===1?0xe4a431:0xc7a0a7;
+     const edge=level===1?0xc55f39:0x79586a;
+     b(x,y-.027,z,1.263,.052,1.875,ink,metal);
+     b(x,y+.004,z,1.215,.009,1.83,level===2?white:0xddd8d2,level===2?lit:glass);
+     for(const s of both)b(x+s*.551,y-.063,z,.031,.018,1.769,warm,lit);
+     if(level===2){
+       for(let k=-2;k<=2;k++){
+         const v=z+k*.353;
+         p(x-.218,y+.051,v,.236,.083,.245,white);
+         o(x-.218,y+.196,v,.228,.229,.223,colours[3+k],metal);
+         p(x-.218,y+.19,v,.252,.012,.252,0x695762,metal,0,.313)
+       }
+       continue
+     }
+     for(const s of both){
+       const v=z+s*.448;
+       b(x-.148,y+.056,v,.743,.093,.878,face);
+       for(let j=0;j<2;j++)for(let k=0;k<4;k++){
+         const u=x-.368+j*.235,q=v+(k-1.5)*.209;
+         b(u,y+.225,q,.229,.242,.202,face);
+         b(u,y+.351,q,.228,.014,.204,level===1?0xffcb59:0xb9b5ac);
+         b(u-.041,y+.361,q,.031,.006,.087,edge);
+         if(!j){
+           b(u-.116,y+.282,q,.006,.035,.162,edge);
+           b(u-.116,y+.186,q,.005,.082,.071,white,undefined,0,0,.785)
+         }
+       }
+       b(x-.511,y+.091,v,.029,.165,.872,face);
+       for(let k=-2;k<=2;k++)b(x-.529,y+.094,v+k*.127,.008,.045,.114,edge,undefined,0,0,.29*k)
+     }
+   }
  }
  // Clear topped sample stands use unbranded geometric objects.
  for(const s of both){
    const z=2.739*s;
-   plinth(5.09,z,1.076,1.22,.957,blue);
+   plinth(5.09,z,1.076,1.22,.957,blue,1.666);
    for(const t of both){
      b(5.09+t*.505,1.299,z,.01,.681,1.128,0xc7dbe2,glass);
      b(5.09,1.299,z+t*.564,.998,.681,.01,0xc7dbe2,glass)
@@ -330,7 +449,7 @@ function collectables({b,p,r,o,footprint}){
      p(u,1.103+h,v,.272,.016,.272,gold,metal,0,.45)
    }
  }
- plinth(5.16,0,.881,3.151,.891,salmon);
+ plinth(5.16,0,.881,3.151,.891,salmon,1.957);
  for(let k=-2;k<=2;k++)tray(5.061,.891,k*.598,k+3);
  for(const s of both)r(5.48,1.39,s*1.512,.094,1.021,.094,ink);
  b(5.48,1.905,0,.143,.102,3.19,ink);

@@ -1,4 +1,4 @@
-import {retailDistrict,shoppingGuide,isRetail,onQuay,routes} from './retail.js';
+import {belowGrade,retailDistrict,shoppingGuide,isRetail,onQuay,routes} from './retail.js';
 import {guestFloor,visitorGround} from './guestfloor.js';
 import {createSailing} from './sailing.js';
 import {readHorizon,skyline} from './horizon.js';
@@ -581,6 +581,7 @@ function leaveSpecial(){
  drag=null
 }
 function visit(mode,second=false){
+ if(backdropPending&&!belowGrade(mode))return requestLayer('horizon',()=>visit(mode,second));
  if(autoShow)show('');
  leaveSpecial();keys.clear();circle=stroll=null;
  overview=false;controls.enabled=false;
@@ -707,7 +708,10 @@ $('swim').onclick=()=>{
 };
 function takeOff(){
  if(loading)return;
- if(!cityReady)return requestLayer('city',takeOff);
+ if(!cityReady)return requestLayer('city',beginFlight);
+ beginFlight()
+}
+function beginFlight(){
  if(shopping()){
    locationPicker.value=district.destination==='lobby'?'30':district.destination==='lv'?'3':district.destination==='apple'?'2':'31';
    placeVisitor(true);return
@@ -873,7 +877,6 @@ function frame(now){
  if(aboard()){
    boat.update(dt,keys,nightLevel,waterClock+dt);followShadow()
  }else if(!overview){
-  if(shopping())district.update(dt,visitor.foot,nightLevel);
   if(indoors())accommodation.update(dt,visitor.foot,nightLevel);
   if(stroll&&['KeyW','KeyA','KeyS','KeyD'].some(key=>keys.has(key))){stroll=null;refresh()}
   const guidance=stroll?.steer(visitor.foot,dt);
@@ -882,6 +885,7 @@ function frame(now){
     stroll=null;refresh();notify(msg)
   }
   visitor.update(dt,keys,nightLevel,guidance);
+  if(shopping())district.update(dt,visitor.foot,nightLevel,cam);
   if(lastFlight!==visitor.flying||visitor.landing!==($('flight').textContent==='Cancel landing'))refresh();
   followShadow()
  }else if(circle)orbitFrame(dt);else controls.update();
@@ -897,6 +901,7 @@ function frame(now){
  fireworks(t,fire);
  fx(t,autoShow==='spectra');groveFx(t,autoShow==='rhapsody');
  roofDetail();greenery(cam.position);
+ if(!document.body.dataset.ready)mark('scene-ready');
  if(!shopping()&&cam.position.distanceToSquared(apple)<160000){
    if(!play)probe(solarKey,now,wm.uniforms.day.value,false);
    else if(now-lastProbe>3500){probe(solarKey,now,wm.uniforms.day.value,true);lastProbe=now}
@@ -909,6 +914,7 @@ function frame(now){
 }
 const paint=()=>new Promise(r=>setTimeout(r,32));
 function failed(e){
+ delete document.body.dataset.ready;
  loading=true;
  $('splash').hidden=false;$('status').hidden=false;
  $('status').textContent='Could not open this view. '+e.message+' Reload to retry.';
@@ -927,17 +933,34 @@ function present(){
  document.body.dataset.ready='yes';
  $('status').hidden=true;$('splash').hidden=true
 }
-async function loadHorizon(){
- await progress('Opening the waterfront and visitor…');
- background=new T.Group();scene.add(background);
- await Promise.all([
-   setupTextures('horizon'),readHorizon(HORIZON).then(g=>geometry=g),
-   ...['Visitor','ArtScience-Museum','Apple-Marina-Bay-Sands','Singapore-Flyer'].map(k=>addModel([k,MODELS[k]])),
-   addModel(['DistantHotel',MODELS['Marina-Bay-Sands']])
+// Only enclosed B1/B2 shop starts can postpone the skyline. Keep the
+// original full-resolution visitor and every visible finish in the first frame.
+let backdropPending=false,backdropTask;
+async function buildBackdrop(){
+ if(!background){background=new T.Group();scene.add(background)}
+ const results=await Promise.allSettled([
+   setupTextures('horizon'),geometry||readHorizon(HORIZON).then(g=>geometry=g),
+   ...['ArtScience-Museum','Apple-Marina-Bay-Sands','Singapore-Flyer'].map(k=>addModel([k,MODELS[k]])),
+   lowHotel||addModel(['DistantHotel',MODELS['Marina-Bay-Sands']])
  ]);
- mark('local-assets');
+ const missing=results.find(r=>r.status==='rejected');
+ if(missing)throw missing.reason;
  facades=skyline(background,geometry,photos);
  addCoast(background);
+ if(backdropPending){
+   district.syncBackdrop();sky.visible=true;applySolar();backdropPending=false
+ }
+ mark('backdrop')
+}
+function backdrop(){
+ return backdropTask??=buildBackdrop().catch(error=>{backdropTask=null;throw error})
+}
+async function loadHorizon(start){
+ backdropPending=belowGrade(start);
+ if(backdropPending)sky.visible=false;
+ await progress(backdropPending?'Opening the gallery and visitor…':'Opening the waterfront and visitor…');
+ await Promise.all([addModel(['Visitor',MODELS.Visitor]),backdropPending?null:backdrop()]);
+ mark('local-assets');
  visitor=createVisitor(scene,model,cam,tourGround,notify);
  mark('visitor')
 }
@@ -972,7 +995,10 @@ async function loadCity(){
  await progress('Opening the full city for walking and flight…');
  const entries=Object.entries(MODELS).filter(([name])=>!loaded[name]&&!(name==='Visitor'&&model));
  let count=0;
- await Promise.all([setupTextures('city'),geometry||readHorizon(HORIZON).then(g=>geometry=g),
+ const [trees]=await Promise.all([typeof PLANTS==='string'?fetch(PLANTS).then(r=>{
+   if(!r.ok)throw Error('Unable to load the plant scans');
+   return r.json()
+ }):PLANTS,setupTextures('city'),geometry||readHorizon(HORIZON).then(g=>geometry=g),
    ...entries.map(async pair=>{
      await addModel(pair);
      $('status').textContent='Opening landmarks · '+(++count)+' / '+entries.length
@@ -993,7 +1019,7 @@ async function loadCity(){
  facades=createFacades(scene,site,{...photos,'09':photos.offices,'32':photos.skyline},geometry);
  finishHelix(loaded.Helix);
  await loadHotel();
- greenery=plantHotel(scene,resources);
+ greenery=plantHotel(scene,resources,trees);
  finishStadium(loaded['National-Stadium'],photos);
  lights.push(...finishGrove(loaded['Supertree-Grove'],photos));
  await progress('Opening the promenade and Merlion Park…');
@@ -1001,7 +1027,7 @@ async function loadCity(){
  appleLight=finishApple(loaded['Apple-Marina-Bay-Sands'],photos,resources);
  loaded.Wharf=createWharf(scene,photos,resources);
  loaded.Shoppes=createShoppes(scene,{...photos,'32':photos.skyline},resources);
- plants=plantWharf(scene,resources);
+ plants=plantWharf(scene,resources,trees.ferns);
  fullerton=installFullerton(scene,resources,photos);
  loaded.Fullerton=fullerton.walkable;merlion=installMerlion(scene);
  mark('city-geometry');
@@ -1023,7 +1049,10 @@ async function requestLayer(layer,action){
  delete document.body.dataset.ready;
  $('splash').hidden=false;$('status').hidden=false;
  try{
-   if(layer==='city')await loadCity();else await loadHotel();
+   if(backdropPending){
+     await progress('Opening the waterfront…');await backdrop()
+   }
+   if(layer==='city')await loadCity();else if(layer==='hotel')await loadHotel();
    action();present()
  }catch(e){failed(e)}
 }
@@ -1062,7 +1091,7 @@ async function init(){
  time.value=light==='night'?1260:light==='noon'?mins(localSun.solarNoon):
    light==='gold'?mins(localSun.sunset)-24:mins(localSun.dusk)-9;
  if(isRetail(start)||['room','queen','sail','swim'].includes(start)){
-   await loadHorizon();
+   await loadHorizon(start);
    await progress(isRetail(start)?'Opening The Shoppes…':start==='sail'?'Rigging the sailboat…':start==='swim'?'Preparing the pool…':'Opening the guest floor…');
    if(!light)time.value=isRetail(start)?980:start==='sail'?1042:start==='swim'?960:910;
    if(start==='swim')await loadHotel();
@@ -1097,6 +1126,12 @@ async function init(){
  if(start==='orbit')$('circle').click();
  if(start==='hotel')$('hotel').click();
  if(start==='walk')$('stroll').click();
- present()
+ present();
+ // Run after presentation. Leaving the arcade early joins the same promise.
+ if(backdropPending)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(backdropPending&&!loading)backdrop().catch(()=>{
+     if(!loading)notify('Waterfront unavailable · Will retry when you leave the gallery')
+   })
+ }))
 }
 init().catch(failed);

@@ -2,6 +2,7 @@
 // See SAILING.md for reference, dimensions, assisted helm and limits.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {createWake} from './wake.js';
 import {coastMask} from './seacoast.js';
 
 const V=(...p)=>new T.Vector3(...p);
@@ -58,10 +59,13 @@ function yacht(parent){
    const o=mesh(node,merged,paint);
    o.castShadow=o.receiveShadow=true;return o
  }
+ const rudders=[];
  const half=u=>.019+1.25*(1-(1-u)**2.23)-.24*u**7;
  const rim=u=>.83+.19*(1-u)**3-.095*u;
  const profile=[[0,-.53,navy],[.43,-.46,navy],[.81,-.19,navy],[.872,.042,navy],
-   [.892,.094,0xec844f],[.9,.119,ivory],[.971,.39,ivory],[1,-1,ivory]];
+   [.892,.094,0xec844f],[.9,.119,ivory],[.922,.153,ivory],[.924,.16,0x093b4a],
+   [.971,.39,0x0c4253],[.988,.54,0x124c60],[.989,.548,0xd9b170],[.991,.565,0xd9b170],
+   [.992,.571,ivory],[1,-1,ivory]];
  for(const side of [-1,1]){
    piece(grid(45,profile.length-1,(u,v,i,k)=>{
      const [scale,y,color]=profile[k];
@@ -73,7 +77,8 @@ function yacht(parent){
    }));
    piece(grid(1,profile.length-1,(u,v,i,k)=>{
      const [scale,y,color]=profile[k];
-     return [side*half(1)*scale*u,y===-1?rim(1):y*.4,3.99,color]
+     // Low open transom, with solid shoulders either side of the cockpit.
+     return [side*half(1)*scale*u,y===-1?.512+.218*T.MathUtils.smoothstep(u,.67,.75):y*.4,3.99,color]
    }));
    let last=null;
    for(const u of [.035,.146,.369,.59,.79,.99]){
@@ -92,7 +97,25 @@ function yacht(parent){
      rod([x,.96,z],[x,.99,z],.094,steel);
      rod([x,.92,z],[x,.95,z],.086,0xcd6446)
    }
-   block([side*.74,.085,4.04],.07,1.33,.188,ivory);
+   for(const h of [.19,.51]){
+     block([side*.74,h,4.025],.156,.104,.094,carbon);
+     rod([side*.74,h,4.04],[side*.74,h,4.18],.032,steel)
+   }
+   // Recessed side lights and a fine coaming along the sheer.
+   for(let j=0;j<18;j++){
+     const u=.37+j*.012,w=side*half(u),z=u*7.99-4;
+     const slope=-Math.atan(side*(half(u+.012)-half(u))/.09588);
+     block([w*.999,rim(u)-.104,z],.024,.106,.104,carbon,slope);
+     if(j!==6&&j!==13)block([w*1.003,rim(u)-.102,z],.024,.077,.105,0x28627a,slope)
+   }
+   for(let i=0;i<16;i++){
+     const a=.14+i*.31,b=a+.21;
+     rod([x+.16*side,.834,a],[x+.16*side,.834,b],.007,steel)
+   }
+   for(const d of [1.1,3.41]){
+     rod([x,.82,d],[x,.925,d],.022,steel);
+     rod([x,.925,d-.086],[x,.925,d+.086],.015,steel)
+   }
    rod([side*.74,.718,4.04],[0,.8,3.68],.026,carbon);
    rod([side*1.18,.82,.18],[side*.83,6.86,-.76],.009,steel);
    rod([0,6.86,-.76],[side*.83,6.86,-.76],.022,carbon);
@@ -119,7 +142,41 @@ function yacht(parent){
  rod([0,1,-.76],[0,12.2,-.76],.06,carbon);
  rod([0,11.08,-.76],[0,1.04,-3.96],.012,steel);
  rod([0,1.04,-3.95],[0,1.04,-4.42],.032,carbon);
+ // Mainsheet traveller, coiled sheets and companionway instruments.
+ block([0,.575,3.63],1.42,.055,.081,carbon);
+ for(const side of [-1,1]){
+   for(let j=0;j<4;j++){
+     const g=new T.TorusGeometry(.097+.009*j,.008,6,24).rotateX(PI/2);
+     piece(g.translate(.91*side,.852+.006*j,1.77),side===1?0xd94a2d:0x197587)
+   }
+   for(let j=0;j<3;j++){
+     const z=1.36+j*.34;
+     block([side*.545,1.203,z-1.7],.084,.062,.207,carbon);
+     block([side*.545,1.244,z-1.7],.06,.02,.167,steel)
+   }
+   block([side*.537,1.015,.923],.241,.177,.055,carbon);
+   block([side*.537,1.02,.958],.206,.132,.013,0x6fadaf);
+   for(let i=0;i<4;i++)block([side*.537-.066+.044*i,.965,.971],.026,.011,.01,ivory);
+   rod([side*.117,.462,4.02],[side*.117,.462,4.225],.014,steel);
+   rod([side*.117,.462,4.225],[side*.117,-.11,4.225],.014,steel)
+ }
+ for(let j=0;j<3;j++)rod([-.117,.375-.211*j,4.226],[.117,.375-.211*j,4.226],.019,teak);
+ const ring=new T.TorusGeometry(.245,.062,12,48).rotateY(-.42);
+ piece(ring.translate(-.697,1.06,3.985),0xf05717);
+ for(let j=0;j<4;j++){
+   const a=j*PI/2;
+   piece(new T.TorusGeometry(.245,.064,10,6,.31).rotateZ(a-.15).rotateY(-.42).translate(-.697,1.06,3.985),ivory)
+ }
+ for(const h of [.7,1.17])rod([-.69,h,3.991],[-.69,h+.135,3.992],.013,navy);
  batch(boat);
+ for(const side of [-1,1]){
+   const r=new T.Group();rudders.push(r);boat.add(r);r.position.set(.74*side,.62,4.148);
+   r.name='Rudder '+(side===1?'starboard':'port');
+   rod([0,-.55,0],[0,.21,0],.036,carbon);
+   block([0,-.635,.054],.072,1.155,.195,ivory);
+   block([0,-.067,.054],.085,.181,.223,navy);
+   batch(r)
+ }
  const tiller=new T.Group();boat.add(tiller);tiller.position.set(0,.8,3.68);
  rod([0,0,0],[0,.34,-.97],.036,teak);rod([0,.34,-.97],[.33,.46,-1.22],.024,carbon);batch(tiller);
 
@@ -147,7 +204,45 @@ function yacht(parent){
      const tone=edge?carbon:stripe?0xd45939:j%10===0?0xc3c1bb:i===27?0x9bb1b6:ivory;
      return [...point(u,v),tone]
    });
-   piece(cloth);
+   // Separate cloth from the spars. Sail camber changes with tack.
+   const fabric=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.78});
+   // Radial reinforcement around the corners, panel joints and fine
+   // fibre shading follow the curved sail coordinates through a tack.
+   const uv=new Float32Array(2*cloth.attributes.position.count);
+   for(let j=0;j<=80;j++)for(let i=0;i<=28;i++){
+     const k=(j*29+i)*2;uv[k]=i/28;uv[k+1]=j/80
+   }
+   cloth.setAttribute('uv',new T.BufferAttribute(uv,2));
+   fabric.onBeforeCompile=s=>{
+     s.vertexShader='varying vec2 panelUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npanelUV=uv;');
+     s.fragmentShader='varying vec2 panelUV;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+       #include <color_fragment>
+       vec2 q=panelUV*vec2(3.82,9.31);
+       float u=min(q.x,3.82-q.x);
+       float corner=length(vec2(u,q.y));
+       float cornerLayer=1.-smoothstep(.49,.5,corner);
+       float radial=sin(atan(q.y,u+.001)*35.+corner*1.5);
+       float joint=abs(fract((q.x-.16*q.y)*1.36)-.5);
+       float seam=1.-smoothstep(.005,.005+fwidth(joint),joint);
+       float wrinkles=sin(5.*q.x+19.*q.y+.25*sin(21.*q.x));
+       diffuseColor.rgb*=1.-.11*seam-.145*cornerLayer+radial*(.07*cornerLayer+.09*exp(-corner*1.5))
+         +.055*wrinkles*exp(-1.72*u);
+     `);
+   };
+   const panel=mesh(rig,cloth,fabric);panel.castShadow=true;
+   const v=cloth.attributes.position,rest=v.array.slice();
+   rig.userData.fill=(pressure,t,night)=>{
+     for(let i=0;i<v.count;i++){
+       const y=rest[i*3+1],z=rest[i*3+2],x=rest[i*3];
+       v.setX(i,x*(pressure+.035*sin(4.4*t-3.2*y+2.4*z)+.016*sin(7.2*t+y*5.2)));
+     }
+     v.needsUpdate=true;cloth.computeVertexNormals();
+     fabric.emissive.setRGB(.024*night,.033*night,.048*night)
+   };
+   for(const [i,j] of [[0,0],[28,0],[0,80]]){
+     const k=(j*29+i)*3;
+     piece(new T.TorusGeometry(.038,.009,6,10).rotateY(PI/2).translate(...rest.slice(k,k+3)),steel)
+   }
    if(!jib){
      rod([0,2.76,0],[0,2.8,4.09],.055,carbon);
      rod([0,1.28,0],[0,2.76,1.43],.028,steel)
@@ -156,7 +251,20 @@ function yacht(parent){
    return rig
  }
  const main=sail(false),jib=sail(true);
- return {boat,main,jib,tiller,lamp}
+ // A running sheet follows the boom and traveller through a tack.
+ const ropes=new T.BufferGeometry(),ends=new T.BufferAttribute(new Float32Array(18),3);
+ ropes.setAttribute('position',ends);
+ const tackle=new T.LineSegments(ropes,new T.LineBasicMaterial({color:0x514040}));
+ tackle.frustumCulled=false;boat.add(tackle);
+ function sheets(){
+   for(let i=0;i<3;i++){
+     const d=3.69+i*.032;
+     ends.setXYZ(2*i,.035*(i-1),.62,3.63);
+     ends.setXYZ(2*i+1,d*sin(main.rotation.y),2.801,d*cos(main.rotation.y)-.76)
+   }
+   ends.needsUpdate=true
+ }
+ return {boat,main,jib,tiller,lamp,rudders,sheets}
 }
 
 // Long-wave component of the same train used in swell.js. Average bow
@@ -166,36 +274,6 @@ export function swellAt(x,z,t,foam=false){
  return train(-.96,.28,.323,.285,.6)+train(-.83,-.558,.517,.164,2.6)
    +train(.45,.893,.815,.082,4.1)+train(-.999,-.045,1.129,.057,1.7)
    +(foam?1.34*(train(-.74,.673,1.815,.037,1.2)+train(.54,.842,2.803,.017,.4)+train(-.964,-.266,4.612,.012,1.84)):0)
-}
-
-function foam(parent){
- const m=new T.MeshBasicMaterial({transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false});
- const g=new T.PlaneGeometry(1,1,6,104),pos=g.attributes.position;
- const color=new T.Float32BufferAttribute(new Float32Array(4*pos.count),4);
- g.setAttribute('color',color);
- const sides=[-1,1].map((s,i)=>{
-   const o=mesh(parent,i?g.clone():g,m);
-   o.frustumCulled=false;o.renderOrder=2;return o.geometry.attributes
- });
- return (boat,speed,turn,night,t)=>{
-   const a=boat.rotation.y,c=cos(a),s=sin(a);
-   const white=1-.84*night;
-   m.opacity=clamp(speed/4,0,1);
-   for(let i=0;i<2;i++){
-     const {position:p,color:r}=sides[i];
-     for(let j=0;j<p.count;j++){
-       const v=Math.floor(j/7)/104,u=(j%7)/6,d=v*23;
-       const width=.14+1.12*(1-Math.exp(-d*.62))+.185*d;
-       const seed=sin(314.5*sin((j+751*i)*.618)+t*2.7)*.43+sin(d*4-t*10+.7*i)*.29;
-       const dx=(2*i-1)*(width+(u-.56)*(.32+.163*d)+seed*.076)+clamp(turn,-.35,.35)*d*d*.025;
-       const dz=d-3.54;
-       const x=boat.position.x+c*dx+s*dz,z=boat.position.z-s*dx+c*dz;
-       p.setXYZ(j,x,swellAt(x,z,t,true)+.029,z);
-       r.setXYZW(j,.88*white,.991*white,white,clamp((1-v)**1.4*sin(u*PI)*(.77+seed*.95),0,1))
-     }
-     p.needsUpdate=r.needsUpdate=true
-   }
- }
 }
 
 export function createSailing(scene,cam,visitor){
@@ -219,10 +297,11 @@ export function createSailing(scene,cam,visitor){
  }
  function enter(){
    map??=coastMask().image;
-   if(!rig){rig=yacht(root);wake=foam(root)}
+   if(!rig){rig=yacht(root);wake=createWake(root,swellAt)}
+   wake.reset();rig.main.rotation.y=-.94;
    root.visible=true;first=blocked=false;
-   position.set(1840,0,1170);bearing=325*PI/180;speed=2.82;trim=.71;
-   turn=heel=0;windSide=1;pan=.46;pitch=.126;range=18;
+   position.set(1840,0,1170);bearing=325*PI/180;speed=4.3;trim=.77;
+   turn=heel=0;windSide=1;pan=.68;pitch=.228;range=17.6;
    visitor.place(position,PI)
  }
  function exit(){
@@ -236,8 +315,8 @@ export function createSailing(scene,cam,visitor){
    const {boat,main,jib,tiller,lamp}=rig;
    const key=(k,a)=>Number(keys.has('Key'+k)||keys.has('Arrow'+a));
    const rudder=key('D','Right')-key('A','Left');
-   trim=clamp(trim+dt*(key('W','Up')*.69-key('S','Down')*1.14),0,1);
-   turn=damp(turn,rudder*(.54+speed*.069),4.23,dt);
+   trim=clamp(trim+dt*(key('W','Up')*.83-key('S','Down')*1.35),0,1);
+   turn=damp(turn,rudder*(.54+.16*Math.min(speed,2)-.038*Math.max(0,speed-3)),3.8,dt);
    bearing=(bearing+turn*dt+tau)%tau;
    const c=cos(bearing),s=sin(bearing);
    // Assisted helm keeps the boat manoeuvrable while tacking.
@@ -245,26 +324,31 @@ export function createSailing(scene,cam,visitor){
    const gust=water?.material.uniforms.gust?.value||1;
    const drive=.29+.71*T.MathUtils.smoothstep(1-cos(wind),.05,.96);
    const power=drive*(1-.21*Math.max(0,-cos(wind)))*(1+.31*(gust-1));
-   const target=5.91*trim*power*(1-.263*Math.abs(turn));
-   speed=damp(speed,target,target>speed?.85:1.55,dt);
+   // Planing assistance at the top of the trim range, with drag in turns.
+   const target=8.65*trim*power*(1-.32*Math.abs(turn));
+   speed=damp(speed,target,target>speed?1.04:1.68,dt);
    const x=position.x+s*speed*dt,z=position.z-c*speed*dt;
    blocked=(!clear(x,z)||!clear(x+s*5,z-c*5));
    if(blocked)speed=0;else position.set(x,0,z);
    const level=(right,aft)=>swellAt(position.x+c*right-s*aft,position.z+s*right+c*aft,t);
    const bow=level(0,-2.64),aft=level(0,2.64);
-   position.y=.5*level(0,0)+.25*(bow+aft);
+   const plane=T.MathUtils.smoothstep(speed,4,8.8);
+   position.y=.5*level(0,0)+.25*(bow+aft)+.061*plane;
    const cross=sin(wind),roll=(level(1.09,0)-level(-1.09,0))*.32;
-   heel=damp(heel,cross*speed*.061-.048*turn,2.2,dt);
+   heel=damp(heel,cross*speed*.048-.076*turn,2.2,dt);
    boat.position.copy(position);
-   boat.rotation.set((bow-aft)/5.28,-bearing,heel+roll,'YXZ');
-   tiller.rotation.y=turn*.53;
+   boat.rotation.set((bow-aft)/5.28+.037*plane,-bearing,heel+roll,'YXZ');
+   tiller.rotation.y=-turn*.53;
+   for(const r of rig.rudders)r.rotation.y=-turn*.53;
    if(Math.abs(cross)>.15)windSide=Math.sign(cross);
    const sheet=-windSide*(.16+.46*(1-cos(wind)))+.017*sin(t*2.62);
    main.rotation.y=damp(main.rotation.y,sheet,4,dt);
    jib.quaternion.setFromAxisAngle(stay,main.rotation.y*.63);
    jib.position.copy(pivot).applyQuaternion(jib.quaternion).negate().add(pivot);jib.position.z-=3.91;
    lamp.color.setScalar(.7+night*5);
-   wake(boat,speed,turn,night,t);
+   const pressure=-Math.tanh(4*main.rotation.y)*(.66+.43*drive);
+   rig.main.userData.fill(pressure,t,night);rig.jib.userData.fill(pressure,t+.45,night);
+   rig.sheets();wake.update(boat,speed,night,t);
 
    // Let the existing visitor rig supply her idle, blink and wave animation.
    // Keep all three Euler components out of the next walking animation.
@@ -275,14 +359,14 @@ export function createSailing(scene,cam,visitor){
    frame.visible=!first;visitor.shadow.visible=false;
    focus.position.copy(foot).add(V(-s,1.96,c));focus.intensity=.4+night*6.7;
 
-   const a=bearing-pan;
+   const a=bearing-pan-(first?0:turn*.21);
    offset.set(-sin(a)*cos(pitch),sin(pitch),cos(a)*cos(pitch));
    if(first){
      cam.position.set(.47,2.128,2.81).applyQuaternion(boat.quaternion).add(position);
      cam.lookAt(cameraTarget.copy(cam.position).sub(offset))
    }else{
      const d=range*(cam.aspect<.85?1.17:1);
-     cameraTarget.copy(position);cameraTarget.y+=4.78;
+     cameraTarget.copy(position);cameraTarget.y+=4.31;
      cam.position.copy(cameraTarget).addScaledVector(offset,d);
      cam.position.y=Math.max(1.34,cam.position.y);cam.lookAt(cameraTarget)
    }
@@ -299,6 +383,6 @@ export function createSailing(scene,cam,visitor){
      pan-=dx*.0041;pitch=clamp(pitch+dy*.0041,first?-1.42:-.133,1.35)
    },
    distance(dy){range=clamp(range*Math.exp(clamp(dy,-150,150)*.0017),12,37)},
-   toggleView(){first=!first;pan=first?0:.46;pitch=first?.064:.126}
+   toggleView(){first=!first;pan=first?0:.68;pitch=first?.064:.228}
  }
 }

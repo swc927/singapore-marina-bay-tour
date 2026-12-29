@@ -17,6 +17,7 @@ export const routes={lobby:'Hotel lobby',gallery:'Mall entrance',waterfront:'Bay
 const V=(...a)=>new T.Vector3(...a);
 const destinations=new Map([['Apple Marina Bay Sands','apple'],['Louis Vuitton Island Maison','lv'],...[...plan.keys()].map(n=>[n,n])]);
 export const isRetail=key=>Object.hasOwn(routes,key)||plan.has(key);
+export const belowGrade=key=>[-5,-10].includes(plan.get(key)?.y);
 export function retailDistrict(scene,loaded,water){
  const zones={},restore=new Map();
  let section,zone,local,world,sea;
@@ -32,6 +33,14 @@ export function retailDistrict(scene,loaded,water){
  return {
   get active(){return !!zone},
   get destination(){return section},
+  syncBackdrop(){
+    if(!zone||section==='lobby')return;
+    scene.traverse(o=>{
+      if((o===loaded['Apple-Marina-Bay-Sands']||/^Shoppes_|^Marina Bay Sands podium/.test(o.name))&&!restore.has(o)){
+        restore.set(o,o.visible);o.visible=false
+      }
+    })
+  },
   enter(visitor,key){
     exit();
     section=key;
@@ -54,10 +63,9 @@ export function retailDistrict(scene,loaded,water){
       scene.traverse(o=>{if(o.userData.hotelBackdrop||o.name==='Marina Bay Sands podium')hide(o)})
     }
     else{
-      hide(loaded['Apple-Marina-Bay-Sands']);hide(loaded['North-Crystal-Pavilion']);
+      this.syncBackdrop();hide(loaded['North-Crystal-Pavilion']);
       if(water)sea={visible:water.visible,height:water.position.y};
-      hide(loaded.Shoppes);
-      scene.traverse(o=>{if(/^Shoppes_|^Marina Bay Sands podium/.test(o.name))hide(o)})
+      hide(loaded.Shoppes)
     }
     const inv=zone.group.matrixWorld.clone().invert(),fwd=zone.group.matrixWorld.clone();
     local=p=>p.applyMatrix4(inv);world=p=>p.applyMatrix4(fwd);
@@ -71,7 +79,7 @@ export function retailDistrict(scene,loaded,water){
     return true
   },
   camera(a,b){return b.copy(worldPoint(zone.camera(localPoint(a),localPoint(b))))},
-  update(dt,foot,night){
+  update(dt,foot,night,cam){
     const q=localPoint(foot);
     if(sea){
       // The bay belongs outside. As soon as the passage is enclosed,
@@ -79,7 +87,7 @@ export function retailDistrict(scene,loaded,water){
       water.visible=sea.visible&&q.y> -1.1&&q.x<15;
       water.position.y=12.4
     }
-    zone.update(dt,q,night)
+    zone.update(dt,q,night,cam)
   },
   name(foot){return zone.label(localPoint(foot))},
   link(foot){

@@ -22,7 +22,7 @@ import {timepieces} from './timepieces.js';
 const studies=new Map([
  ["% Arabica",["white","arabica-singapore-marina-bay-sands","White counter with a long shelf of coffee containers above."]],
  ["1855 The Bottle Shop",["wine","1855-the-bottle-shop-marina-bay-sands","Dark cellaring, amber ribs and closely spaced bottles."]],
- ["AHKAH",["ivory","https://www.ahkah.com/en-sg/products/ak1876010100","Product reference only. Delicate chains and pendant drops. The curved vitrines are an interpretation of brand imagery."]],
+ ["AHKAH",["ivory","https://www.ahkah.com/en-sg/products/ak1876010100","Product reference only. Fine half-set diamond bands and chain earrings with suspended drops. The curved glass counters are an estimate."]],
  ["APM Monaco",["navy","apm-monaco-singapore-marina-bay-sands","Deep blue display surrounds, timber and warm illuminated cases."]],
  ["Acne Studios",["white","acne-studios-marina-bay-sands-singapore","Silver-grey shelving and simple garment rails in a bright shop."]],
  ["ActionCity",["play","actioncity-marina-bay-sands","Dark blue trim and a cluster of collectables at the entrance."]],
@@ -201,11 +201,11 @@ const studies=new Map([
  ["ba&sh",["white","bash-marina-bay-sands-mbs","Linear lights, pale walls and coloured clothing on rails."]],
  ["estiatorio Milos",["sand","estiatorio-milos","Pale timber and draped textures in a warm dining setting."]],
  ["Abel Richard",["sand","https://abelrichard.com/singapore/","A glowing gold-toned circular counter with a single black bag under glass, pale seats and lit wall cases."]],
- ["ActionCity Plus",["play","https://actioncity.sg/collections/gift-ideas-less-than-50/products/farmer-bob-flash-back-series","Product reference only for the boxes. The B2 video at 0:05 shows crossed lights above a rounded counter, pale cartons and a dark glass case. Remaining layout estimated."]],
+ ["ActionCity Plus",["play","https://actioncity.sg/collections/gift-ideas-less-than-50/products/farmer-bob-flash-back-series","Product reference only for the cartons. B2 footage shows a round canopy with crossed lighting, a circular marker, stepped boxes and yellow packs on lit shelves. The back of the stand is estimated."]],
  ["Aimer",["white","https://aimer.com.sg/pages/stores","Pale casework, red lettering across a glass frontage and pale mannequins in the window."]],
  ["Aimer Kids",["white","https://aimer.com/en-international/pages/store-singapore","Rounded corners around a pale storefront, small mannequins and a low centre island."]],
  ["Alo Yoga",["ivory","https://visitbayfront.com/shop/alo-marina-bay-sands","Wide pale entry with potted trees, low timber tables and a lattice behind the mannequins."]],
- ["BOSS Green",["onyx","https://www.hugoboss.com/sg/en/cotton-pique-polo-shirt-with-logo-details/hbeu50469055_320.html","Product reference only. Green polo with a tipped collar, short button placket and striped cuffs. The B2-15 layout is illustrative."]],
+ ["BOSS Green",["onyx","https://www.hugoboss.com/sg/en/cotton-pique-polo-shirt-with-logo-details/hbeu50469055_320.html","Product reference only. Tipped green polos, dark concealed plackets, pressed trousers and white caps with piped brims. Fixtures and stock at B2-15 are illustrative."]],
  ["Baccarat",["red","https://stores.baccarat.com/baccarat-marina-bay-sands-singapore","A crystal chandelier above grey seating and a red rug, with glassware in illuminated wall niches."]],
  ["Bath & Body Works",["navy","https://www.flickr.com/photos/25802865%40N08/52592061982","Blue and white checks above a wide opening, a central product island and illuminated shelves along both walls."]],
  ["Beyond The Vines",["navy","https://beyondthevines.co.id/id/pages/the-btv-stores","Bright blue frontage and carpet, an orange pillar with circular shelves and rows of colourful bags on white panels."]],
@@ -216,10 +216,10 @@ const studies=new Map([
  ["Charles & Keith",["silver","https://www.linkedin.com/posts/charles-%26-keith-singapore-pte-ltd_charles-keith-celebrates-our-latest-store-activity-7278248219057209344-y5Ud","Pale concrete tiles, stepped white display plinths, linear ceiling lights and pink benches."]],
  ["Chopard",["gold","https://singmalls.app/en/malls/marina-bay-sands/merchants/marina-bay-sands-chopard","Illuminated cream facade, dark-framed windows and a patterned timber floor between inset jewellery cases."]],
  ["Club21",["onyx","https://singmalls.app/en/malls/marina-bay-sands/merchants/marina-bay-sands-club21","A black header above glazed doors with intersecting blue, orange and pink diagonal stripes."]],
- ["Clé de Peau Beauté",["navy","https://www.cledepeau-beaute.com.sg/","Product reference only. Pale blue serum bottles with gold tops. The B2-K17 counter arrangement is illustrative."]],
+ ["Clé de Peau Beauté",["navy","https://www.astiquedesign.com.sg/project-gallery","Three MBS installation photographs show an open gold grid, a faceted screen with a round medallion, mirror lights, product niches and black tester trays. Dimensions are estimated."]],
  ["Coach",["gold","https://singmalls.app/en/malls/marina-bay-sands/merchants/marina-bay-sands-coach","Black frames, glowing amber window grids, a vertical digital panel and a lit handbag display."]],
- ["Creed",["green","https://mylittlefragrance.com.sg/product/creed-aventus-edp-for-men/","Product reference only. Clear shoulders, a black flask wrap and a flared cap. The consultation and wrapping area is interpreted."]],
- ["Crocs",["white","https://www.crocs.com.sg/p/classic-clog/10001.html?cgid=men-footwear-13&cid=410","Product reference only. Ventilated clogs with moulded soles and pivot straps. The B2-K21 racks are illustrative."]],
+ ["Creed",["green","https://mylittlefragrance.com.sg/product/creed-aventus-edp-for-men/","Product reference only. A black wrap on a clear flask, ivory gift boxes with ribbon and seals, and a silver serving tray. The L1 counter layout is an estimate."]],
+ ["Crocs",["white","https://i.ytimg.com/vi/nefnKO5mWTs/hq1.jpg","The MBS walk preview shows two bright, pale wood-framed display bays and a muted green sign. Ventilated clogs and heel straps follow brand photos. The other sides are estimates."]],
  ["DBS Bank",["red","https://visitbayfront.com/shop/dbs-marina-bay-sands","Red panels and a dark sign above a row of self-service machines beside the glass entry."]],
  ["Diptyque",["navy","https://stores.diptyqueparis.com/en_us/marina-bay-sands-diptyque-marina-bay-sands","Deep blue framing, a terracotta arch of candles and two bright turquoise tables."]],
  ["Dolce&Gabbana Junior",["ivory","https://www.grandwork.com.sg/assets/categories/f908d11c0adbadd95e0dcb6f9b911048.jpg","The B1-54/55/55A frontage shows pale stone, three shirt windows, hanging children’s outfits and warm-lit dark joinery."]],
@@ -250,7 +250,7 @@ const studies=new Map([
  ["Puyi Optical",["gold","https://luxesocietyasia.com/living/puyi-optical-ceo-jeffery-yau-on-the-art-of-finding-the-right-pair-of-glasses/","Bright eyewear cabinets line a long counter with stools and a brass-toned lamp."]],
  ["Ralph Lauren",["wine","https://aluum.com/ralph-lauren-marina-bay-sands-crafting-luxury-with-hook-on-aluminium-ceilings/","Timber-toned ceiling with black spotlights, framed shelves and armchairs on a rug."]],
  ["Rare",["wine","https://www.ra-re.com/store/541.html","The brand view shows a curved bronze counter, green-veined stone, red chairs and angular inlays. Other photos show an earlier or different arrangement."]],
- ["Ray-Ban",["onyx","https://www.smartbuyglasses.com.sg/designer-sunglasses/Ray-Ban/Ray-Ban-RB3025-Aviator-Polarized-001-58-4304.html","Product reference only. Gold double bridges, green lenses and dark square frames. The B2-K16 racks are illustrative."]],
+ ["Ray-Ban",["onyx","https://i.ytimg.com/vi/jEEkjSAykXE/hq2.jpg","Two MBS walk previews show a suspended red sign, open dark frame, two portrait lightboxes, red cabinets and illuminated eyewear shelves. The rear layout is estimated."]],
  ["Reborn Healthcare Center",["white","https://reborn-healthcare-center.sg/","White reception counter, pale benches and a curved illuminated ceiling edge."]],
  ["Rene Caovilla",["rose","https://hubstyle.it/en/2026/03/10/rene-caovilla-inaugurates-the-first-boutique-in-singapore/","Gold-edged display recesses, blush seats and shoes on illuminated shelves."]],
  ["Roberta's Pizza",["red","https://cnalifestyle.channelnewsasia.com/8days/first-look-wood-fired-pizzas-20-famed-us-pizzeria-robertas-first-spore-outlet-493106","Red pizza oven beside a red and yellow neon sign."]],
@@ -258,7 +258,7 @@ const studies=new Map([
  ["Sam Edelman",["green","https://nylon.com.sg/renowned-footwear-brand-sam-edelman-is-now-open-in-singapore-with-its-first-pop-up-at-marina-bay-sands/","The 2024 pop-up paired a black shopfront with a wood floor, pale shoe shelves and green seating."]],
  ["Spectacle Hut Boutique",["onyx","https://visitbayfront.com/shop/spectacle-hut-marina-bay-sands","Black fascia with bright lettering above pale eyewear shelves and portrait displays."]],
  ["The Oaks Cellars",["wine","https://singmalls.app/en/malls/marina-bay-sands/merchants/marina-bay-sands-the-oaks-cellars","Warm timber shelving holds dense rows of bottles on angled wine racks."]],
- ["Tom Ford Beauty",["onyx","https://girlstyle.com/sg/article/161247/5-tom-ford-beauty-picks-for-christmas-dinners-holiday-getaways-more","Product reference only. Stepped flacons, gold-cased lipsticks and hinged quads. A seasonal display informs the mirrored stand. The kiosk plan is illustrative."]],
+ ["Tom Ford Beauty",["onyx","https://girlstyle.com/sg/article/161247/5-tom-ford-beauty-picks-for-christmas-dinners-holiday-getaways-more","Product reference only. MBS event previews show black mirrored steps, white palettes, a gold lipstick case and two-tone compacts. Permanent counter layout unverified."]],
  ["VS Revive Salon Sanctuary",["ivory","https://www.vintagestudio.com.sg/about-2","Pale salon entrance, dark chairs and warm lighting around a rounded mirror."]],
  ["Waku Ghin by Tetsuya Wakuda",["wine","https://www.channelnewsasia.com/luxury/experiences/waku-ghin-reopening-marina-bay-sands-japanese-food-singapore-1923431","Long timber bar and red chairs beneath a dark ceiling with illuminated squares."]],
  ["Zenith",["onyx","https://www.montres-de-luxe.com/Zenith-ouverture-d-une-boutique-a-Singapour-au-coeur-de-Marina-Bay-Sands_a9783.html","The opening display had a dark fascia, illuminated white lettering and a backlit watch poster."]],
@@ -303,10 +303,12 @@ export function fascia(item){
  // Retain contrast behind colour enamel and the dark, raised Dior letters.
  if(item.name==='Joyre TCMedi Spa')return {base:'#babfb4',tint:'#443023'};
  if(item.name==='Polo Ralph Lauren')return {base:'#15393d',tint:'#f4ecdf'};
+ if(item.name==='Ray-Ban')return {base:'#89162c',tint:'#fff5ef'};
+ if(item.name==='Crocs')return {base:'#6e8951',tint:'#fcfff8'};
  if(item.name==='BOSS Green')return {base:'#121312',tint:'#ffffff'};
  if(item.name==='Diptyque')return {base:'#052338',tint:'#fff6e3'};
  if(item.name==='Laopu Gold')return {base:'#1e1817',tint:'#fff6e3'};
- if(['DBS Bank','Tissot','Swatch','Kenzo','Ray-Ban','Coach','Dior','Dior Beauty','Dior Men'].includes(item.name))
+ if(['DBS Bank','Tissot','Swatch','Kenzo','Coach','Dior','Dior Beauty','Dior Men'].includes(item.name))
    return {base:'#f5f3ee',tint:'#161515'};
  const [a,b]=finish(item);
  const light=b>0x808080;
