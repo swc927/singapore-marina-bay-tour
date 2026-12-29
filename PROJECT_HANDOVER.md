@@ -1,5 +1,9 @@
 # Project handover
 
+## Visitor edition in development
+
+The stable tag at the start of this update was v1.0.0. The feature branch adds an 80-joint visitor with walking, flight and first-person switching, six CC0 landscape textures, mapped streets and foliage, and an expanded dataset of 1,904 building or part records. Recreate the assets and run the motion tests as described in [the visitor notes](preview/VISITOR.md) and [the landscape notes](preview/LANDSCAPE.md). The integrated development scene loaded in Chrome and showed the character in third person, takeoff and aerial movement. Finish integrating the verified deck surfaces and photo-projected façades and repeat the release checks before updating the live version.
+
 ## Purpose and scope
 Develop a documented, photo-informed design for a free walking and flying tour from Singapore’s Marina Bay to Kallang. The target setting is late 2026. Public repository on main. The game itself remains a design target.
 

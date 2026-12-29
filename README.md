@@ -4,6 +4,10 @@
 
 Walk the Helix Bridge at eye level, then fly over Marina Bay towards the Gardens and Kallang. This independent architectural preview uses real photographs, engineering references and map geometry. The cover is a photograph by [Diego Delso](https://delso.photo/). The 3D scene is a partial reconstruction. The prompt describes the intended full game.
 
+## Building the visitor edition
+
+This branch adds an articulated [visitor](preview/VISITOR.md), [mapped terrain](preview/LANDSCAPE.md) and expanded building coverage to the original preview. The latest tagged version remains available while release testing is underway. The visitor’s MIT notices travel with the model. Rebuild its GLB with `python3 preview/visitor_asset.py`, restore the six CC0 ground maps with `python3 preview/landscape.py`, then run `node preview/test_visitor.mjs` after installing the npm dependencies.
+
 ## Try it
 
 1. Open the 3D view in a WebGL 2 browser. Allow about 30 MB for models. Select **Walk Helix** and hold W or S to travel along the bridge, A or D to step sideways. Drag to look around. Walking after dark starts at 09:15 for visibility. The time control lets you return to night.
