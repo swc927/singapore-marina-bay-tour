@@ -37,3 +37,7 @@ From the repository root, run `python3 preview/landscape.py`. This standard-libr
 1. Use the committed JSON for the recorded snapshot. For a deliberate data refresh in a separate checkout, install Shapely 2.x and run `python3 preview/landscape.py --maps`. This overwrites the generated JSON using current map data. The three exact queries live in the helper. To use archived responses, append `--offline DIRECTORY` with files named `landscape-overpass.json`, `landscape-roads.json` and `water.json`. Source responses containing extra metadata are excluded from distribution.
 2. Call `createLandscape(scene, site, resources)` with the original site object and a dictionary of Three.js textures keyed by JPEG filename. The returned group contains terrain, five surface layers plus land and park geometry, and instanced vegetation in spatial cells. Building generation stays in the host scene.
 3. Compare the boardwalk, World of Palms and Supertree Grove from low and aerial viewpoints. Check that the palms and their shadows follow the waterfront, the main Grove opening stays clear, and walking surfaces and roads remain distinct. The mapped layer does not supply collision or navigation data.
+
+## Contact shadows
+
+The renderer builds a shared ambient occlusion texture from the low building footprints and the actual positions of the tree instances. It fades indirect light near walls and under foliage across the roads, paving and park materials. This is a soft approximation in addition to the moving sun shadow. It is independent of the historic photographs.

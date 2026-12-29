@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import zipfile
 from pathlib import Path
+import sys
 
 import build
 
@@ -21,12 +22,22 @@ if any(not (ASSETS / (name + '.blend')).is_file() for name in NAMES):
     raise ValueError('Missing Blender model')
 
 build.build(CACHE, DIST, True)
+for helper in ('visitor_asset.py','landscape.py'):
+    subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
+for test in ('test_visitor.mjs','test_terrain.mjs'):
+    subprocess.run(['node','preview/'+test],cwd=ROOT,check=True)
 subprocess.run(['node', 'preview/pack.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')
 shutil.copyfile(DIST / build.PROMPT, SITE / build.PROMPT)
 shutil.copyfile(ROOT / 'MAP-LICENCE.md', SITE / 'MAP-LICENCE.md')
+docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md']
+(SITE / 'preview').mkdir(exist_ok=True)
+for name in docs:
+    shutil.copyfile(ROOT / 'preview' / name, SITE / 'preview' / name)
 payload = []
 files = ['index.html', 'guide.html', 'light.html', 'MAP-LICENCE.md', build.PROMPT]
+files += ['models/Visitor.glb', *['preview/' + name for name in docs]]
+files += ['terrain/' + p.name for p in sorted((CACHE / 'landscape').glob('*.jpg'))]
 files += ['models/' + name + '.glb' for name in NAMES]
 (SITE / 'photos').mkdir(exist_ok=True)
 for row in build.table('photos.tsv'):
@@ -46,6 +57,9 @@ template = template.replace('<span>Singapore</span>',
 guide = re.sub('|'.join(values), lambda m: build.embedded(values[m.group()]), template)
 (SITE / 'guide.html').write_text(guide, encoding='utf-8')
 with zipfile.ZipFile(DIST / 'Singapore-Models.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+    archive.write(SITE / 'models/Visitor.glb','Visitor.glb')
+    for note in docs:
+        archive.write(SITE / 'preview' / note, 'preview/'+note)
     for name in NAMES:
         for suffix in ('.blend', '.glb'):
             archive.write(ASSETS / (name + suffix), name + suffix)
@@ -57,7 +71,10 @@ with zipfile.ZipFile(DIST / 'Singapore-Models.zip', 'w', zipfile.ZIP_DEFLATED) a
     with zipfile.ZipFile(DIST / build.PACK) as references:
         for name in ('Photo-Index.txt', 'Research-Sources.txt'):
             archive.writestr(name, references.read(name))
-    archive.writestr('START.txt', '''Open a .blend in Blender or import a .glb into a 3D scene.
+    archive.writestr('START.txt', '''Open any of the nine .blend studies in Blender or import their .glb files into a 3D scene.
+Visitor.glb is the additional rigged character. Keep preview/VISITOR-LICENSE.txt with it.
+The visitor's custom flight controls, maps, façade projections, ground and light effects
+are part of the public website code. See preview/VISITOR.md for the animation setup.
 Read models/REBUILD.md and models/PLACEMENT.tsv for coordinates and individual model notes.
 Retain the credits, licence links, source tables and model notes when redistributing.
 The source scripts and geographic data can be found at

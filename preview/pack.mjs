@@ -1,18 +1,31 @@
 import {build} from 'esbuild';
 import fs from 'node:fs';
 const text=p=>fs.readFileSync(p,'utf8');
-const files=fs.readdirSync('models/built').filter(f=>f.endsWith('.glb'));
-const blobs=Object.fromEntries(files.map(f=>[f.slice(0,-4),fs.readFileSync('models/built/'+f).toString('base64')]));
-const software=['three','suncalc'].map(name=>name+'\n'+text('node_modules/'+name+'/LICENSE')).join('\n\n');
+const b64=p=>fs.readFileSync(p).toString('base64');
+const standalone=!process.argv.includes('--web-only');
+const modelNames=fs.readdirSync('models/built').filter(f=>f.endsWith('.glb'));
+if(modelNames.length!==9)throw new Error('Expected nine built models');
+const models=Object.fromEntries(modelNames.map(f=>[f.slice(0,-4),'models/built/'+f]));
+models.Visitor='.cache/visitor/Visitor.glb';
+const photos=['01','02','06','17','22','23','24','28','29','30','31','32','35','36','37'];
+const referenceIds=JSON.parse(text('preview/references.json')).map(r=>r.id);
+const textures=fs.readdirSync('.cache/landscape').filter(n=>n.endsWith('.jpg'));
+if(textures.length!==6)throw new Error('Check the landscape texture list');
+const images=Object.fromEntries([...photos,...referenceIds].map(n=>[n,'.cache/'+n+'.jpg']));
+for(const n of textures)images[n]='.cache/landscape/'+n;
+const credits=['three','suncalc'].map(name=>name+'\n'+text('node_modules/'+name+'/LICENSE'));
+credits.push(text('preview/VISITOR-LICENSE.txt'));
 const [source]=(await build({entryPoints:['preview/scene.js'],write:false,bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'inline'})).outputFiles;
-const js='const NIGHT_PHOTO="data:image/jpeg;base64,'+fs.readFileSync('.cache/06.jpg').toString('base64')+'";const MODELS='+JSON.stringify(blobs)+';const COPYRIGHT='+JSON.stringify(software)+';'+source.text;
-fs.mkdirSync('dist',{recursive:true});
-fs.writeFileSync('dist/Singapore-Light-Study.html',text('preview/index.html').replace('/*BUNDLE*/',()=>js.replace(/<\/script/gi,'<\\/script')));
-console.log('Embedded',Object.keys(blobs));
-
+function write(file,m,p){
+ const js='const PHOTOS='+JSON.stringify(p)+';const MODELS='+JSON.stringify(m)+';const COPYRIGHT='+JSON.stringify(credits.join('\n\n'))+';'+source.text;
+ fs.writeFileSync(file,text('preview/index.html').replace('/*BUNDLE*/',()=>js.replace(/<\/script/gi,'<\\/script')));
+ console.log(file,fs.statSync(file).size)
+}
 fs.mkdirSync('dist/site/models',{recursive:true});
-const online=Object.fromEntries(files.map(f=>[f.slice(0,-4),'./models/'+f]));
-for(const file of files) fs.copyFileSync('models/built/'+file,'dist/site/models/'+file);
-fs.copyFileSync('.cache/06.jpg','dist/site/06.jpg');
-const published='const NIGHT_PHOTO="./06.jpg";const MODELS='+JSON.stringify(online)+';const COPYRIGHT='+JSON.stringify(software)+';'+source.text;
-fs.writeFileSync('dist/site/light.html',text('preview/index.html').replace('/*BUNDLE*/',()=>published.replace(/<\/script/gi,'<\\/script')));
+fs.mkdirSync('dist/site/photos',{recursive:true});
+fs.mkdirSync('dist/site/terrain',{recursive:true});
+const pairs=(src,convert)=>Object.fromEntries(Object.entries(src).map(([k,path])=>[k,convert(k,path)]));
+const copy=(from,to)=>{fs.copyFileSync(from,'dist/site/'+to);return './'+to};
+write('dist/site/light.html',pairs(models,(k,p)=>copy(p,'models/'+k+'.glb')),
+  pairs(images,(k,p)=>copy(p,k.endsWith('.jpg')?'terrain/'+k:(['04','06','33'].includes(k)?'':'photos/')+k+'.jpg')));
+if(standalone)write('dist/Singapore-Light-Study.html',pairs(models,(k,p)=>b64(p)),pairs(images,(k,p)=>'data:image/jpeg;base64,'+b64(p)));

@@ -1,21 +1,21 @@
 # Singapore · After the Rain
 
-[Enter the public tour](https://swc927.github.io/singapore-marina-bay-tour/) · [Open the 3D view](https://swc927.github.io/singapore-marina-bay-tour/light.html) · [View the 360° photograph](https://swc927.github.io/singapore-marina-bay-tour/guide.html) · [Download models and offline editions](https://github.com/swc927/singapore-marina-bay-tour/releases/latest)
+[Enter the public tour](https://swc927.github.io/singapore-marina-bay-tour/) · [Open the 3D view](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.1.0) · [View the 360° photograph](https://swc927.github.io/singapore-marina-bay-tour/guide.html) · [Download models and offline editions](https://github.com/swc927/singapore-marina-bay-tour/releases/latest)
 
-Walk the Helix Bridge at eye level, then fly over Marina Bay towards the Gardens and Kallang. This independent architectural preview uses real photographs, engineering references and map geometry. The cover is a photograph by [Diego Delso](https://delso.photo/). The 3D scene is a partial reconstruction. The prompt describes the intended full game.
+Start on the Helix Bridge and look up through its steel canopy. Follow the visitor on foot or switch to her eye level. Fly across the bay to the Sands SkyPark and on towards the Supertrees and the National Stadium in Kallang. The cover photograph is by [Diego Delso](https://delso.photo/). The moving scene is an independent 3D reconstruction with partial photographic coverage.
 
-## Building the visitor edition
+## Try the visitor edition
 
-This branch adds an articulated [visitor](preview/VISITOR.md), [mapped terrain](preview/LANDSCAPE.md) and expanded building coverage to the original preview. The latest tagged version remains available while release testing is underway. The visitor’s MIT notices travel with the model. Rebuild its GLB with `python3 preview/visitor_asset.py`, restore the six CC0 ground maps with `python3 preview/landscape.py`, then run `node preview/test_visitor.mjs` after installing the npm dependencies.
+1. Open the 3D view in a WebGL 2 browser with hardware acceleration. The first visit loads roughly 60 MB of models and images. Use **WASD** to walk, drag to look in any direction and scroll to change the camera distance. Drag around the standing visitor to see her face. **G** waves and **V** switches between third and first person. Touch controls appear on small screens.
+2. Press **F** to take off. Use **E** and **Q** to rise and descend, or use Space and C. Hold Shift to travel faster. Press **F** above a clear path or deck to land. If a canopy blocks the way, move to a gap first. Use **Reset** to return to a walking position for the selected destination.
+3. Pick one of 16 destinations. **Overview** orbits a landmark and **Walk here** places the visitor at its starting point. Look for an **Instant** transfer or press **T** near a Helix or Skyway endpoint. These four shortcuts bridge missing ramps and lifts. **Real photo** opens a credited photograph of the selected stop. The historic photograph has its own camera position and year.
+4. Open **Time of day** and scrub the Singapore clock, change the date or choose **Now**. Pick **Spectra** for the bay or **Garden Rhapsody** for the grove. The short, original, silent light studies run for 48 and 72 seconds per loop. They have no official soundtrack, choreography or live data. Choose **Walk here** to join the scene at night.
 
-## Try it
+### What matches the photographs
 
-1. Open the 3D view in a WebGL 2 browser. Allow about 30 MB for models. Select **Walk Helix** and hold W or S to travel along the bridge, A or D to step sideways. Drag to look around. Walking after dark starts at 09:15 for visibility. The time control lets you return to night.
-2. Press **F** to fly from the deck. Steer with WASD, use E or Q for height and hold Shift for speed. On touchscreens drag and use the movement buttons. Choose a viewpoint to return to orbit. Use **Hide** for a clean view and **Show controls** to return.
-3. Select **Spectra** for the view across the bay or **Garden Rhapsody** to stand among the trees. Choose **Event Plaza** in the menu to look towards the fountains. These original silent studies run for 48 and 72 seconds per loop. They use example start times and have no official soundtracks or control data.
-4. Open **Time of day** during a show. Scrub the Singapore clock or choose sunrise, noon, sunset, dusk, night or **Now**. The date changes the solar angles. Lighting levels, haze and water movement remain simulated.
+The [visitor](preview/VISITOR.md) uses a textured, 80-joint game rig. The [landscape](preview/LANDSCAPE.md) follows mapped waterfront edges, green areas, streets and paths. The [surrounding city](preview/FACADES.md) uses 47 photographic sections on 32 mapped building or building-part IDs. The [Sands](preview/SANDS.md), [Grove](preview/GROVE.md) and [Stadium](preview/STADIUM.md) have additional photo treatments in the browser. The model package contains the original architectural assets and the visitor. The website package includes the extra runtime projections.
 
-There is no animated avatar, citywide pedestrian network or flight collision. The background contains simplified map volumes. Missing details include full shop interiors, the stadium bowl and several sides of the waterfront buildings. The photo guide is useful for comparisons and works independently of the model viewer.
+Most city volumes still have plain sides. Many roofs, backs, entrances and interiors have no matching photography. Some projections contain fixed highlights or features that changed between years. The plants and ground materials are representative. [Movement](preview/TERRAIN.md) covers mapped land and two elevated decks. Buildings and water can block landings. A walkable surface in the preview does not imply public access in Singapore.
 
 [Read the game prompt](prompt.txt) · [Explore 48 photographs](photos.tsv) · [Check 33 locations](anchors.tsv) · [Read the research](research.tsv)
 
@@ -44,7 +44,7 @@ Follow [Rebuild the models](models/REBUILD.md) for nine editable Blender studies
 
 ## Reproduce the website
 
-Use Python 3, Blender 5.3, Node.js and npm with the supplied lockfile. Run these commands from the project root.
+Use Python 3, Blender 5.3, Node.js 22.12 or newer and npm with the supplied lockfile. Run these commands from the project root.
 
 ```sh
 python3 build.py
@@ -54,4 +54,4 @@ python3 package_site.py
 python3 -m http.server 8279 --bind 127.0.0.1 --directory dist/site
 ```
 
-Open http://127.0.0.1:8279/ in a browser. The local server only serves the website directory. Open either standalone HTML download directly for offline viewing. The website ZIP requires a web server to load its separate GLBs. Release and deployment instructions are in the [handover](PROJECT_HANDOVER.md).
+The packager restores the pinned visitor and six CC0 texture files, then runs `node preview/test_visitor.mjs` and `node preview/test_terrain.mjs`. Open http://127.0.0.1:8279/ in a browser. The local server only serves the website directory. Open either standalone HTML download directly for offline viewing. The website ZIP requires a web server to load its separate GLBs. Release and deployment instructions are in the [handover](PROJECT_HANDOVER.md).

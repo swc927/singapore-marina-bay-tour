@@ -254,7 +254,53 @@ function vegetation(group){
     }
   }
 }
-export function createLandscape(scene,site,resources={}){
+// Bake soft ambient contact into a shared map in local metres. The same AO
+// is sampled by paths, roads and the base ground, including at their seams.
+function groundContact(group,blocks){
+  if(typeof document==='undefined')return;
+  const c=document.createElement('canvas'),size=2048,range=4800;
+  c.width=c.height=size;
+  const ctx=c.getContext('2d');
+  if(!ctx)return;
+  const scale=size/range;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+  ctx.setTransform(scale,0,0,-scale,1900*scale,3100*scale);
+  ctx.lineJoin='round';
+  const edges=new Path2D();
+  for(const [,height,base,ring] of blocks){
+    if(base>2||height<2)continue;
+    edges.moveTo(...ring[0]);
+    for(let i=1;i<ring.length;i++)edges.lineTo(...ring[i]);
+    edges.closePath();
+  }
+  for(const [width,weight] of [[32,.075],[17,.11],[8,.18],[3,.23]]){
+    ctx.strokeStyle='rgba(0,0,0,'+weight+')';ctx.lineWidth=width;ctx.stroke(edges);
+  }
+  for(const m of group.children){
+    if(!m.isInstancedMesh||!m.name.endsWith('woody structure'))continue;
+    const a=m.instanceMatrix.array;
+    for(let i=0;i<a.length;i+=16){
+      const x=a[i+12],north=-a[i+14],r=Math.max(2,a[i+5]*.53);
+      const dark=ctx.createRadialGradient(x,north,0,x,north,r);
+      dark.addColorStop(0,'rgba(0,0,0,.65)');
+      dark.addColorStop(.35,'rgba(0,0,0,.31)');
+      dark.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=dark;ctx.fillRect(x-r,north-r,2*r,2*r);
+    }
+  }
+  const ao=new T.CanvasTexture(c);ao.channel=1;
+  for(const mesh of group.children){
+    if(mesh.isInstancedMesh)continue;
+    const p=mesh.geometry.attributes.position,uv=new Float32Array(p.count*2);
+    for(let i=0;i<p.count;i++){
+      uv[i*2]=(1900+p.getX(i))/range;
+      uv[i*2+1]=(range-3100-p.getZ(i))/range;
+    }
+    mesh.geometry.setAttribute('uv1',new T.BufferAttribute(uv,2));
+    mesh.material.aoMap=ao;mesh.material.aoMapIntensity=.88;
+  }
+}
+export function createLandscape(scene,site,resources={},blocks=site.buildings){
   const group=new T.Group();group.name='Singapore | mapped ground and planting';scene.add(group);
   function mesh(name,g,mat){
     const obj=new T.Mesh(g,mat);obj.name=name;obj.receiveShadow=true;group.add(obj);
@@ -283,5 +329,6 @@ export function createLandscape(scene,site,resources={}){
     mesh(['Footpaths','Asphalt paths','Timber boardwalks'][index],streams[index].finish(),mat);
   });
   vegetation(group);
+  groundContact(group,blocks);
   return group;
 }

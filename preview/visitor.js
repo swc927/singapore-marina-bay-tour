@@ -67,7 +67,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
    place(point,angle,up=false,view=-.12){
      flying=up;air=up?1:0;pace=boost=bank=fast=0;landing=false;
      foot.copy(point);velocity.setScalar(0);facing=yaw=angle;pitch=view;
-     zoom=up?4.5:3.12;first=false;wave.stop();gesturing=false;
+     zoom=up?4.65:3.5;first=false;wave.stop();gesturing=false;
    },
    look(dx,dy){yaw-=dx*.0041;pitch=clamp(pitch-dy*.0041,-1.47,1.46)},
    distance(n){zoom=clamp(zoom*Math.exp(clamp(n,-150,150)*.0017),1.5,9)},
@@ -163,7 +163,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      const eye=air*.12+1.61;
      target.copy(foot);target.y+=eye;
      orbit.set(s*Math.cos(pitch),Math.sin(pitch),c*Math.cos(pitch));
-     const pivot=target.clone();pivot.y-=.49;
+     const pivot=target.clone();pivot.y-=.54;
      if(first){
        cam.position.copy(target);cam.lookAt(target.add(orbit));frame.visible=false
      }else{
