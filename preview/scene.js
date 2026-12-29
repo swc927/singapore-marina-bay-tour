@@ -3,6 +3,8 @@ import {guestFloor,visitorGround} from './guestfloor.js';
 import {createOffshore} from './offshore.js';
 import {straitHotel} from './straithotel.js';
 import {createRoadstead} from './roadstead.js';
+import {createMotorYacht} from './yacht.js';
+import {destinations} from './yachtwalk.js';
 import {createSailing} from './sailing.js';
 import {readHorizon,skyline} from './horizon.js';
 import {installMerlion} from './merlion.js';
@@ -131,9 +133,10 @@ let fullerton=()=>{},merlion=()=>{},skypark=()=>{};
 let visitor,terrain,model,overview=false,nightLevel=0,facades=()=>{},sands=()=>{};
 let stroll=null,lastFlight=false,transfer=null,nearby=()=>null;
 const photos={},resources={};
-let roomTwo=false,noticeTimer,accommodation,boat,loading=true,cityReady=false,hotelReady=false;
+let roomTwo=false,noticeTimer,accommodation,boat,sailer,yacht,loading=true,cityReady=false,hotelReady=false;
 let geometry,background,lowHotel,district,shore,anchorage,straitSands;
 const shopping=()=>!!district?.active;
+const yachting=()=>!!boat?.motor&&boat.active;
 const aboard=()=>!!boat?.active,indoors=()=>!!accommodation?.active;
 const tourGround=visitorGround(()=>terrain,()=>shopping()?district:accommodation,()=>boat);
 const hotelGroup=()=>loaded['Marina-Bay-Sands'];
@@ -149,8 +152,8 @@ function frameLayout(){
    cam.setViewOffset(w,h,0,0,w,h);return
  }
  if(indoors()||aboard()){
-   cam.near=indoors()?.032:.08;
-   cam.fov=indoors()?(w/h<.82?84:68):(w/h<.82?76:57);
+   cam.near=indoors()||yachting()?.032:.08;
+   cam.fov=indoors()||yachting()&&boat.walking?(w/h<.82?84:68):(w/h<.82?76:57);
    cam.setViewOffset(w,h,0,0,w,h);return
  }
  const waterView=overview?+$('place').value:0;
@@ -221,7 +224,12 @@ const sky=new T.Mesh(new T.SphereGeometry(9300,48,24),new T.ShaderMaterial({
   float u=fract(.314+atan(d.x,-d.z)/6.2831853);
   float elev=asin(clamp(d.y,0.,1.))/1.5707963;
   float cap=.592+.04*smoothstep(.52,.554,u)*(1.-smoothstep(.702,.738,u));
-  vec3 clouds=texture2D(pano,vec2(u,mix(cap,1.,elev))).rgb;
+  // Wrap UV derivatives as well as longitude. Without this, a pixel
+  // pair straddling 0/1 samples the blurriest mip and draws a vertical dash.
+  vec2 skyUV=vec2(u,mix(cap,1.,elev));
+  vec2 sx=dFdx(skyUV),sy=dFdy(skyUV);
+  sx.x-=floor(sx.x+.5);sy.x-=floor(sy.x+.5);
+  vec3 clouds=textureGrad(pano,skyUV,sx,sy).rgb;
   // Project two open portions of the 10,690 px image above the water.
   // Azimuth and elevation are tied to the world even during a full turn.
   vec2 patchUV=vec2(.5+.54*atan(d.z*sign(d.x),abs(d.x)),elev*1.91);
@@ -464,7 +472,7 @@ function applySolar(){
 }
 function followShadow(){
  const target=overview||!visitor?controls.target:visitor.foot;
- const width=aboard()?13:!overview&&visitor?(visitor.flying?86:55):Math.max(68,Math.min(1000,cam.position.distanceTo(controls.target)*1.03));
+ const width=yachting()?29:aboard()?13:!overview&&visitor?(visitor.flying?86:55):Math.max(68,Math.min(1000,cam.position.distanceTo(controls.target)*1.03));
  sun.shadow.bias=overview?-.000085:-.000024;
  sun.position.copy(target).addScaledVector(direction,2200);sun.target.position.copy(target);
  Object.assign(sun.shadow.camera,{left:-width,right:width,top:width,bottom:-width,near:overview?80:1500,far:overview?4950:2900});
@@ -593,6 +601,21 @@ function refresh(){
  $('flight').classList.toggle('on',active);
  $('navhint').textContent=shopping()?(stroll?'Walking · WASD to take control · Drag to look · V camera':'WASD walk · Drag to look · V camera · Store guide for walking routes'):sail?'A / D steer · W / S speed · Drag to look · V camera · F fly':cabin?'WASD walk · Drag to look · V camera · Walk up to a door to open it':swimming?'WASD swim · Drag to turn · V waterline · F fly · Exit pool for deck':stroll?'Drag to look around · WASD to take control · V for visitor':circle?'Drag to stop · F to take control':overview?'Drag to orbit · Scroll to zoom · F to take off':
    (active?'WASD steer · E / Q rise and descend · Shift fast · F land':'WASD move · Drag to look · F fly · V camera · G wave');
+ const motor=yachting();
+ document.body.classList.toggle('yachting',motor);
+ $('yacht').setAttribute('aria-pressed',motor);
+ $('yacht').textContent=motor?'Return ashore':'Luxury yacht';
+ $('sail').title=motor?'Switch to the sailboat':'Sail on Singapore Strait';
+ if(motor){
+   frameLayout();
+   locationPicker.querySelector('[value="35"]').textContent='Singapore Strait • yacht';
+   $('sail').textContent='Sailboat';$('sail').classList.remove('on');$('sail').setAttribute('aria-pressed','false');
+   $('cruise').textContent=boat.walking?'Drive yacht':'Walk aboard';
+   $('view').textContent=boat.first?'Third person':'First person';
+   $('forward').textContent=boat.walking?'Forward':'Faster';
+   $('back').textContent=boat.walking?'Back':'Slower';
+   $('navhint').textContent=boat.walking?'WASD walk · Drag to look · V camera · Walk to for a guided route':'A / D steer · W / S speed · Drag to orbit · Walk aboard to explore';
+ }
 }
 function leaveSpecial(){
  boat?.exit();accommodation?.exit();district?.exit();
@@ -618,7 +641,7 @@ function visit(mode,second=false){
    roomTwo=second;accommodation.enter(visitor,second);mark('room');
    frameLayout();visitor.update(0,keys,nightLevel)
  }else{
-   locationPicker.value='35';boat??=createSailing(scene,cam,visitor);
+   locationPicker.value='35';boat=mode==='yacht'?(yacht??=createMotorYacht(scene,cam,visitor,notify,photos['01'])):(sailer??=createSailing(scene,cam,visitor));
    shore??=createOffshore(scene);
    anchorage??=createRoadstead(scene,water);
    straitSands??=straitHotel(scene);
@@ -648,7 +671,18 @@ $('room').onclick=()=>{
  if(!indoors())return visit('room');
  locationPicker.value='30';placeVisitor()
 };
-$('sail').onclick=()=>aboard()?ashore():visit('sail');
+$('sail').onclick=()=>aboard()&&!yachting()?ashore():visit('sail');
+$('yacht').onclick=()=>yachting()?ashore():visit('yacht');
+for(const [id,[name]] of Object.entries(destinations))$('deckplan').add(new Option(name,id));
+$('deckplan').onchange=()=>{
+ if(!yachting())return;
+ keys.clear();
+ const id=$('deckplan').value;
+ if(id)boat.walkTo(id);else boat.cancel();
+ $('deckplan').blur();$('deckplan').value='';refresh()
+};
+$('cruise').onclick=()=>{if(yachting()){keys.clear();boat.toggleHelm();refresh()}};
+$('stopGuide').onclick=()=>{if(yachting()){keys.clear();boat.cancel();gate()}};
 function placeVisitor(air=false){
  leaveSpecial();
  circle=null;stroll=null;
@@ -677,7 +711,9 @@ function gate(){
    label=district.name(visitor.foot);
    if(!stroll&&$('walk').textContent!==mallAction())$('walk').textContent=mallAction()
  }
- if(aboard())label='Singapore Strait  ·  '+boat.status;
+ if(aboard())label=(yachting()?'':'Singapore Strait  ·  ')+boat.status;
+ const guided=!!(yachting()&&boat.guiding);
+ if($('stopGuide').hidden===guided)$('stopGuide').hidden=!guided;
  if(indoors()){
    const name=accommodation.name(visitor.foot);
    label=name==='Corridor'?'Walk forward through the door':'Sands Premier  ·  '+name;
@@ -841,7 +877,7 @@ locationPicker.onchange=()=>{
   if(atApple())placeVisitor();else if(overview)jump();else placeVisitor(i===10||i===11||visitor.flying)
  }
 };
-$('reset').onclick=()=>shopping()?visit(district.destination):indoors()?visit('room',roomTwo):aboard()?visit('sail'):visitor?.swimming?closeVisit(true):overview?jump():placeVisitor(false);
+$('reset').onclick=()=>shopping()?visit(district.destination):indoors()?visit('room',roomTwo):aboard()?visit(yachting()?'yacht':'sail'):visitor?.swimming?closeVisit(true):overview?jump():placeVisitor(false);
 $('flight').onclick=takeOff;
 $('walk').onclick=()=>shopping()?toggleWalk():indoors()?visit('room',!roomTwo):aboard()?ashore():overview?placeVisitor():jump();
 $('waterline').onclick=()=>{if(aboard()){boat.toggleWaterline();refresh()}};
@@ -1090,11 +1126,11 @@ async function requestLayer(layer,action){
 }
 function installTrips(){
  // Every route into a heavier layer uses the same gate on touch and desktop.
- for(const id of ['room','sail','swim','mirror','hotel','walk','stroll','circle','pool','merlion','ocean','waves','fireworks']){
+ for(const id of ['room','sail','yacht','swim','mirror','hotel','walk','stroll','circle','pool','merlion','ocean','waves','fireworks']){
    const el=$(id),action=el.onclick;
    el.onclick=()=>{
      if(loading)return;
-     if(id==='room'&&!indoors()||id==='sail'&&!aboard()||id==='walk'&&(indoors()||shopping()))return action();
+     if(id==='room'&&!indoors()||id==='sail'&&(!aboard()||yachting())||id==='yacht'&&!yachting()||id==='walk'&&(indoors()||shopping()))return action();
      if(id==='swim'){
        if(!visitor.swimming)return requestLayer('hotel',action);
        if(!terrain)terrain=createTerrain(scene,{'Marina-Bay-Sands':hotelGroup()});
@@ -1122,13 +1158,14 @@ async function init(){
  const localSun=sunCalc.getTimes(new Date(date.value+'T12:00:00+08:00'),1.284,103.86,0,480);
  time.value=light==='night'?1260:light==='noon'?mins(localSun.solarNoon):
    light==='gold'?mins(localSun.sunset)-24:mins(localSun.dusk)-9;
- if(isRetail(start)||['room','queen','sail','swim'].includes(start)){
+ if(isRetail(start)||['room','queen','sail','yacht','swim'].includes(start)){
    await loadHorizon(start);
-   await progress(isRetail(start)?'Opening The Shoppes…':start==='sail'?'Rigging the sailboat…':start==='swim'?'Preparing the pool…':'Opening the guest floor…');
-   if(!light)time.value=isRetail(start)?980:start==='sail'?1042:start==='swim'?960:910;
+   await progress(isRetail(start)?'Opening The Shoppes…':start==='yacht'?'Boarding the yacht…':start==='sail'?'Rigging the sailboat…':start==='swim'?'Preparing the pool…':'Opening the guest floor…');
+   if(!light)time.value=isRetail(start)?980:start==='sail'||start==='yacht'?1042:start==='swim'?960:910;
    if(start==='swim')await loadHotel();
    if(isRetail(start))visit(start);
-   else if(start!=='swim')visit(start==='sail'?'sail':'room',start==='queen');
+   else if(start!=='swim')visit(start==='sail'||start==='yacht'?start:'room',start==='queen');
+   if(start==='yacht'&&query.get('camera')==='deck'){boat.toggleView();refresh()}
    if(start==='sail'&&query.get('camera')==='waterline'){boat.toggleWaterline();refresh()}
  }else{
    await loadCity();placeVisitor()

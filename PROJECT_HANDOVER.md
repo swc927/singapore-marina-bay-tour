@@ -1,5 +1,14 @@
 # Project handover
 
+## Luxury motor yacht · v1.17.0
+
+Resume [the public project](https://github.com/swc927/singapore-marina-bay-tour) on main. [Drive](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.17.0&start=yacht) or [walk from the aft terrace](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.17.0&start=yacht&camera=deck). The existing sailboat is still available. See [YACHT](preview/YACHT.md) for the manufacturer photo and plan references, controls, approximations and excluded spaces.
+
+- Scene.js retains one instance of each boat, creates the yacht on first use, and keeps returning ashore behind the city loader. The tour’s entry page and viewer both offer Luxury yacht. Yacht.js builds the model from grande.js, grandesalon.js and grandesuites.js using yachtkit.js. All geometry travels with one root. Yachtwalk.js samples walkable heights, stairwells and collisions in metres. It plans 14 walks with A* and hands steering to the existing visitor. Guestfloor.js sends walking and camera checks to the active yacht. Keep the window openings, companionways and sampled floor plan aligned.
+- Wake.js scales the track for the larger hull. Baywater.js masks water inside the guest deck. Water and ship placement remain artistic simulations. The panorama shader wraps the longitude gradient to avoid a line at the image boundary.
+- Use the existing [build instructions](models/REBUILD.md) and `python3 package_site.py`. Run `node preview/test_yacht.mjs` for 182 directed pairs and 42 guided walks plus speed, camera and switching checks. Verify free walking, room labels, low view, both stairs, night lighting and the switch back to the sailboat in Chrome. The lower bathrooms, wheelhouse and furniture are approximations. Revisit the step contacts and inspect the tighter clearances on a physical phone.
+- Release from reviewed main. Tag v1.17.0 and publish the six named dist products, Walking-The-Shoppes.html and Sailing-Comparison.html. Use pages.yml with the version tag and SHA-256 of Singapore-Site.zip. Verify all 179 website entries against the archive, then launch the public yacht route. Never package the reference photographs from the builder’s website.
+
 ## Sailing the Singapore Strait · v1.16.0
 
 Resume [swc927/singapore-marina-bay-tour](https://github.com/swc927/singapore-marina-bay-tour) on main. [Open the existing public sailing start](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.16.0&start=sail). Use &camera=waterline for the low angle. The offline HTML also contains the sailing mode.

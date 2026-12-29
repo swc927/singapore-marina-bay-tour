@@ -37,7 +37,7 @@ export function createBay(sunDir,haze){
  sheet.frustumCulled=false;
  const wm=sheet.material;
  Object.assign(wm.uniforms,{coast:{value:coastMask()},channelAxis:{value:new T.Vector2(1,0)},
-   hull:{value:new T.Vector4()},drive:{value:-1},
+   hull:{value:new T.Vector4()},motor:{value:0},drive:{value:-1},
    heightPx:{value:innerHeight},passage:{value:0},gust:{value:1}});
  wm.side=T.DoubleSide;
  sheet.userData.resize=()=>{
@@ -52,7 +52,7 @@ export function createBay(sunDir,haze){
  wm.vertexShader=waveVertex;
  sheet.userData.spray=seaSpray(wm);
  wm.fragmentShader=`
- uniform float time,day,passage,gust,drive;
+ uniform float time,day,passage,gust,drive,motor;
  uniform vec4 hull;
  uniform vec3 surfaceHaze,sunDir;
  uniform sampler2D tDiffuse,slopes;
@@ -96,6 +96,12 @@ export function createBay(sunDir,haze){
    // strength across the swells without changing the protected reservoir.
    vec2 rel=p-hull.xy;
    vec2 keel=vec2(dot(rel,vec2(hull.z,-hull.w)),dot(rel,hull.wz));
+   if(motor>.5){
+     // The guest deck straddles the mean waterline. Keep wave crests
+     // out of the watertight volume, including while the yacht heels.
+     if(abs(keel.x)<2.84 && keel.y> -6.48 && keel.y<2.43)discard;
+     keel/=vec2(2.67,3.13);
+   }
    float shadow=0.,wash=0.;
    float rough=clamp(.66+.27*gust+.39*longWave.y+.67*grad.z,.52,1.55);
    if(offshore>.0){

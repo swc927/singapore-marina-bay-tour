@@ -4,8 +4,8 @@ import * as T from 'three';
 
 const {sin,cos}=Math;
 const clamp=T.MathUtils.clamp;
-export function createWake(root,surface,water){
- const rows=120,cols=20,step=.34,life=8;
+export function createWake(root,surface,water,motor=false){
+ const rows=120,cols=20,scale=motor?3.13:1,width=motor?2.67:1,step=.34*scale,life=motor?12:8;
  const strip=new T.PlaneGeometry(1,1,cols,rows);
  const p=strip.attributes.position;
  const track=new T.BufferAttribute(new Float32Array(p.count*3),3);
@@ -137,10 +137,10 @@ export function createWake(root,surface,water){
        const start=(cycle-i*.618034)*duration,age=t-start;
        if(born[i]!==start){
          const spraySeed=(i*47+cycle*31)%127/127;
-         const dz=-2.92+spraySeed*1.88;
-         const dx=side*(.29+.82*spraySeed+.08*seed);
+         const dz=(-2.92+spraySeed*1.88)*scale;
+         const dx=side*width*(.29+.82*spraySeed+.08*seed);
          const ox=x+tip.c*dx+tip.s*dz,oz=z-tip.s*dx+tip.c*dz;
-         const lateral=side*thrust*(.58+seed*1.61);
+         const lateral=side*thrust*(motor?1.6:1)*(.58+seed*1.61);
          const advance=speed*(.48+.28*spraySeed);
          drop[j]=ox+tip.s*speed*age;drop[j+1]=surface(ox,oz,t,true)+.048;
          drop[j+2]=oz+tip.c*speed*age;
@@ -157,13 +157,13 @@ export function createWake(root,surface,water){
    }
    for(let i=0;i<=rows;i++){
      // First eight metres follow the hull. Older stations stay in the sea.
-     const d=i*step,back=Math.max(0,d-7.5),num=Math.max(0,(back-dist)/step);
+     const d=i*step/scale,back=Math.max(0,d-7.5)*scale,num=Math.max(0,(back-dist)/step);
      const j=Math.floor(num),u=num-j;
      const A=back<=dist?tip:log[j],B=back<=dist?log[0]:log[j+1];
      const v=back===0?0:back<=dist?back/dist:u;
      const c=A.c+(B.c-A.c)*v,s=A.s+(B.s-A.s)*v;
-     const cx=A.x+(B.x-A.x)*v+s*(Math.min(7.5,d)-3.54);
-     const cz=A.z+(B.z-A.z)*v+c*(Math.min(7.5,d)-3.54);
+     const cx=A.x+(B.x-A.x)*v+s*(Math.min(7.5,d)-3.54)*scale;
+     const cz=A.z+(B.z-A.z)*v+c*(Math.min(7.5,d)-3.54)*scale;
      const age=t-(A.t+(B.t-A.t)*v);
      const energy=back===0?speed:A.speed+(B.speed-A.speed)*v;
      const alpha=clamp(energy/5,0,1)*(1-clamp(age/life,0,1))**1.25*(1-i/rows)**.65;
@@ -171,7 +171,7 @@ export function createWake(root,surface,water){
      const ridge=beam+.17*Math.max(0,d-4.54)+.08;
      for(let k=0;k<=cols;k++){
        const id=i*(cols+1)+k,dx=(k*2/cols-1)*(.65+.13*d+ridge);
-       const xx=cx+c*dx,zz=cz-s*dx;
+       const xx=cx+c*dx*width,zz=cz-s*dx*width;
        const peak=.06*alpha*Math.exp(-4*Math.abs(Math.abs(dx)-ridge));
        p.setXYZ(id,xx,surface(xx,zz,t,true)+.023+peak,zz);
        track.setXYZ(id,dx,d,k&&k<cols?alpha:0)

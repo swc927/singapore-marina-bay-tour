@@ -41,8 +41,8 @@ export function guestFloor(scene,cache){
 
 export function visitorGround(city,floor,boat){
  return {
-   move:(...args)=>(floor()?.active?floor():city()).move(...args),
-   camera:(a,b)=>boat()?.active?b:(floor()?.active?floor():city()).camera(a,b),
+   move:(...args)=>(boat()?.active&&boat().motor?boat():floor()?.active?floor():city()).move(...args),
+   camera:(a,b)=>boat()?.active?(boat().motor?boat().camera(a,b):b):(floor()?.active?floor():city()).camera(a,b),
    land:p=>city().land(p),
    surface:(...args)=>city().surface(...args)
  }
