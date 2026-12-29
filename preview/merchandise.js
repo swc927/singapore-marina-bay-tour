@@ -281,6 +281,11 @@ function finish(item){
  return palettes[palette]
 }
 export function fascia(item){
+ // Retain contrast behind colour enamel and the dark, raised Dior letters.
+ if(item.name==='Diptyque')return {base:'#052338',tint:'#fff6e3'};
+ if(item.name==='Laopu Gold')return {base:'#1e1817',tint:'#fff6e3'};
+ if(['DBS Bank','Tissot','Swatch','Kenzo','Ray-Ban','Coach','Dior','Dior Beauty','Dior Men'].includes(item.name))
+   return {base:'#f5f3ee',tint:'#161515'};
  const [a,b]=finish(item);
  const light=b>0x808080;
  return {base:'#'+(light?a:b).toString(16).padStart(6,'0'),tint:light?'#292727':'#fff1d4'}

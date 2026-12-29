@@ -1,3 +1,4 @@
+import {paintPavilion} from './pavilionlogos.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -15,9 +16,11 @@ function paint(role){
  ctx.fillStyle='#fff';ctx.fillRect(0,0,n,n);
  if(c.height===86){
    ctx.fillStyle='#251814';ctx.fillRect(0,0,n,86);
-   ctx.font=role==='title'?'38px Georgia':'37px Arial';
-   ctx.fillStyle='#ffebbb';ctx.textAlign='center';
-   ctx.fillText({title:'MARINA BAY SANDS',key:'G U E S T    L I F T S',desk:'R E C E P T I O N'}[role],256,57,458)
+   if(role==='title')paintPavilion(ctx,'hotel',4,5,504,76,'#fff2d1');
+   else{
+     ctx.font='37px Arial';ctx.fillStyle='#ffebbb';ctx.textAlign='center';
+     ctx.fillText(role==='key'?'G U E S T    L I F T S':'R E C E P T I O N',256,57,458)
+   }
  }else if(role==='ao'){
    ctx.clearRect(0,0,n,n);const grad=ctx.createRadialGradient(256,256,24,256,256,255);
    grad.addColorStop(0,'#1c0802ef');grad.addColorStop(.45,'#200a03bb');grad.addColorStop(1,'#12080200');

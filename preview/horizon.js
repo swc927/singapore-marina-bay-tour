@@ -1,3 +1,4 @@
+import {mountSigns,signLayer} from './towerlogos.js';
 import * as T from 'three';
 import {facadeLighting} from './city18.js';
 export const horizonNames=['Office envelopes','Metal roof bays','Lower city buildings','Marina Bay Sands podium'];
@@ -41,6 +42,7 @@ export function skyline(parent,geometry,photos){
      }
      parent.add(trees);continue
    }
+   if(name===signLayer){tints.push(mountSigns(parent,g,photos));continue}
    if(name.startsWith('Photograph ')){
      const [a,b]=name.split(' ').pop().split('/');
      const map=photos[a],night=b==='32'?photos.skyline:photos[b];

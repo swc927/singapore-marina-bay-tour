@@ -1,3 +1,4 @@
+import {paintPavilion} from './pavilionlogos.js';
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -49,7 +50,9 @@ export function assembly(root){
    const c=document.createElement('canvas');c.width=512;c.height=Math.min(192,Math.round(512*h/width));
    const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,c.width,c.height);
    ctx.fillStyle=tint;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='500 '+Math.round(c.height*.58)+'px Georgia, serif';
-   ctx.fillText(text,256,c.height*.51,464);
+   const role={'APPLE   MARINA BAY SANDS':'apple','LOUIS   VUITTON':'lv','THE   SHOPPES':'shoppes','T H E   S H O P P E S':'shoppes'}[text];
+   if(role)paintPavilion(ctx,role,32,c.height*.12,448,c.height*.76,tint);
+   else ctx.fillText(text,256,c.height*.51,464);
    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
    const obj=new T.Mesh(new T.PlaneGeometry(width,h),new T.MeshBasicMaterial({map:t,toneMapped:false}));
    obj.position.set(x,y,z);obj.rotation.y=yaw;root.add(obj);nearby.push([obj,z,85])

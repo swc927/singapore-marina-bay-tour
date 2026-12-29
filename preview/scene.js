@@ -30,6 +30,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createBay,glassProbe} from './baywater.js';
+import {finishIslandSign} from './pavilionlogos.js';
 import {finishApple} from './apple.js';
 import {createWharf} from './wharf.js';
 import {createShoppes} from './shoppes.js';
@@ -280,12 +281,12 @@ function setWavesAtDawn(){
 }
 
 const textureLoader=new T.TextureLoader();
-const firstTextures=['01','cloudEast','cloudWest','26','skyline','22','23','24','28','29','30','31'];
+const firstTextures=['01','cloudEast','cloudWest','26','skyline','crowns','22','23','24','28','29','30','31'];
 const hotelTexture=key=>['MBS','MBSnight','49','51','52','54','55','62','63','64','65'].includes(key)||
  /^(grey_tiles|fern_02|wood_floor_deck|japanese_cedar_planks)_/.test(key);
 async function setupTextures(stage){
  await Promise.all(Object.entries(PHOTOS).map(async ([key,src])=>{
-   if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','cloudEast','cloudWest','49','51','52','54','55','58','62','63','64','65','01','02','04','06','07','08','09','43','46','22','23','24','26','27','28','29','30','31','32','35','36','37'].includes(key))return;
+   if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','crowns','cloudEast','cloudWest','49','51','52','54','55','58','62','63','64','65','01','02','04','06','07','08','09','43','46','22','23','24','26','27','28','29','30','31','32','35','36','37'].includes(key))return;
    if(stage==='horizon'&&!firstTextures.includes(key)||stage==='hotel'&&!hotelTexture(key))return;
    if(resources[key]||photos[key]&&!(key==='01'&&stage==='city'))return;
    const t=await textureLoader.loadAsync(key==='01'&&stage==='horizon'?SKY_MIP:src);
@@ -996,6 +997,7 @@ async function loadCity(){
  finishStadium(loaded['National-Stadium'],photos);
  lights.push(...finishGrove(loaded['Supertree-Grove'],photos));
  await progress('Opening the promenade and Merlion Park…');
+ finishIslandSign(loaded['North-Crystal-Pavilion']);
  appleLight=finishApple(loaded['Apple-Marina-Bay-Sands'],photos,resources);
  loaded.Wharf=createWharf(scene,photos,resources);
  loaded.Shoppes=createShoppes(scene,{...photos,'32':photos.skyline},resources);

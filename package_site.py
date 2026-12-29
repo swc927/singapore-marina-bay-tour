@@ -25,7 +25,7 @@ build.build(CACHE, DIST, True)
 for helper in ('visitor_asset.py','character13.py','landscape.py','scans.py','atlas.py'):
     subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
 subprocess.run(['node','preview/atlas.mjs'],cwd=ROOT,check=True)
-for test in ('test_mallwalk.mjs','test_merchandise.mjs','test_gallery.mjs','test_retail.mjs','test_retailapple.mjs','test_retaillv.mjs','test_retaillobby.mjs',
+for test in ('test_signage.mjs','test_pavilionlogos.mjs','test_towerlogos.mjs','test_mallwalk.mjs','test_merchandise.mjs','test_gallery.mjs','test_retail.mjs','test_retailapple.mjs','test_retaillv.mjs','test_retaillobby.mjs',
              'test_suite.mjs','test_horizon.mjs','test_sailing.mjs','test_swimsuit.mjs','test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs',
              'test_visitorreflection.mjs','test_swimming.mjs','test_city18.mjs',
              'test_fullerton17.mjs','test_rooms17.mjs','test_skypark17.mjs','export_park.mjs','export_sands.mjs'):
@@ -35,18 +35,18 @@ subprocess.run(['node', 'preview/walkguide.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')
 shutil.copyfile(DIST / build.PROMPT, SITE / build.PROMPT)
 shutil.copyfile(ROOT / 'MAP-LICENCE.md', SITE / 'MAP-LICENCE.md')
-docs = ['GALLERY.md','MERCHANDISE.md','RETAILGUIDE.md','RETAILAPPLE.md','RETAILLV.md','RETAILLOBBY.md',
+docs = ['SIGNAGE.md','lettering.json','TOWERLOGOS.md','PAVILIONLOGOS.md','GALLERY.md','MERCHANDISE.md','RETAILGUIDE.md','RETAILAPPLE.md','RETAILLV.md','RETAILLOBBY.md',
         'SAILING.md','SUITE.md','SWIMSUIT.md','VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md','ARRIVAL.md','WATER.md','POOL.md','FIREWORKS.md',
         'MERLION.md','FULLERTON17.md','ROOMS17.md','SKYPARK17.md','CITY18.md','SWIMMING.md','VISITOR-REFLECTION.md']
 (SITE / 'preview').mkdir(exist_ok=True)
 for name in docs:
     shutil.copyfile(ROOT / 'preview' / name, SITE / 'preview' / name)
 payload = []
-files = ['index.html', 'walks.html', 'guide.html', 'light.html', 'MAP-LICENCE.md', build.PROMPT]
+files = ['photos/lettering.webp','index.html', 'walks.html', 'guide.html', 'light.html', 'MAP-LICENCE.md', build.PROMPT]
 files += ['models/Visitor.glb', *['preview/' + name for name in docs]]
 files += ['terrain/' + p.name for p in sorted((CACHE / 'landscape').glob('*.jpg'))]
 files += ['terrain/' + p.name for p in sorted((CACHE / 'scans').glob('*.jpg'))]
-files += ['photos/' + key + '.jpg' for key in ('MBS','MBSnight','offices','skyline','cloudEast','cloudWest')]
+files += ['photos/' + key + '.jpg' for key in ('MBS','MBSnight','offices','skyline','crowns','cloudEast','cloudWest')]
 files += ['models/' + name + '.glb' for name in NAMES]
 (SITE / 'photos').mkdir(exist_ok=True)
 for row in build.table('photos.tsv'):
@@ -90,6 +90,7 @@ The hotel includes the Tower 1 entrance and SkyPark details. The walk-in rooms, 
 Visitor.glb is the additional rigged character. Keep preview/VISITOR-LICENSE.txt with it.
 The visitor's custom flight controls, maps, façade projections, ground and light effects
 and the detailed Apple waterfront are rendered by the public website code. See preview/VISITOR.md for the animation setup.
+See preview/SIGNAGE.md for shop, pavilion, hotel and skyline sign references.
 Read preview/WATERFRONT.md for the interactive waterfront details.
 See preview/WATER.md, preview/POOL.md and preview/FIREWORKS.md for browser-only effects.
 Read models/REBUILD.md and models/PLACEMENT.tsv for coordinates and individual model notes.

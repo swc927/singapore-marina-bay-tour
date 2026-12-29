@@ -1,0 +1,15 @@
+# Marina Bay waterfront signs
+
+The signs in [pavilionlogos.js](https://github.com/swc927/singapore-marina-bay-tour/blob/v1.12.0/preview/pavilionlogos.js) use local outlines, with no font service or image request at run time. Commercial names and marks identify their respective premises. This independent reconstruction has no brand affiliation.
+
+## Artwork and siting
+
+- **Apple.** The [black Apple vector](https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg), identified on Commons as public domain in the US, supplies both the leaf and fruit. The white relief sits behind the Forum wall inside the glass shell. [Mustang Joe's promenade view](https://commons.wikimedia.org/wiki/File:Apple_Store,_Singapore_(54149741336).jpg) and [Apple's store gallery](https://www.apple.com/sg/retail/marinabaysands/) show the pavilion. In the [walkable shop](RETAILAPPLE.md) the front display shows the same mark on an illustrative colour gradient. The external glazing remains clear.
+- **Louis Vuitton.** The [wordmark](https://commons.wikimedia.org/wiki/File:Louis_Vuitton_logo.svg) and [LV monogram](https://commons.wikimedia.org/wiki/File:Louis_Vuitton_Icon.svg) use the Commons PD-textlogo versions. The wordmark appears on the boardwalk and bookstore portals. See the [bridge and bookshop photographs](RETAILLV.md). For the exterior monogram, the centre of the photographed sign near pixel (1024, 273) in the 1280 × 735 source was projected back through the high wing's texture coordinates. Its local axes follow the glass. The illuminated 3.43 m relief overlays the photographic sign. Baked shadows remain visible at oblique angles. [Basile Morin's two photographs and the adapted exterior](../models/lv/LV.md) remain under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Marina Bay Sands.** The lobby portal shows a vector trace of the [resort's black signature](https://commons.wikimedia.org/wiki/File:MBS_Primary_Logo_Lockup_800px_72dpi_Black.png), published on Commons under CC0. The physical **MARINA BAY SANDS HOTEL** canopy and **THE SHOPPES AT MARINA BAY SANDS** lettering use the historic style. Eleven letter outlines derive from the [former logo](https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_logo.svg) listed as PD-textlogo. H, T, L and D are modelled from the visible strokes. Compare [William Cho's daylight view and Jacklee's night photograph](ARRIVAL.md) with [the mall sign](https://commons.wikimedia.org/wiki/File:The_Shoppes_at_Marina_Bay_Sands,_2014_(01).JPG). The exterior mall retains its photographed signage.
+
+Sign dimensions, light output, mounting depths, letter spacing and the indoor portal positions are estimates. The references span multiple years and do not establish current merchandising or exact installation details.
+
+## Checks
+
+From the repository root run `node preview/test_pavilionlogos.mjs`. The test checks the five canvas treatments, Apple profile and orientation, hotel canopy bounds and the exterior LV sign's surface registration against the actual GLB. Compare the two sides of the Forum, the LV bridge approach, the high wing from across the bay and the hotel visor at dusk.

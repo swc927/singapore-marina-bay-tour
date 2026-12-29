@@ -1,3 +1,4 @@
+import {appleSymbol} from './pavilionlogos.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -287,18 +288,7 @@ export function finishApple(group,photos,resources){
  video.emissiveMap=video.map=image;
  box(video,6.32,3.50,.027,0,6.53,9.12,forum);
  const logo=lit(standard('Illuminated mark',0xffffff),0xf7faff,1.8,3.75);
- const body=new T.Shape();
- body.moveTo(0,.36);
- body.bezierCurveTo(-.8,.75,-.76,-.36,-.32,-.69);
- body.bezierCurveTo(-.19,-.78,-.12,-.64,.026,-.65);
- body.bezierCurveTo(.26,-.67,.32,-.85,.56,-.34);
- body.bezierCurveTo(.32,-.21,.31,.086,.516,.247);
- body.bezierCurveTo(.36,.49,.19,.45,0,.36);
- const leaf=new T.Shape();
- leaf.moveTo(.015,.445);
- leaf.bezierCurveTo(-.01,.613,.14,.795,.331,.814);
- leaf.bezierCurveTo(.34,.644,.206,.44,.015,.445);
- add(logo,new T.ExtrudeGeometry([body,leaf],{depth:.034,bevelSize:.007,bevelThickness:.007,bevelSegments:2}),0,6.66,9.45,forum);
+ add(logo,appleSymbol(1.54,.043),0,6.66,9.45,forum);
  for(const [mat,geos] of batches){
    const geometry=mergeGeometries(geos);
    // A warm overhead wash attenuates down the sides of the fittings.

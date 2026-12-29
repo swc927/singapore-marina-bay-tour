@@ -26,7 +26,7 @@ assert(tris<2000000);
 for(const [name,site] of plan){
  const here=g.entrance(name).position;
  const dx=site.dir;
- const shop=g.move(here,here.clone().add(V(dx*4.5,0,0)));
+ const shop=g.move(here,here.clone().add(V(dx*7.12,0,0)));
  assert.ok((shop.x-site.x)*dx>2.7,name+' door');
  assert.ok(g.label(shop).startsWith(name));
  assert(g.move(shop,here).distanceTo(here)<1e-4);

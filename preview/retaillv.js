@@ -1,3 +1,4 @@
+import {paintPavilion} from './pavilionlogos.js';
 import {passage} from './lvpassage.js';
 export {lvPath} from './lvpassage.js';
 import * as T from 'three';
@@ -14,16 +15,15 @@ const height=z=>upper*T.MathUtils.clamp((foot-z)/run,0,1);
 function map(style){
  if(typeof document==='undefined')return null;
  const tile=document.createElement('canvas');
- const n=tile.width=style==='parquet'?1024:512;
- tile.height=style==='letters'?80:n;
+ const n=tile.width=style==='parquet'||style==='letters'?1024:512;
+ tile.height=style==='letters'?160:n;
  const ctx=tile.getContext('2d');
  let state=92;
  const rnd=()=>((state=Math.imul(state,16807)>>>0)/4294967296);
  ctx.fillStyle='white';ctx.fillRect(0,0,n,n);
  if(style==='letters'){
-   ctx.fillStyle='#171515';ctx.fillRect(0,0,n,80);
-   ctx.fillStyle='#fff7e9';ctx.font='500 51px Arial';ctx.textAlign='center';
-   ctx.fillText('L O U I S   V U I T T O N',256,57,458)
+   ctx.fillStyle='#171515';ctx.fillRect(0,0,n,160);
+   paintPavilion(ctx,'lv',56,12,912,136,'#fff9ee')
  }else if(style==='fade'){
    const g=ctx.createRadialGradient(256,256,12,256,256,255);
    for(const [at,o] of [[0,1],[.36,.85],[.66,.38],[1,0]])g.addColorStop(at,'rgba(28,11,6,'+o+')');

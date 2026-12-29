@@ -19,7 +19,8 @@ if(textures.length!==6)throw new Error('Check the landscape texture list');
 const images=Object.fromEntries([...photos,...referenceIds].map(n=>[n,'.cache/'+n+'.jpg']));
 for(const n of textures)images[n]='.cache/landscape/'+n;
 for(const n of fs.readdirSync('.cache/scans').filter(n=>n.endsWith('.jpg')))images[n]='.cache/scans/'+n;
-for(const n of ['MBS','MBSnight','offices','skyline','cloudEast','cloudWest'])images[n]='.cache/atlas/'+n+'.jpg';
+for(const n of ['MBS','MBSnight','offices','skyline','crowns','cloudEast','cloudWest'])images[n]='.cache/atlas/'+n+'.jpg';
+images.lettering='preview/lettering.webp';
 const credits=['three','suncalc'].map(name=>name+'\n'+text('node_modules/'+name+'/LICENSE'));
 credits.push(text('preview/VISITOR-LICENSE.txt'));
 const [source]=(await build({entryPoints:['preview/scene.js'],write:false,bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'inline'})).outputFiles;
@@ -34,5 +35,5 @@ fs.mkdirSync('dist/site/terrain',{recursive:true});
 const pairs=(src,convert)=>Object.fromEntries(Object.entries(src).map(([k,path])=>[k,convert(k,path)]));
 const copy=(from,to)=>{fs.copyFileSync(from,'dist/site/'+to);return './'+to};
 write('dist/site/light.html',pairs(models,(k,p)=>copy(p,'models/'+k+'.glb')),
-  pairs(images,(k,p)=>copy(p,k.endsWith('.jpg')?'terrain/'+k:(['04','06','33'].includes(k)?'':'photos/')+k+'.jpg')));
-if(standalone)write('dist/Singapore-Light-Study.html',pairs(models,(k,p)=>b64(p)),pairs(images,(k,p)=>'data:image/jpeg;base64,'+b64(p)));
+  pairs(images,(k,p)=>copy(p,k==='lettering'?'photos/lettering.webp':k.endsWith('.jpg')?'terrain/'+k:(['04','06','33'].includes(k)?'':'photos/')+k+'.jpg')));
+if(standalone)write('dist/Singapore-Light-Study.html',pairs(models,(k,p)=>b64(p)),pairs(images,(k,p)=>'data:image/'+(k==='lettering'?'webp':'jpeg')+';base64,'+b64(p)));

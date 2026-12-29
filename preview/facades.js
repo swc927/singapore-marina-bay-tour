@@ -1,3 +1,4 @@
+import {makeSigns,mountSigns,signLayer,crownStart} from './towerlogos.js';
 import {horizonNames} from './horizon.js';
 import * as T from 'three';
 import {distinctVolumes,describeBlock,recropped,facadeLighting,quayDetails} from './city18.js';
@@ -145,6 +146,7 @@ export function createFacades(scene,site,photos,baked=null){
   }
   updates.push(createPodium(scene,rings,photos));
   updates.push(quayDetails(scene,rings));
+  updates.push(mountSigns(scene,baked?.[signLayer]||makeSigns(rings),photos));
   fabrics.forEach((parts,i)=>{
     const name=horizonNames[i];
     const g=baked?.[name]||(parts.length?mergeGeometries(parts):null);
@@ -236,11 +238,15 @@ export function createFacades(scene,site,photos,baked=null){
       const u0=Math.max(clip[0],a),u1=Math.min(clip[1],z);
       if(u0>=u1)continue;
       for(const [bottom,top,light] of bands){
+        const cap=Math.min(top,crownStart[id]??high);
         const b=batch(dayPhoto?.[0]||null,light?nightPhoto?.[0]||null:null);
         grid(b,Math.ceil(ds[i]/8),Math.ceil((top-bottom)/10),(u,v)=>{
           const s=lerp(u0,u1,u),point=path[i].clone().lerp(path[i+1],(s-a)/(z-a));
           const h=lerp(bottom,top,v);
-          return [vertex(point.x,point.y,h),dayUV(s,(high-h)/(high-low)),nightUV(s,1-v)];
+          // Continue the nearest glass courses behind the higher-resolution
+          // sign. Sampling the whole photo here repeats its original lettering.
+          const sample=cap<top?lerp(bottom,cap,v):h;
+          return [vertex(point.x,point.y,h),dayUV(s,(high-sample)/(high-low)),nightUV(s,(top-sample)/(top-bottom))];
         });
       }
     }

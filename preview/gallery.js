@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {assembly,canal,polish} from './galleryfinish.js';
+import {shopSign} from './signage.js';
 import {fascia,furnish} from './merchandise.js';
 
 const V=(...args)=>new T.Vector3(...args),{PI,abs}=Math;
@@ -75,7 +76,7 @@ function shop(site,kit,detail=false){
    b(0,4.045,0,.22,1.105,10,color);
    return
  }
- kit.sign(name.toUpperCase(),x-s*.117,y+4.035,z,Math.min(9.63,Math.max(3.5,name.length*.4+.95)),.935,heading,base,tint);
+ kit.mark(name,x-s*.146,y+4.035,z,heading,tint);
  furnish(item,{b,block,glow,sign,p:solid(kit.p),r:solid(kit.r),o:solid(kit.o),shade:planar(kit.shade)})
 }
 
@@ -290,10 +291,10 @@ export function createGallery(plan){
  }
  b(16,-10.85,0,7.32,.2,440,0x2b636b);
  const ripple=canal(group),shine=polish(group);
- const kit={...batch,block,shade,glow},built=new Set();
+ const kit={...batch,block,shade,glow,mark:shopSign(group,night,nearby)},built=new Set();
  for(const site of sites)shop(site,kit);
  finish();
- // Keep architectural shells present. Defer canvas signs, product meshes
+ // Keep architectural shells present. Defer illuminated signs, product meshes
  // and casework until the visitor approaches that stretch of the arcade.
  function dress(z){
    const centre=Math.floor(z/40);
@@ -308,7 +309,7 @@ export function createGallery(plan){
 
  function entrance(where='gallery'){
    const s=plan.get(where);
-   if(s)return {position:V(s.x-s.dir*1.74,s.y,s.z),yaw:s.dir*PI/2};
+   if(s)return {position:V(s.x-s.dir*4.36,s.y,s.z),yaw:s.dir*PI/2};
    return ({
      gallery:{position:V(-7.56,0,0),yaw:PI/2},waterfront:{position:V(-4.5,0,17),yaw:2.88},
      arcade:{position:V(22.52,0,30),yaw:.26},galleria:{position:V(22.46,-5,29),yaw:.26},

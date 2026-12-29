@@ -1,3 +1,4 @@
+import {appleSymbol} from './pavilionlogos.js';
 // Metres from the centre of the glass pavilion at shop floor level.
 // See RETAILAPPLE.md for photo references and approximated details.
 import * as T from 'three';
@@ -240,16 +241,8 @@ export function createRetailApple({connected=false}={}){
    f.addColorStop(0,'#ffe39000');f.addColorStop(1,'#ffcb85df');ctx.fillStyle=f;ctx.fillRect(0,0,w,h)
  }),toneMapped:false});
  place(flat,video,0,2.075,-11.529,8.35,3.796,1,0xffffff);
- const mark=new T.Shape();
- mark.moveTo(0,.36);mark.bezierCurveTo(-.8,.75,-.76,-.36,-.32,-.69);
- mark.bezierCurveTo(-.19,-.78,-.12,-.64,.026,-.65);
- mark.bezierCurveTo(.26,-.67,.32,-.85,.56,-.34);
- mark.bezierCurveTo(.32,-.21,.31,.086,.516,.247);
- mark.bezierCurveTo(.36,.49,.19,.45,0,.36);
- const blade=new T.Shape();
- blade.moveTo(.015,.445);blade.bezierCurveTo(-.01,.613,.14,.795,.331,.814);blade.bezierCurveTo(.34,.644,.206,.44,.015,.445);
- const symbol=new T.ShapeGeometry([mark,blade]);
- for(const s of [-1,1])place(symbol,led,0,2.12,-11.766+s*.25,.87,.87,.87,white,s===1?0:PI);
+ const symbol=appleSymbol(1.37);
+ for(const s of [-1,1])place(symbol,led,0,2.12,-11.766+s*.25,1,1,1,white,s===1?0:PI);
  let seat=0;
  for(const z of [-5.63,-7.22])for(const x of [-2.97,-1.77,-.59,.59,1.77,2.97]){
    const soft=seat++%3!==1;

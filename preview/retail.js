@@ -3,6 +3,7 @@ import * as T from 'three';
 import {createShoppes,followRoute} from './mallwalk.js';
 import {retailPlan} from './gallery.js';
 import {evidence} from './merchandise.js';
+import marks from './lettering.json' with {type:'json'};
 import list from './retailguide.json' with {type:'json'};
 
 const plan=retailPlan(list);
@@ -58,7 +59,7 @@ export function retailDistrict(scene,loaded,water){
     const inv=zone.group.matrixWorld.clone().invert(),fwd=zone.group.matrixWorld.clone();
     local=p=>p.applyMatrix4(inv);world=p=>p.applyMatrix4(fwd);
     const {position,yaw}=zone.entrance?zone.entrance(key):{position:zone.spawn,yaw:zone.yaw};
-    visitor.place(worldPoint(position),yaw+zone.group.rotation.y,false,lobby?.04:key==='apple'?.055:.013);
+    visitor.place(worldPoint(position),yaw+zone.group.rotation.y,false,lobby?.04:key==='apple'?.055:plan.has(key)?.175:.013);
     visitor.switchView()
   },
   exit,
@@ -130,6 +131,8 @@ export function shoppingGuide(open,stop,walking,walk){
        detail.append(' ',link(({photo:'Photo',product:'Product',text:'Details'})[ref.kind]+' ↗',ref.url));
        if(ref.video)detail.append(' ',link('Tour ↗',ref.video))
      }
+     const mark=marks[r.name];
+     if(mark&&mark.source!==ref?.url)detail.append(' ',link(mark.type==='parent'?'Parent brand ↗':'Sign ↗',mark.source));
      title.append(detail);row.append(title);
      if(destinations.has(r.name)){
        const key=destinations.get(r.name);

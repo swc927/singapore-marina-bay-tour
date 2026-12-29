@@ -3,7 +3,8 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {evidence} from './merchandise.js';
 import assert from 'node:assert/strict';
 const list=JSON.parse(readFileSync('preview/retailguide.json','utf8'));
-const version='1.11.0';
+const marks=JSON.parse(readFileSync('preview/lettering.json','utf8'));
+const version='1.12.0';
 const site='https://swc927.github.io/singapore-marina-bay-tour/light.html?v='+version+'&start=';
 const yt=(id,t)=>'https://www.youtube.com/watch?v='+id+'&t='+t+'s';
 const day='ryqtOxpgwQQ',dusk='EattBXhtNz4';
@@ -16,7 +17,9 @@ const rows=list.map(({name,category,unit,outside,url})=>{
  const start=name==='Apple Marina Bay Sands'?'apple':name==='Louis Vuitton Island Maison'?'lv':undefined;
  const kind=ref?.kind??(ref?'photo':'directory');
  for(const u of [url,ref?.url,film])if(u)assert.equal(new URL(u).protocol,'https:');
- return {name,category,unit,url,kind,start,outside:outside||undefined,photo:ref?.url,note:ref?.note,film:film||undefined}
+ const m=marks[name]||{type:'pavilion',source:'https://commons.wikimedia.org/wiki/File:'+(start==='apple'?'Apple_logo_black.svg':'Louis_Vuitton_logo.svg')};
+ assert.equal(new URL(m.source).protocol,'https:');
+ return {name,category,unit,url,kind,start,mark:m?.source,form:m?.type,outside:outside||undefined,photo:ref?.url,note:ref?.note,film:film||undefined}
 }).sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
 assert(rows.length>0);
 assert.equal(new Set(rows.map(i=>i.name)).size,rows.length);
@@ -102,7 +105,7 @@ section{padding:37px 0;border-bottom:1px solid var(--border)}h2{font-size:clamp(
 </section>
 <section id="directory">
 <span class="k">02 &nbsp; / &nbsp; Store directory</span><h2>Find your next stop</h2>
-<p class="sub">Of ${rows.length} listings, ${stats.photo} link to venue photos, including historical and exterior views. ${stats.product===1?'One listing has a product photo only. ':stats.product?stats.product+' listings have product photos only. ':''}${stats.directory===1?'One listing relies on directory information. ':stats.directory?stats.directory+' listings rely on directory information. ':''} ${stats.text} use published descriptions. Interiors and products are approximate.</p>
+<p class="sub">Of ${rows.length} listings, ${stats.photo} link to venue photos, including historical and exterior views. ${stats.product===1?'One listing has a product photo only. ':stats.product?stats.product+' listings have product photos only. ':''}${stats.directory===1?'One listing relies on directory information. ':stats.directory?stats.directory+' listings rely on directory information. ':''} ${stats.text} use published descriptions. Interiors and products are approximate. Sign references include earlier designs and parent brands.</p>
 <form class="controls" id="filters" role="search">
 <label>Search<input id="q" type="search" placeholder="Shop, unit or design detail" autocomplete="off" aria-controls="stores"></label>
 <label>Category<select id="category"><option value="">All categories</option>${[...new Set(rows.map(s=>s.category))].sort().map(s=>'<option>'+esc(s)+'</option>').join('')}</select></label>
@@ -168,8 +171,9 @@ function display(s){
  if(s.photo){
    const host=new URL(s.photo).hostname.replace(/^www\\./,'');
    const names={'visitbayfront.com':'Visit Bayfront','theasylum.com.sg':'The Asylum','indesignlive.com':'Indesign','thehourglass.com':'The Hour Glass','apple.com':'Apple','wallpaper.com':'Wallpaper*'};
-   link(source,s.photo,names[host]||host);
+   link(source,s.photo,(names[host]||host)+(s.photo===s.mark?(s.form==='parent'?' · Parent brand':s.form==='frontage'?' · Store sign':' · Logo'):''));
  }
+ if(s.mark&&s.mark!==s.photo)link(source,s.mark,s.form==='parent'?'Parent brand':s.form==='frontage'?'Store sign':'Logo source');
  if(s.film)link(source,s.film,'YouTube'+clock(s.film));
  if(s.photo!==s.url)link(source,s.url,s.url.includes('store-directory')?'MBS directory':'MBS page');
  for(const a of source.children)a.setAttribute('aria-label',a.textContent+' for '+s.name);

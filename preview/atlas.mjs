@@ -17,3 +17,16 @@ for(const [key,[id,left,top,width,height,size]] of Object.entries(atlas)){
  const data=await texture.jpeg({quality:94,chromaSubsampling:'4:4:4'}).toFile('.cache/atlas/'+key+'.jpg');
  console.log(key,data.width,data.height,data.size)
 }
+
+// Native-resolution sign patches from the photographic register. Only
+// the small, credited portions used by the city are in the public build.
+import {signRegions,atlasSize} from './towerlogos.js';
+const contents=[];
+for(const {photo,extract,x:left,y:top} of Object.values(signRegions())){
+ const input=await sharp('.cache/materials/'+photo+'.jpg').extract(extract).removeAlpha().png().toBuffer();
+ contents.push({input,left,top})
+}
+const [width,height]=atlasSize;
+const signs=await sharp({create:{width,height,channels:3,background:'#172335'}}).composite(contents)
+ .jpeg({quality:96,chromaSubsampling:'4:4:4'}).toFile('.cache/atlas/crowns.jpg');
+console.log('crowns',width,height,signs.size);

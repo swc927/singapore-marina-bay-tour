@@ -1,3 +1,4 @@
+import {hotelCanopy} from './pavilionlogos.js';
 // Tower 1, southern porte-cochère. Coordinates in metres in the hotel group.
 // s runs along the south face from the west wall, d points out to Sheares Link.
 import * as T from 'three';
@@ -215,24 +216,7 @@ export function addArrival(group,photos={},resources={}){
   box(white,11.91,54.09,18.61,18.85,8.32,8.55);
   box(trim,11.89,54.11,18.62,18.88,8.55,8.61);
   // Lettering read from 62 and 63. Narrow raised champagne-metal strokes.
-  const glyphs={
-    M:['0009448980'],A:['004980','1474'],R:['00096988866505','4580'],
-    I:['4049'],N:['00098089'],B:['00096988866505','6584816000'],
-    Y:['094589','4540'],S:['89190806157584817000'],D:['00095988815000'],
-    H:['0009','8089','0484'],O:['107081887919080110'],T:['0989','4940'],E:['79090070','0464'],L:['090080']
-  };
-  const words='MARINA BAY SANDS HOTEL';
-  let pen=33-words.length*.62;
-  for(const ch of words){
-    for(const path of glyphs[ch]||[]){
-      const pos=(i,d)=>[pen+Number(path[i])*.102,d,8.68+Number(path[i+1])*.151];
-      for(let i=0;i+3<path.length;i+=2){
-        rod(trim,pos(i,18.66),pos(i+2,18.66),.087);
-        rod(gold,pos(i,18.732),pos(i+2,18.732),.066)
-      }
-    }
-    pen+=1.24
-  }
+  hotelCanopy(pt,gold,trim);
 
   // Square pavers, continuous kerb and walkable ramp onto the apron.
   // Heights clear the road and footway layers drawn from the map.
