@@ -19,3 +19,9 @@ The original photographs stay with their respective creators on Wikimedia Common
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). See [map sources and licence](MAP-LICENCE.md) for locations and distance checks. This study does not establish survey accuracy, site access or a finished game.
 
 [Project handover](PROJECT_HANDOVER.md)
+
+## Photo guide and models
+
+Run `python3 build.py` to create the offline photo guide, reference ZIP and plain-text brief in `dist/`. The first run downloads public Wikimedia Commons images. Run `python3 build.py --offline` for subsequent builds with a full local cache. The guide includes the 8K spherical view and the latest project research links.
+
+Follow [Rebuild the models](models/REBUILD.md) for nine editable Blender studies and matching glTF binaries. [Placement coordinates](models/PLACEMENT.tsv) locate them in the same scene. Five models use projected or sampled photography. The others use geometry informed by references. Some surfaces remain unmodelled. See each model’s notes for the evidence and gaps.

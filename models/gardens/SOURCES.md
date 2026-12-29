@@ -1,0 +1,23 @@
+# Bay South conservatories, Singapore
+
+For a portable copy, use the [project rebuild instructions](../REBUILD.md). The individual generator commands below describe the underlying process.
+
+An exterior study of Flower Dome and Cloud Forest. The planted interiors, entrance canopies, hall between them, landscape, lower service spaces and foundations outside the nominal mapped footprint are omitted. The outer steel projects over the waterfront promenade. This model is intended for visualisation. It is not survey data, construction drawings or a photogrammetric scan.
+
+## What informs the shape
+
+1. The two plinths use [Flower Dome, way 171142595](https://www.openstreetmap.org/way/171142595) and [Cloud Forest, way 171142597](https://www.openstreetmap.org/way/171142597). The mapped plan positions each roof and guides the end sills. The axis estimates are −21° and −33° from east respectively. The OpenStreetMap height tags conflict with engineering dimensions, so the latter are used. The two supplied outline extracts are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), snapshot 28 December 2026.
+2. [Ingenia, engineering account](https://ingenia.org.uk/articles/singapores-supertrees/) describes the steep north face, separate glazing grid, arches over the waterside path, top profile inclined north, and enclosed dimensions of 170 × 86 × 35 m and 118 × 77 × 54 m. [The supplier's dimensions](https://neufert-cdn.archdaily.net/uploads/product_file/file/4755/SuccessStory_GARDENS_BY_THE_BAY_GB.pdf) put overall crowns at 38 and 58 m. These are nominal dimensions along local axes.
+3. The [structural engineering paper](https://www.researchgate.net/publication/272059965_Stability_Analyses_for_Single_Arch_of_Arch-Reticulated_Shell_Hybrid_Steel_Structure_of_Conservatories_at_Gardens_by_the_Bay_in_Singapore) reports 16 arches for Flower Dome and 12 for Cloud Forest. The pane totals match the [Flower Dome description](https://www.gardensbythebay.com.sg/en/things-to-do/attractions/flower-dome.html) and [Cloud Forest educational sheet, p. 7](https://www.gardensbythebay.com.sg/content/dam/gbb-2021/documents/learn/craft-worksheets/Worksheet_Word%20Search.pdf#page=7). The detailed arrangement, tint and exact fabrication of the 3,332 and 2,577 individual panels are approximations. Hangers and profiles are simplified.
+4. The inputs in profiles.py include 12 manually read exposed Flower Dome crest samples and six Cloud Forest samples in a 1,280 × 749 image. A least-squares fit jointly estimates a pinhole view and asymmetric ridge curves, using the photograph's 102 mm equivalent focal length as a starting point. The ridge falls off quadratically and quartically, and the arch paths interpolate the measured ridge to north and south foot positions. The aerial reference guides the fan direction. The resulting view.png uses the fitted camera. It captures the two heights and overlap, with a looser fit near the obscured end ribs. A single view cannot resolve the hidden sides. Fit coordinates are local estimates, not measured camera coordinates.
+5. Both unmodified Wikimedia Commons thumbnails are packed in Blender in a hidden reference collection. These are image guides only. The glTF has no photographs. Photo 33 is [Gardens by the Bay, Singapore, 1 November 2024](https://commons.wikimedia.org/wiki/File:Gardens_by_the_Bay,_Singapore_(54150067279).jpg) by Mustang Joe, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Photo 38 is [Singapore Gardens by the Bay Cloud Forest & Flower Dome 2, 4 November 2015](https://commons.wikimedia.org/wiki/File:Singapore_Gardens_by_the_Bay_Cloud_Forest_%26_Flower_Dome_2.jpg) by Zairon, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The photographs retain their stated licences.
+
+## Repeat the study
+
+The origin is 1.2845255° N, 103.8646877° E at nominal grade. One unit is one metre. Blender axes are east, north, up, and glTF axes are east, up, south. Keep fit.json, footprints.json, SOURCES.md and both reference JPEGs beside the scripts. The fit is included. Recalculating it with Python, NumPy and SciPy is optional. Run these commands in the asset folder. The generator replaces the local model and named renders.
+
+    python3 profiles.py
+    blender -b --factory-startup --python-exit-code 1 -P gardens.py -- view all close
+    blender -b --factory-startup --python-exit-code 1 -P check.py
+
+The last command opens the Blender file, checks that both photos are packed, imports the GLB separately and verifies the triangle count, arch counts and height tolerances. The geometry.json summary records mesh-level checks. They do not establish structural integrity or clearance.
