@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {coastMask} from './seacoast.js';
+import {seaGrid,waveVertex,seaSpray} from './swell.js';
 import {bridgePoint,bridgeLength} from './wharf.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 
@@ -30,9 +32,13 @@ function waveSlopes(){
 }
 
 export function createBay(sunDir,haze){
- const sheet=new Reflector(new T.PlaneGeometry(10800,10800),{textureWidth:16,textureHeight:16,clipBias:.00004,multisample:0});
+ const sheet=new Reflector(seaGrid(innerWidth<760?256:384),{textureWidth:16,textureHeight:16,clipBias:.00004,multisample:0});
  sheet.rotation.x=-Math.PI/2;
+ sheet.frustumCulled=false;
  const wm=sheet.material;
+ Object.assign(wm.uniforms,{coast:{value:coastMask()},channelAxis:{value:new T.Vector2(1,0)},
+   heightPx:{value:innerHeight},passage:{value:0},gust:{value:1}});
+ wm.side=T.DoubleSide;
  sheet.userData.resize=()=>{
    const s=Math.min(1.12,1728/Math.max(innerWidth,innerHeight));
    sheet.getRenderTarget().setSize(Math.floor(innerWidth*s),Math.floor(innerHeight*s));
@@ -42,25 +48,25 @@ export function createBay(sunDir,haze){
    const q=bridgePoint((i+.55)*bridgeLength/10);return new T.Vector2(q.x,q.z)
  });
  Object.assign(wm.uniforms,{piers:{value:piers},sunDir:{value:sunDir},time:{value:0},day:{value:1},surfaceHaze:{value:haze},slopes:{value:waveSlopes()}});
- wm.vertexShader=wm.vertexShader.replace('varying vec4 vUv;','varying vec4 vUv; varying vec3 wPos;').replace('vUv = textureMatrix','wPos=(modelMatrix*vec4(position,1.)).xyz;vUv = textureMatrix');
+ wm.vertexShader=waveVertex;
+ sheet.userData.spray=seaSpray(wm);
  wm.fragmentShader=`
- uniform float time,day;
+ uniform float time,day,passage,gust;
  uniform vec3 surfaceHaze,sunDir;
  uniform sampler2D tDiffuse,slopes;
  uniform vec2 piers[10];
- varying vec4 vUv;
- varying vec3 wPos;
+ varying vec4 vUv,zone;
+ varying vec3 wPos,grad,ridge;
  vec2 ripple(vec2 p){return texture2D(slopes,p).rg-.5;}
  vec3 mirror(vec2 p){return texture2D(tDiffuse,clamp(p,.001,.999)).rgb;}
  void main(){
    vec3 eye=cameraPosition-wPos;
    float dist=max(length(eye),.01);eye/=dist;
    float t=time;
+   float sea=zone.x,crest=zone.z,bank=zone.w;
    vec2 p=wPos.xz;
    mat2 rot=mat2(.8,.6,-.6,.8);
-   // Long wind bands break the repeating shimmer. Reflect the waves
-   // around the pavilion and damp the capillary ripples under the bridge.
-   vec2 longWave=ripple(rot*p*.0128+vec2(t*.008,-t*.006));
+   vec2 longWave=ripple(rot*p*.0097+vec2(t*.006,-t*.004));
    vec2 delta=p-vec2(-270.295,74.041);
    float radius=length(delta),under=0.,edge=0.;
    vec2 rebound=vec2(0.);
@@ -70,38 +76,93 @@ export function createBay(sunDir,haze){
      under=1.-smoothstep(.45,3.2,nearest);
      edge=max(1.-smoothstep(.19,.84,nearest),1.-smoothstep(14.,17.3,radius));
      rebound=delta/max(radius,.001)*sin(7.1*radius-4.5*t+3.*longWave.r)
-          *.013*(1.-smoothstep(14.,21.,radius));
+          *.019*(1.-smoothstep(14.,21.,radius));
    }
-   vec2 swell=ripple(p*.058+vec2(t*.024,-t*.013)+.047*longWave);
-   vec2 chop=ripple(rot*p*.197+vec2(-t*.036,t*.028)+.029*swell);
-   vec2 wind=ripple(p.yx*.76+vec2(t*.061,t*.018)+.043*chop);
-   vec2 slope=longWave*.061+swell*.117+rebound+
-      (chop*.158+wind*.119)*(1.+.67*longWave.y-.43*under);
+   // Shift the short scales with the swells. Stretch along the face so
+   // fine ripples survive on steep crests as well as horizontal surfaces.
+   vec2 surf=p+ridge.z*vec2(.26,.48)*passage;
+   vec2 swell=ripple(surf*.043+vec2(t*.019,-t*.012)+.057*longWave);
+   vec2 chop=ripple(rot*surf*.164+vec2(-t*.033,t*.021)+.043*swell);
+   vec2 wind=ripple(surf.yx*.69+vec2(t*.059,t*.016)+.061*chop);
+   vec2 micro=ripple(surf*1.91-vec2(.063,.084)*t+.028*wind);
+   float breeze=gust*(1.+.68*sea)*(1.+.97*longWave.y-.45*under);
+   breeze*=mix(1.,.37+bank*.69,passage);
+   vec2 fine=longWave*.045+swell*.096+chop*.147+wind*.113+micro*.074;
+   vec2 slope=-grad.xy+rebound+fine*breeze*(1.+crest*5.);
    vec3 norm=normalize(vec3(slope.x,1.,slope.y));
-   float f=pow(1.-clamp(dot(eye,norm),.0,1.),4.5);
-   vec2 uv=vUv.xy/vUv.w;
+   // Average subpixel glints into a continuous distant band.
+   norm=normalize(mix(norm,vec3(0.,1.,0.),.79*smoothstep(52.,394.,dist)*sea));
+   float nv=clamp(dot(eye,norm),.001,1.);
+   float f=.026+.974*pow(1.-nv,4.9);
+   vec2 uv=vUv.xy/max(.0001,vUv.w);
    vec2 glint=(viewMatrix*vec4(slope.x,0.,slope.y,0.)).xz;
-   float mag=smoothstep(0.,5.,dist)*(.42+.58/(1.+.009*dist));
-   vec2 offset=glint*vec2(.084+.16*eye.y,.52)*mag;
-   vec2 blur=vec2(.00071,.0026)*mag;
-   vec3 refl=.46*mirror(uv+offset)+.18*mirror(uv+offset+blur)+.18*mirror(uv+offset-blur)
-            +.09*mirror(uv+offset*.64)+.09*mirror(uv+offset*1.32);
-   vec3 base=mix(vec3(.0012,.0042,.008),vec3(.036,.092,.083),day);
-   base*=1.+.48*swell.x+.29*chop.y;
-   // Low grazing angles stretch window and handrail highlights vertically.
-   vec2 spread=vec2(.15*offset.x,.012+abs(offset.y)*.93);
+   float mag=smoothstep(0.,3.,dist)*(.48+.52/(1.+.007*dist));
+   vec2 offset=clamp(glint*vec2(.109+.17*eye.y,.57)*mag,vec2(-.105,-.139),vec2(.105,.139));
+   // An inclined facet can reflect a ray below the far horizon. Soften
+   // this transition using the local sky colour instead of the clear value.
+   float margin=max(.004,.36*abs(eye.y));
+   offset.y=mix(offset.y,margin*tanh(offset.y/margin),sea);
+   offset.y*=1.-sea*.36*smoothstep(28.,104.,dist);
+   // Keep the edges of the render target from streaking into the view.
+   vec2 room=min(uv,1.-uv);
+   offset*=smoothstep(vec2(.0),vec2(.085,.15),room);
+   vec2 blur=vec2(.00063,.00193)*mag;
+   vec3 refl=.49*mirror(uv+offset)+.145*mirror(uv+offset+blur)+.145*mirror(uv+offset-blur)
+            +.11*mirror(uv+offset*.61)+.11*mirror(uv+offset*1.24);
+   vec2 spread=vec2(.15*offset.x,.008+abs(offset.y)*.74);
    vec3 trail=.5*(mirror(uv+offset+spread)+mirror(uv+offset-spread));
-   refl=mix(refl,trail,(1.-day)*(.13+.13*f));
-   base*=mix(.24,1.,smoothstep(14.,22.,radius));
-   vec3 col=mix(base,refl,.102+.77*f);
-   col+=max(refl-vec3(.28),0.)*(1.-day)*(.12+.33*f);
+   refl=mix(refl,trail,(1.-day)*(.13+.16*f));
+   float skyMix=sea*smoothstep(35.,125.,dist)*day;
+   float lightness=dot(refl,vec3(.265,.61,.125));
+   refl=mix(refl,surfaceHaze*.53,skyMix*(1.-smoothstep(.01,.12,lightness)));
+   vec3 deep=mix(vec3(.014,.079,.086),vec3(.004,.043,.088),sea);
+   float face=clamp(.47+.47*dot(norm,sunDir)+.14*longWave.y,.0,1.);
+   vec3 base=deep*(.55+.65*face+.24*swell.x+.16*chop.y);
+   float back=pow(max(dot(-eye.xz,sunDir.xz),0.),3.);
+   float trans=clamp(grad.z*2.2+.37*ridge.y+.12,.0,1.);
+   base+=vec3(.013,.136,.113)*trans*(.24+.76*back)*sea;
+   base=mix(vec3(.00075,.0028,.006),base,day);
+   vec3 col=mix(base,refl,clamp(.064+.89*f,.0,1.));
+   col+=max(refl-vec3(.24),0.)*(1.-day)*(.27+.34*f);
+   col*=(1.-.51*edge-.13*under)*mix(.29,1.,smoothstep(14.,22.,radius));
+   float golden=1.-smoothstep(.025,.26,sunDir.y);
+   vec3 sunlight=mix(vec3(1.,.93,.79),vec3(1.,.50,.147),golden);
+   float visible=day*smoothstep(-.007,.044,sunDir.y);
    vec3 h=normalize(eye+sunDir);
-   col*=1.-.51*edge-.13*under;
    float cosine=clamp(dot(h,norm),0.,1.);
-   float spec=.72*pow(cosine,1820.)+.09*pow(cosine,294.);
-   col+=vec3(1.,.78,.49)*spec*5.9*day*smoothstep(.0,.09,sunDir.y);
-   col=mix(col,surfaceHaze,smoothstep(620.,3650.,dist));
-   gl_FragColor=vec4(col,1.);
+   float spec=pow(cosine,2450.)*6.2+pow(cosine,442.)*.58+pow(cosine,78.)*.046;
+   float solarBand=pow(max(dot(normalize(-eye.xz+.00001),normalize(sunDir.xz+.00001)),0.),102.);
+   col+=sunlight*visible*(spec+golden*solarBand*pow(1.-abs(eye.y),4.)*.28);
+   // Derive aerated crests from wave compression, current height and
+   // sheared, advected capillary scales instead of scrolling white lines.
+   float bubbles=1.34*swell.y+.84*swell.x+.82*chop.x-.66*chop.y+.49*wind.y+.33*micro.x;
+   float froth=smoothstep(.27,.49,grad.z+.14*bubbles)*sea*(1.-smoothstep(100.,455.,dist));
+   float breaker=passage*smoothstep(.05,.6,bank);
+   float foam=max(.72*froth,.22*edge*max(0.,.5+bubbles));
+   if(breaker>.001){
+      // A second projection down the raised face keeps foam from
+      // stretching where the slope becomes nearly vertical.
+      vec2 sheetCoord=vec2(p.x+.37*p.y, wPos.y+.15*p.y);
+      vec2 foamFlow=ripple(sheetCoord*.105+vec2(.015,.109)*t+.13*swell);
+      vec2 streak=ripple(sheetCoord*vec2(.58,.34)+.077*foamFlow+vec2(-.02,.38)*t);
+      vec2 bead=ripple(sheetCoord*.99+.063*streak+vec2(.2,.68)*t);
+      float churn=dot(foamFlow,vec2(.94,1.31))+dot(streak,vec2(-.69,.88))+.66*bead.x;
+      bubbles=mix(bubbles,churn,.62);
+      float cap=smoothstep(.48,1.08,crest+.47*bubbles+.033*ridge.z-.23);
+      float falling=smoothstep(.23,.82,.52*bubbles+crest*.45+.098*sin(2.*ridge.x-time*1.15));
+      float lace=(1.-smoothstep(.2,2.2,ridge.z))*smoothstep(-7.3,-4.8,ridge.x+.75*bubbles);
+      float veils=pow(clamp(1.-abs(churn)*2.35,0.,1.),3.)*.123;
+      foam=max(foam,breaker*clamp(.81*cap+.56*falling+.67*lace+veils,.0,.97));
+      vec3 blue=mix(vec3(.006,.028,.085),vec3(.054,.267,.37),face*.75+.17*crest);
+      blue*=.55+.63*face+.38*bubbles;
+      blue+=vec3(.091,.116,.166)*back*crest;
+      col=mix(col,blue*(.095+.95*day)+refl*.071,breaker*.88);
+   }
+   vec3 white=mix(vec3(.305,.426,.62),vec3(1.34,1.53,1.59),face);
+   white+=sunlight*golden*back*max(0.,.6+grad.z)*.49;
+   col=mix(col,white*(.046+day*.96),foam);
+   col=mix(col,surfaceHaze*.77,smoothstep(810.,4200.,dist));
+   gl_FragColor=vec4(max(col,vec3(0.)),1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
  }`;

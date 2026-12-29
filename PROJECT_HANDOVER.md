@@ -1,5 +1,15 @@
 # Project handover
 
+## Water and fireworks v1.6.0
+
+The release branch is main. [README](README.md) has direct links to the new views and instructions. The existing 33 geographic anchors and 71 guide photographs remain unchanged. The game has 39 camera presets. Camera 33 faces across the pool, 34 frames the fireworks, 35 looks out to sea, 36 opens the fictional sunrise passage, 37 looks along the pool and 38 sits at the Apple waterline.
+
+The [scene](preview/scene.js) updates motion separately from the performance clock. The [water surface](preview/baywater.js) uses [graded geometry](preview/swell.js) and [a coast mask](preview/seacoast.js) for separate sea and reservoir conditions. The distant coast and barrage extend the view only. The [SkyPark water](preview/poolwater.js) has its own clipped reflection. [Fireworks](preview/fireworks.js) use procedural 3D particles, drift and smoke, with no video or soundtrack in the game. See [water notes](preview/WATER.md), [pool references](preview/POOL.md) and [display references](preview/FIREWORKS.md).
+
+Run `python3 package_site.py` to include the water, pool, particle and earlier movement checks. Verify a cold load, the first fireworks launch, displays at both the pool and bay, the pause slider, the gold finale and normal camera control after Stop. Switch the daylight clock, try Breeze, fly from Wave passage and check the standard waterfront presets. Compare the pool and waterline on 22 September 2026 at 15:40 and 15:50 Singapore time respectively. Keep the six public downloads and deploy by the exact site checksum as below.
+
+Known limits include slow first load and occasional stalls on first shader use, simplified horizon geometry and an approximation of reflection rays on steep surfaces. The downloadable static hotel retains its previous daylight pool. The next priority is reducing startup cost through prebuilt geometry and checking frame pacing on physical phones. Preserve distinctions between mapped Singapore, simulated lighting and fantasy water.
+
 ## Entrances and reflections v1.5.0
 
 The release branch is main. Use [README](README.md) for six new menu angles, download links and build steps. Version 1.4.0 retains the previous hotel. The model archive now includes the reconstructed Tower 1 entrance in Sands-SkyPark.glb. The curved Shoppes roof, interactive planting and moving reflections are browser features. The reusable static hotel was reimported with Blender 5.3.1 at 61 meshes, 224,804 triangles, 22 meshes with UVs and ten embedded images.
@@ -54,11 +64,11 @@ The independent silent studies in preview/spectra.js and preview/rhapsody.js use
 
 Use the README build from a clean checkout. The guide generator verifies the numbered images. The Blender runner checks each pair before replacing the selected outputs. The packager bundles the local scene, creates a separate lightweight HTML entry point for hosted assets and tests each ZIP. Inspect the exact staged diff and scan the binaries for local paths and credentials before release.
 
-1. In Chrome check the home links, photo 01, 71 gallery entries, 53 research entries, 33 locations, credit details and the prompt text. Check both light effects, pause, dated sunrise and sunset, the 24-hour slider, third-person walking, the first-person switch, photo comparison, flight, reset and return to overview. Verify viewport fit on a narrow screen. Expect a slower first load on software graphics.
+1. In Chrome check the home links, photo 01, 71 gallery entries, 53 research entries, 33 locations, credit details and the prompt text. Check all three light effects, pause, dated sunrise and sunset, the 24-hour slider, third-person walking, the first-person switch, photo comparison, flight, reset and return to overview. Verify viewport fit on a narrow screen. Expect a slower first load on software graphics.
 2. Publish the reviewed commit on main. Create a new versioned GitHub Release containing only the six named deliverables from dist. These are Singapore-Game-Prompt.txt, Singapore-Models.zip, Singapore-Reference-Pack.zip, Singapore-Site.zip, Singapore-Photo-Guide.html and Singapore-Light-Study.html. Keep all author credits, licences and source links. Each public download should match the local SHA256 digest.
-3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.5.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
+3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.6.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
 4. Inspect the workflow result and check all three public pages and release links in a fresh browser context. To revert, dispatch the workflow with the previous release and that release’s checksum. Homepage download links follow the latest GitHub Release.
 
 ```sh
-gh workflow run pages.yml --ref main -f tag=v1.5.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
+gh workflow run pages.yml --ref main -f tag=v1.6.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
 ```

@@ -1,3 +1,6 @@
+import {createFireworks,fireworksDuration} from './fireworks.js';
+import {installPool} from './poolwater.js';
+import {addCoast} from './seacoast.js';
 import {addArrival} from './arrival.js';
 import {installMirrors} from './sandsmirror.js';
 import {plantHotel} from './hotelplants.js';
@@ -71,7 +74,13 @@ const views=[
  ['Sands • bay reflections',[-242,179,-273],[43,88,20]],
  ['Sands • arrival court',[.10,3.36,189.64],[10.7,5.6,173.87]],
  ['Shoppes • south entrance',[-324,8,253],[-302,10,226]],
- ['Sands • roof panorama',[-822,215,-1000],[26,64,37]]
+ ['Sands • roof panorama',[-822,215,-1000],[26,64,37]],
+ ['SkyPark • infinity pool',[63.58,194.05,31.22],[53.58,192.85,29.53]],
+ ['Marina Bay • fireworks',[-705,6,-79],[-370,74,-42]],
+ ['Singapore Strait • open sea',[1720,3.1,910],[1810,2.6,913]],
+ ['Wave passage • fantasy',[1720,2.95,910],[1812,2.87,911]],
+ ['SkyPark • along the pool',[65.05,194.6,28.8],[57,193,42]],
+ ['Apple • waterline',[-323,2.5,106],[-240,1.9,63]]
 ];
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,innerWidth/innerHeight,.55,11000);
 function createRenderer(){
@@ -106,6 +115,14 @@ const notify=msg=>{
 };
 function frameLayout(){
  const w=innerWidth,h=innerHeight;
+ const waterView=overview?+$('place').value:0;
+ if(waterView>=33){
+   cam.near=.11;
+   const tall=w/h<.82;
+   cam.fov=waterView===34?(tall?83:59):waterView===33||waterView===37?(tall?78:49):
+     waterView===36?(tall?91:65):(tall?78:52);
+   cam.setViewOffset(w,h,0,waterView===34?-h*.024:0,w,h);return
+ }
  const shore=overview&&$('place').value==='18';
  if(overview&&$('place').value==='32'){
    cam.near=4;cam.fov=w/h<.8?32:w/h<1.23?20:13.4;
@@ -185,7 +202,39 @@ scene.add(sky);
 const water=createBay(sky.material.uniforms.direction.value,haze);
 const wm=water.material;
 let arrival,mirrors,greenery,appleLight,plants,probe,solarKey='',circle=null;
-scene.add(water);
+const spray=water.userData.spray;
+scene.add(water,spray);
+let poolLight=()=>{},fireworks=()=>{},breeze=false;
+let waterClock=0,showTime=0;
+const waterPlaces=[33,34,35,36,37,38];
+const poolPlaces=[33,37];
+function waterMode(){
+ const i=+locationPicker.value;
+ const waves=i===36,atPool=poolPlaces.includes(i);
+ spray.visible=waves;
+ wm.uniforms.passage.value=waves?1:0;
+ wm.uniforms.gust.value=breeze?1.58:1;
+ $('waves').classList.toggle('on',waves);
+ $('waves').setAttribute('aria-pressed',waves);
+ $('ocean').classList.toggle('on',i===35);
+ $('pool').classList.toggle('on',atPool);
+ $('pool').textContent=atPool&&autoShow==='fireworks'?'Bay view':'Infinity pool';
+ $('compare').hidden=waves||i===35;
+ $('wind').classList.toggle('on',breeze);
+ $('wind').setAttribute('aria-pressed',breeze);
+}
+function setWavesAtDawn(){
+ // Track the Singapore sunrise bearing at this date. The light comes
+ // from the solar clock. Only the wall of water is a fantasy effect.
+ const solar=sunCalc.getTimes(new Date(date.value+'T12:00:00+08:00'),1.284,103.86,0,480);
+ time.value=mins(solar.sunrise)+18;
+ const instant=new Date(Date.parse(date.value+'T00:00:00+08:00')+(+time.value)*60000);
+ const bearing=sunCalc.getPosition(instant,1.284,103.86).azimuth*rad;
+ const axis=wm.uniforms.channelAxis.value.set(Math.sin(bearing),-Math.cos(bearing));
+ const [x,,z]=views[36][1];
+ views[36][2]=[x+90*axis.x,2.8,z+90*axis.y];
+}
+
 const textureLoader=new T.TextureLoader();
 async function setupTextures(){
  await Promise.all(Object.entries(PHOTOS).map(async ([key,src])=>{
@@ -270,7 +319,8 @@ function finishHelix(group){
 }
 const atApple=()=>[2,16,17].includes(+locationPicker.value);
 const atSands=()=>[1,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32].includes(+locationPicker.value);
-const alternate=()=>atSands()?({
+const alternate=()=>waterPlaces.includes(+locationPicker.value)?
+ ({33:[20,10,18],37:[20,10,18],34:[14,1,38],38:[2,16,17]}[locationPicker.value]||[10]):atSands()?({
   27:[31,32,35,39,40],
   28:[36,38,33,34,35],
   29:[37,38,36,39,35],
@@ -349,16 +399,28 @@ function followShadow(){
 }
 const pause=()=>{play=false;$('play').textContent='▷ Time lapse'};
 function show(name){
- autoShow=name;showEpoch=performance.now();
+ autoShow=name;showEpoch=performance.now();showTime=0;
+ document.body.classList.toggle('fireworks',name==='fireworks');
+ $('fireworks').setAttribute('aria-pressed',name==='fireworks');
+ waterMode();
  for(const el of document.querySelectorAll('[data-show]'))el.classList.toggle('on',el.dataset.show===name);
  $('stop').hidden=!name;
  document.body.classList.toggle('showing',!!name||!overview);
- $('sequence').textContent=name==='spectra'?'48 s · silent study':name==='rhapsody'?'72 s · silent study':'Silent light studies';
+ $('sequence').textContent=name==='spectra'?'48 s · silent study':name==='rhapsody'?'72 s · silent study':name==='fireworks'?fireworksDuration+' s · silent study':'Silent light studies';
  $('pausefx').hidden=!name;
  pausedAt=0;
  $('pausefx').textContent='Pause';
 }
 let pausedAt=0;
+function displayTime(seconds){
+ const value=seconds%fireworksDuration;
+ $('seekfx').value=value;
+ const label='00:'+String(Math.floor(value)).padStart(2,'0');
+ if($('elapsed').textContent!==label)$('elapsed').textContent=label;
+}
+$('seekfx').max=fireworksDuration-.01;
+$('seekfx').oninput=()=>{showTime=+$('seekfx').value;displayTime(showTime)};
+$('finale').onclick=()=>{showTime=42.9;displayTime(showTime)};
 $('pausefx').onclick=()=>{
  if(pausedAt){showEpoch+=performance.now()-pausedAt;pausedAt=0}
  else pausedAt=performance.now();
@@ -366,8 +428,11 @@ $('pausefx').onclick=()=>{
 };
 $('expandtime').onclick=()=>document.body.classList.toggle('showing');
 function performanceView(name){
+ if(name==='fireworks'&&autoShow===name){show('');document.body.classList.add('showing');return}
  pause();show(name);
- if(name==='spectra'){
+ if(name==='fireworks'){
+   time.value=1260;locationPicker.value=poolPlaces.includes(+locationPicker.value)?'33':'34';
+ }else if(name==='spectra'){
   time.value=1200;locationPicker.value='14';
  }else{
   time.value=1185;locationPicker.value='13';
@@ -376,6 +441,18 @@ function performanceView(name){
 }
 for(const b of document.querySelectorAll('[data-show]'))b.onclick=()=>performanceView(b.dataset.show);
 $('stop').onclick=()=>show('');
+$('wind').onclick=()=>{breeze=!breeze;waterMode()};
+$('waves').onclick=()=>waterView(+locationPicker.value===36?35:36);
+$('pool').onclick=()=>waterView(autoShow==='fireworks'&&poolPlaces.includes(+locationPicker.value)?34:33);
+$('ocean').onclick=()=>waterView(35);
+function waterView(i){
+ pause();
+ if(autoShow&&!(autoShow==='fireworks'&&[33,34,37,38].includes(i)))show('');
+ if(i===36)setWavesAtDawn();
+ if(i===34&&!autoShow){time.value=1260;show('fireworks')}
+ locationPicker.value=String(i);jump();
+ document.body.classList.add('showing')
+}
 function manual(){if(!date.value||!date.validity.valid)date.value=date.defaultValue;pause();show('');document.body.classList.remove('showing');applySolar()}
 time.oninput=date.onchange=manual;
 $('play').onclick=()=>{if(play)return pause();show('');document.body.classList.remove('showing');animMin=+time.value;play=true;$('play').textContent='Ⅱ Pause'};
@@ -385,11 +462,13 @@ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{
  time.value=b.dataset.at==='night'?1260:mins(t[b.dataset.at]);manual();
 });
 function refresh(){
+ waterMode();
  const active=visitor?.flying&&!overview;
  lastFlight=active;
  document.body.classList.toggle('walking',!active);
  $('flight').textContent=active?(visitor.landing?'Cancel landing':'Land'):'Fly';
- $('walk').textContent=overview?([27,30].includes(+locationPicker.value)?'Walk to doors':[28,31].includes(+locationPicker.value)?'Walk at Apple':[19,20,21,22,23,24,25,29,32].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===26?'Walk on link':+locationPicker.value===18?'Walk at Apple':'Walk here'):'Overview';
+ $('walk').hidden=overview&&[35,36].includes(+locationPicker.value);
+ $('walk').textContent=overview?([33,37].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===34?'Walk at Apple':+locationPicker.value===38?'Walk at Apple':([27,30].includes(+locationPicker.value)?'Walk to doors':[28,31].includes(+locationPicker.value)?'Walk at Apple':[19,20,21,22,23,24,25,29,32].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===26?'Walk on link':+locationPicker.value===18?'Walk at Apple':'Walk here')):'Overview';
  $('stroll').textContent=stroll?'Stop walk':'Walk 100 m';
  $('stroll').classList.toggle('on',!!stroll);
  $('circle').textContent=circle&&!circle.sands?'Stop orbit':'Apple 360°';
@@ -405,7 +484,9 @@ function refresh(){
 }
 function placeVisitor(air=false){
  circle=null;stroll=null;
- if(!air&&['27','30'].includes(locationPicker.value))locationPicker.value='30';
+ if(!air&&[33,37].includes(+locationPicker.value))locationPicker.value='21';
+ else if(!air&&[34,35,36,38].includes(+locationPicker.value))locationPicker.value='2';
+ else if(!air&&['27','30'].includes(locationPicker.value))locationPicker.value='30';
  else if(!air&&['28','31'].includes(locationPicker.value))locationPicker.value='2';
  else if(!air&&atSands()&&+locationPicker.value!==26)locationPicker.value=+locationPicker.value>=19?'21':+locationPicker.value===18?'2':'1';
  const i=+locationPicker.value;
@@ -446,7 +527,7 @@ $('stroll').onclick=()=>{
 function takeOff(){
  stroll=null;
  if(!visitor)return;
- if(overview&&(atApple()||atSands())&&cam.position.y>2.1){
+ if(overview&&(atApple()||atSands()||waterPlaces.includes(+locationPicker.value))&&cam.position.y>1.85){
    const here=cam.position.clone(),aim=cam.getWorldDirection(V());
    // Preserve the centre ray when leaving an off-axis architectural view.
    if(cam.view?.enabled)aim.set(0,0,.1).unproject(cam).sub(cam.position).normalize();
@@ -523,11 +604,12 @@ function jump(){
  controls.update();
  refresh();applySolar()
 }
-for(const i of [18,2,16,17,1,22,23,24,25,26,27,30,28,29,31,32,19,21,20,0,3,4,5,6,7,8,9,10,11,12,13,14,15])
+for(const i of [18,2,16,17,1,22,23,24,25,26,27,30,28,29,31,32,33,34,35,36,37,38,19,21,20,0,3,4,5,6,7,8,9,10,11,12,13,14,15])
  locationPicker.add(new Option(views[i][0],String(i)));
 locationPicker.onchange=()=>{
  if(!visitor)return;
  const i=+locationPicker.value;
+ if(waterPlaces.includes(i))return waterView(i);
  if(i===21){if(autoShow)show('');placeVisitor()}
  else if(i>=18){if(autoShow)show('');jump();document.body.classList.add('showing')}
  else if(i===12||i===14){show('spectra');pause();time.value=1200;jump()}
@@ -557,6 +639,7 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('wheel',e=>{if(!overview&&visitor){e.preventDefault();visitor.distance(e.deltaY)}},{passive:false});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);
 addEventListener('keydown',e=>{
+ if(e.target.id==='seekfx'&&e.code.startsWith('Arrow'))return;
  if(!visitor||$('info').open||$('reference').open||e.ctrlKey||e.altKey||e.metaKey||e.target.type==='date')return;
  if(stroll&&e.code.startsWith('Arrow'))stroll.unlock();
  if(e.code==='KeyF'&&!e.repeat)takeOff();
@@ -600,14 +683,22 @@ function frame(now){
   followShadow()
  }else if(circle)orbitFrame(dt);else controls.update();
  gate();sky.position.copy(cam.position);
- wm.uniforms.time.value=now*.001;
- const t=Math.max(0,(pausedAt||now)-showEpoch)*.001;
+ // Clamp pauses from tab suspension and shader compilation. Lost time
+ // should not skip a whole burst. Show pause leaves the moving water live.
+ waterClock+=dt;
+ wm.uniforms.time.value=waterClock;
+ if(!pausedAt&&autoShow)showTime+=Math.min(dt,Math.max(0,now-showEpoch)*.001);
+ const t=showTime;
+ const fire=autoShow==='fireworks';
+ if(fire)displayTime(t);
+ fireworks(t,fire);
  fx(t,autoShow==='spectra');groveFx(t,autoShow==='rhapsody');
  greenery(cam.position);
  if(cam.position.distanceToSquared(apple)<160000){
    if(!play)probe(solarKey,now,wm.uniforms.day.value,false);
    else if(now-lastProbe>3500){probe(solarKey,now,wm.uniforms.day.value,true);lastProbe=now}
  }
+ poolLight(cam,waterClock,wm.uniforms.day.value,nightLevel,fire,breeze?1:0);
  mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);
  requestAnimationFrame(frame)
 }
@@ -625,6 +716,7 @@ async function init(){
 
  $('status').textContent='Mapping the streets and gardens…';await paint();
  createLandscape(scene,site,resources,cityBlocks(site));
+ addCoast(scene);
  facades=createFacades(scene,site,{...photos,'09':photos.offices,'32':photos.skyline});
  finishHelix(loaded.Helix);
  sands=finishSands(loaded['Marina-Bay-Sands'],photos,resources,{denseBeds:true});
@@ -640,6 +732,8 @@ async function init(){
  terrain=createTerrain(scene,loaded);
  nearby=createTransfers(terrain);
  visitor=createVisitor(scene,model,cam,terrain,notify);
+ poolLight=installPool(scene,renderer,loaded['Marina-Bay-Sands'],water,sky,visitor,sky.material.uniforms.direction.value,haze);
+ fireworks=createFireworks(scene);
  fx=createSpectra(scene);
  groveFx=createRhapsody(scene,loaded['Supertree-Grove']);
  const query=new URLSearchParams(location.search);
@@ -650,7 +744,10 @@ async function init(){
  time.value=light==='night'?1260:light==='noon'?mins(localSun.solarNoon):
    light==='gold'?mins(localSun.sunset)-24:mins(localSun.dusk)-9;
  placeVisitor();
- const closeViews={elevation:22,fins:23,gardens:24,balconies:25,link:26,entrance:27,mall:28,glass:29,court:30,shops:31,panorama:32};
+ if(start==='waves')setWavesAtDawn();
+ if((start==='pool'||start==='sea'||start==='length'||start==='water')&&!light)time.value=960;
+ if(start==='fireworks'||start==='poolshow')time.value=1260;
+ const closeViews={pool:33,poolshow:33,fireworks:34,sea:35,waves:36,length:37,water:38,elevation:22,fins:23,gardens:24,balconies:25,link:26,entrance:27,mall:28,glass:29,court:30,shops:31,panorama:32};
  if(Object.hasOwn(closeViews,start)){
    locationPicker.value=String(closeViews[start]);jump();document.body.classList.add('showing')
  }else if(['sands','hotel','roof','east'].includes(start)){
@@ -664,8 +761,9 @@ async function init(){
  greenery(cam.position);
  if(cam.position.distanceToSquared(apple)<160000)probe(solarKey,performance.now(),wm.uniforms.day.value,true);
  await renderer.compileAsync(scene,cam);
- greenery(cam.position);mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);showEpoch=last=performance.now();$('status').hidden=true;
+ greenery(cam.position);poolLight(cam,0,wm.uniforms.day.value,nightLevel,false,0);mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);showEpoch=last=performance.now();$('status').hidden=true;
  document.body.dataset.ready='yes';$('splash').remove();
+ if(start==='fireworks'||start==='poolshow')show('fireworks');
  if(start==='arrival'){locationPicker.value='30';placeVisitor()}
  if(start==='crossing'){locationPicker.value='26';placeVisitor()}
  if(start==='deck'){locationPicker.value='21';placeVisitor()}

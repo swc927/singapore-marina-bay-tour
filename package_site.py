@@ -25,13 +25,13 @@ build.build(CACHE, DIST, True)
 for helper in ('visitor_asset.py','character13.py','landscape.py','scans.py','atlas.py'):
     subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
 subprocess.run(['node','preview/atlas.mjs'],cwd=ROOT,check=True)
-for test in ('test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','export_sands.mjs'):
+for test in ('test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs','export_sands.mjs'):
     subprocess.run(['node','preview/'+test],cwd=ROOT,check=True)
 subprocess.run(['node', 'preview/pack.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')
 shutil.copyfile(DIST / build.PROMPT, SITE / build.PROMPT)
 shutil.copyfile(ROOT / 'MAP-LICENCE.md', SITE / 'MAP-LICENCE.md')
-docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md','ARRIVAL.md']
+docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md','ARRIVAL.md','WATER.md','POOL.md','FIREWORKS.md']
 (SITE / 'preview').mkdir(exist_ok=True)
 for name in docs:
     shutil.copyfile(ROOT / 'preview' / name, SITE / 'preview' / name)
@@ -83,6 +83,7 @@ Visitor.glb is the additional rigged character. Keep preview/VISITOR-LICENSE.txt
 The visitor's custom flight controls, maps, façade projections, ground and light effects
 and the detailed Apple waterfront are rendered by the public website code. See preview/VISITOR.md for the animation setup.
 Read preview/WATERFRONT.md for the interactive waterfront details.
+See preview/WATER.md, preview/POOL.md and preview/FIREWORKS.md for browser-only effects.
 Read models/REBUILD.md and models/PLACEMENT.tsv for coordinates and individual model notes.
 Retain the credits, licence links, source tables and model notes when redistributing.
 The source scripts and geographic data can be found at
