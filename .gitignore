@@ -1,0 +1,14 @@
+.cache/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+*.jpg
+*.jpeg
+*.png
+*.zip
+*.env
+*.log
+
+node_modules/
+models/built/
