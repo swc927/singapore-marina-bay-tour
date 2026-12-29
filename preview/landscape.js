@@ -228,6 +228,9 @@ function vegetation(group){
     const matrix=new T.Matrix4().makeRotationY(TAU*r());
     matrix.scale(v(radius,h,radius*(.9+.2*r())));matrix.setPosition(x,1.48,-y);
     const color=new T.Color().setHSL(.232+.061*r(),.30+.18*r(),(palm?.47:.38)+.11*r(),T.SRGBColorSpace);
+    // The local planting pass replaces the western part of both mapped rows.
+    if((x>-253&&x<-202&&y<-48&&y>-116&&Math.abs(.829*x-.56*y+141)<7)||
+       (x<=-253&&x>-282&&y<-112&&y>-145&&Math.abs(x-y+137)<9))return;
     groups[Number(palm)].push({matrix,color});
   }
   for(const [,x,y,type] of data.points)instance(x,y,type);

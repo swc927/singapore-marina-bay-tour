@@ -30,7 +30,7 @@ subprocess.run(['node', 'preview/pack.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')
 shutil.copyfile(DIST / build.PROMPT, SITE / build.PROMPT)
 shutil.copyfile(ROOT / 'MAP-LICENCE.md', SITE / 'MAP-LICENCE.md')
-docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md']
+docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md']
 (SITE / 'preview').mkdir(exist_ok=True)
 for name in docs:
     shutil.copyfile(ROOT / 'preview' / name, SITE / 'preview' / name)
@@ -74,7 +74,8 @@ with zipfile.ZipFile(DIST / 'Singapore-Models.zip', 'w', zipfile.ZIP_DEFLATED) a
     archive.writestr('START.txt', '''Open any of the nine .blend studies in Blender or import their .glb files into a 3D scene.
 Visitor.glb is the additional rigged character. Keep preview/VISITOR-LICENSE.txt with it.
 The visitor's custom flight controls, maps, façade projections, ground and light effects
-are part of the public website code. See preview/VISITOR.md for the animation setup.
+and the detailed Apple waterfront are rendered by the public website code. See preview/VISITOR.md for the animation setup.
+Read preview/WATERFRONT.md for the interactive waterfront details.
 Read models/REBUILD.md and models/PLACEMENT.tsv for coordinates and individual model notes.
 Retain the credits, licence links, source tables and model notes when redistributing.
 The source scripts and geographic data can be found at

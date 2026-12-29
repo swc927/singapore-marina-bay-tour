@@ -1,8 +1,12 @@
 # Project handover
 
-## Visitor edition v1.1.0
+## Apple waterfront v1.2.0
 
-The public branch is main. The viewer starts on Helix Bridge at 16:25 Singapore time in third person. The release adds a [rigged visitor](preview/VISITOR.md), [surfaces and planting](preview/LANDSCAPE.md), [photo projections](preview/FACADES.md) and [land, deck and flight controls](preview/TERRAIN.md). Use the README for setup, keys and rebuilding. Retain both MIT notices when distributing Visitor.glb. The previous edition remains available at tag v1.0.0.
+The public branch is main. The visitor starts at eye level at Apple Marina Bay Sands near civil dusk. The [waterfront notes](preview/WATERFRONT.md) describe the new camera, surfaces, glass, lighting, day and night inputs, routes, evidence and approximations. Follow the README for rebuilding and retain both MIT notices when distributing Visitor.glb. Tag v1.1.0 preserves the previous Helix opening.
+
+The new scene modules build on the original GLBs at runtime. The public site bundle and offline light study carry the full upgrade. The model download alone preserves the Blender source studies. Browser checks cover the two new destination starts, three Apple reference images, twilight, daylight, night, mobile framing and a full orbit. The route tests cover the guide at two time steps. On slower systems watch for initial photo decoding, shader compilation and six-direction capture delays. A cold headless Chrome test on the development machine took roughly two minutes. Test actual target devices before making performance claims.
+
+Next work should concentrate on overlapping, licensed street-level and aerial captures, especially the missing sides of surrounding towers. The approximate podium height, interior alignment, sparse street activity, plants, pier details and fixed photographic reflections remain visible limitations. Preserve all original photos and source records when improving alignment.
 
 ## Purpose and scope
 Develop a documented, photo-informed design for a free walking and flying tour from Singapore’s Marina Bay to Kallang. The target setting is late 2026. Public repository on main. The game itself remains a design target.
@@ -22,7 +26,7 @@ Prioritise additional licensed overlapping street and aerial views, surveyed ent
 
 The [public site](https://swc927.github.io/singapore-marina-bay-tour/) serves three static pages. The landing page separates supplied photographs from simulated views. The guide uses an equirectangular panorama, searchable source photos, geographic anchors and the full prompt. The scene uses Three.js with a reflected camera and animated water distortion. SunCalc supplies degrees from north and solar elevation for UTC+8. Emission, exposure, colour and haze are artistic approximations. The map and 3D model translations are documented in MAP-LICENCE.md and models/PLACEMENT.tsv.
 
-The terrain module shares the façade building list with the renderer. It indexes static triangles, mapped footprints, water edges and the two deck meshes. Four optional two-way instant transfers reach existing deck or ground positions. Run `node preview/test_terrain.mjs` with the nine GLBs to check 16 starts, 960 walking steps, deck heights, all four return trips and refusal to land in the bay. Run `node preview/test_visitor.mjs` for rig, motion, first-person switching and landing. The camera and animation code remain in the browser bundle. The GLB can be imported separately with WebP support.
+The terrain module shares the façade building list with the renderer. It indexes static triangles, mapped footprints, water edges, both elevated decks and the Apple waterfront. Four optional two-way instant transfers reach existing deck or ground positions. Run `node preview/test_terrain.mjs` with the nine GLBs to check 18 starts, 1,080 initial walking steps, continuous waterfront routes, deck heights, all four return trips and refusal to land in the bay. Run `node preview/test_visitor.mjs` for rig, motion, first-person switching and landing. The camera and animation code remain in the browser bundle. The GLB can be imported separately with WebP support.
 
 The independent silent studies in preview/spectra.js and preview/rhapsody.js use particle and point shaders. They start on request. They contain no recorded media or live control feed.
 
@@ -32,9 +36,9 @@ Use the README build from a clean checkout. The guide generator verifies the num
 
 1. In Chrome check the home links, photo 01, 48 gallery entries, 53 research entries, 33 locations, credit details and the prompt text. Check both light effects, pause, dated sunrise and sunset, the 24-hour slider, third-person walking, the first-person switch, photo comparison, flight, reset and return to overview. Verify viewport fit on a narrow screen. Expect a slower first load on software graphics.
 2. Publish the reviewed commit on main. Create a new versioned GitHub Release containing only the six named deliverables from dist. These are Singapore-Game-Prompt.txt, Singapore-Models.zip, Singapore-Reference-Pack.zip, Singapore-Site.zip, Singapore-Photo-Guide.html and Singapore-Light-Study.html. Keep all author credits, licences and source links. Each public download should match the local SHA256 digest.
-3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.1.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
+3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.2.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
 4. Inspect the workflow result and check all three public pages and release links in a fresh browser context. To revert, dispatch the workflow with the previous release and that release’s checksum. Homepage download links follow the latest GitHub Release.
 
 ```sh
-gh workflow run pages.yml --ref main -f tag=v1.1.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
+gh workflow run pages.yml --ref main -f tag=v1.2.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
 ```

@@ -7,7 +7,7 @@ const modelNames=fs.readdirSync('models/built').filter(f=>f.endsWith('.glb'));
 if(modelNames.length!==9)throw new Error('Expected nine built models');
 const models=Object.fromEntries(modelNames.map(f=>[f.slice(0,-4),'models/built/'+f]));
 models.Visitor='.cache/visitor/Visitor.glb';
-const photos=['01','02','06','17','22','23','24','28','29','30','31','32','35','36','37'];
+const photos=['01','02','06','09','17','22','23','24','28','29','30','31','32','35','36','37'];
 const referenceIds=JSON.parse(text('preview/references.json')).map(r=>r.id);
 const textures=fs.readdirSync('.cache/landscape').filter(n=>n.endsWith('.jpg'));
 if(textures.length!==6)throw new Error('Check the landscape texture list');

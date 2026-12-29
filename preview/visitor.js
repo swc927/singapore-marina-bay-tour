@@ -90,7 +90,11 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      gesturing=true;
      wave.reset().play();
    },
-   update(dt,keys,night){
+   update(dt,keys,night,guide=null){
+     if(guide?.aim&&first){
+       yaw+=spin(yaw,guide.yaw)*(1-Math.exp(-dt*2.3));
+       pitch=damp(pitch,guide.pitch,2.3,dt)
+     }
      elapsed+=dt;
      const axis=(a,b)=>Number(keys.has('Key'+a))-Number(keys.has('Key'+b));
      const u=axis('W','S'),v=axis('D','A'),h=axis('E','Q');
@@ -103,6 +107,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      const k=flying?Math.cos(pitch):1;
      const speed=flying?(sprint?73:10.5):(sprint?2.45:1.38);
      desired.set(u*s*k-v*c,flying?h+u*Math.sin(pitch)*T.MathUtils.smoothstep(Math.abs(pitch),.15,.42):0,u*c*k+v*s).clampLength(0,1).multiplyScalar(speed);
+     if(guide&&!flying)desired.copy(guide.velocity);
      if(boost>0){boost-=dt;desired.y=3.55}
      if(landing){
        const y=terrain.surface(foot.x,foot.z,foot.y+.06);
@@ -160,7 +165,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
        }
      }
      shadow.visible=!flying;shadow.position.copy(foot);shadow.position.y+=.014;
-     const eye=air*.12+1.61;
+     const eye=air*.12+1.61+(first?pace*.012*Math.sin(4*Math.PI*walk.time/gait.duration):0);
      target.copy(foot);target.y+=eye;
      orbit.set(s*Math.cos(pitch),Math.sin(pitch),c*Math.cos(pitch));
      const pivot=target.clone();pivot.y-=.54;

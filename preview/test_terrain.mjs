@@ -4,6 +4,10 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import site from '../models/site.json' with {type:'json'};
+import {finishApple} from './apple.js';
+import {createShoppes} from './shoppes.js';
+import {guidedWalk} from './stroll.js';
+import {createWharf,wharfPoint,bridgePoint,bridgeLength} from './wharf.js';
 import {createTerrain} from './terrain.js';
 import {createTransfers} from './transfers.js';
 import {cityBlocks} from './facades.js';
@@ -26,8 +30,13 @@ const blocks=cityBlocks(site);
 assert.equal(blocks.length,1883);
 assert(!blocks.some(([id])=>id>=530727673&&id<=530727727));
 createLandscape(scene,site,{},blocks);
+const photos=Object.fromEntries(['01','06','07','08','09'].map(key=>[key,new T.Texture()]));
+finishApple(loaded['Apple-Marina-Bay-Sands'],photos,{})(.5,.5);
+loaded.Shoppes=createShoppes(scene,photos,{});
+loaded.Wharf=createWharf(scene,photos,{});
+for(const group of [loaded.Shoppes,loaded.Wharf])group.userData.light(.5,.5);
 const env=createTerrain(scene,loaded),near=createTransfers(env);
-for(let i=0;i<16;i++){
+for(let i=0;i<18;i++){
  const p=env.spawn(i),a=env.heading(i);
  assert(Number.isFinite(a)&&p.toArray().every(Number.isFinite));
  assert.equal(p.y,env.surface(p.x,p.z));
@@ -48,4 +57,73 @@ assert.equal(env.land(bay),false);
 const helix=env.spawn(5);
 assert(helix.y>5&&helix.y<9);
 assert(Math.abs(env.spawn(13).y-23.5)<.1);
-console.log('Walking checks passed. 16 starts, 960 steps, four return transfers, deck heights and blocked bay landing.');
+console.log('Walking checks passed. 18 starts, 1080 steps, four return transfers, deck heights and blocked bay landing.');
+
+// Exercise geometry in both directions. The visitor walks continuously from the
+// lower promenade to the upper level, and out over the water to the store.
+function walk(name,get,a,b){
+ const p=get(a);
+ p.y=env.surface(p.x,p.z);
+ assert(p.y!==null,name+' invalid start');
+ const n=Math.ceil(Math.abs(b-a)/.095);
+ let travelled=0;
+ for(let j=1;j<=n;j++){
+   const s=a+(b-a)*j/n,target=get(s);
+   const before=p.clone();
+   env.move(p,target.clone().sub(p));
+   travelled+=before.distanceTo(p);
+   assert(p.distanceTo(target)<.055,name+' stopped at '+s+' '+p.toArray()+' vs '+target.toArray());
+ }
+ return travelled;
+}
+const stairs=u=>wharfPoint(73.1,u,1.68+2.24*T.MathUtils.clamp((u-7.7)/8.24,0,1));
+for(const [name,get,a,b] of [
+ ['Promenade',s=>wharfPoint(s,4),0,100],
+ ['Bridge',s=>bridgePoint(s),0,bridgeLength-.9],
+ ['Link to bridge',u=>wharfPoint(73.1,u),.15,4],
+ ['Upper promenade',s=>wharfPoint(s,20),.5,99.5],
+ ['Stairs',stairs,4,18]
+]){
+ const metres=walk(name,get,a,b);
+ assert(Math.abs(metres-walk(name,get,b,a))<.01,'Route length mismatch '+name);
+ if(name==='Promenade')assert(metres>=100,'Boardwalk shorter than 100 m');
+ const p=get((a+b)/2),dest=p.clone();
+ env.move(p,new T.Vector3(0,9,0),true);
+ assert(p.y>dest.y+8.9&&env.land(p)&&Math.abs(p.y-dest.y)<.05,name+' flight and landing');
+ console.log(name,metres.toFixed(2)+' m walked both ways, takeoff and landing passed.');
+}
+for(const [i,p] of [[2,wharfPoint(3,5)],[16,wharfPoint(71.5,3.5)],[17,bridgePoint(24)]])
+ assert(env.spawn(i).distanceTo(p)<.002,'Start '+i+' moved from promenade or bridge');
+
+// Guardrails stop a walk. The same crossing works when the visitor flies above them.
+const at=wharfPoint(20,.87),off=wharfPoint(20,-3),cross=off.clone().sub(at);
+const foot=at.clone();
+env.move(foot,cross);
+assert(foot.distanceTo(off)>3,'Visitor crossed guardrail');
+env.move(foot,new T.Vector3(0,8,0),true);
+const far=off.clone().setY(foot.y);
+env.move(foot,far.clone().sub(foot),true);
+assert(foot.distanceTo(far)<.005,'Flight across railing blocked');
+assert(!env.land(foot),'Landed on water');
+console.log('Wharf guardrail, flight above rail and bay landing restriction passed.');
+
+const under=wharfPoint(30,20,2);
+assert.equal(env.surface(under.x,under.z,under.y),null,'Found floor inside retaining wall');
+const closed=bridgePoint(bridgeLength);
+assert.equal(env.surface(closed.x,closed.z),null,'Walked through glass entrance');
+
+// The hands-free walk uses ordinary motion, including frame-rate smoothing.
+for(const dt of [1/60,.12]){
+ const route=guidedWalk(),p=route.start.clone(),speed=new T.Vector3();
+ let seconds=0;
+ while(seconds<90){
+   const next=route.steer(p);
+   if(!next)break;
+   if(seconds>30)route.unlock();
+   speed.lerp(next.velocity,1-Math.exp(-16*dt));
+   env.move(p,speed.clone().multiplyScalar(dt));
+   seconds+=dt;
+ }
+ assert(seconds>70&&seconds<80&&p.distanceTo(wharfPoint(100,4))<.11);
+ console.log('Guided walk passed in',seconds.toFixed(2),'simulation seconds.');
+}

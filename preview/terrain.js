@@ -1,3 +1,4 @@
+import {wharfPoint,bridgePoint,bridgeLength} from './wharf.js';
 import {cityBlocks} from './facades.js';
 import {Vector3,Box3,Triangle,MathUtils} from 'three';
 import site from '../models/site.json' with {type:'json'};
@@ -106,7 +107,7 @@ function joinRails(rail){
 }
 export function createTerrain(scene,loaded){
  const land=site.land.map(p=>p.map(ring)),parks=site.parks.map(ring);
- const buildings=grid(40),meshes=grid(8),floors=grid(4),masks=grid(32),paths=grid(24);
+ const buildings=grid(40),meshes=grid(8),floors=grid(4),embankment=grid(4),masks=grid(32),paths=grid(24);
  const limits={xmin:Infinity,xmax:-Infinity,zmin:Infinity,zmax:-Infinity,maxY:1900};
  for(const [p] of land){
    for(const k of ['xmin','zmin'])limits[k]=Math.min(limits[k],p[k]);
@@ -118,16 +119,16 @@ export function createTerrain(scene,loaded){
  const point=V();
  const box=new Box3(),triangle=new Triangle();
  function register(n,overlay=false){
-   if(!n.isMesh||!n.geometry.attributes.position)return;
+   if(!n.isMesh||n.userData.noCollision||!n.geometry.attributes.position)return;
    const attr=n.geometry.attributes.position,index=n.geometry.index?.array;
    const v=new Float32Array(attr.count*3);
    for(let i=0;i<attr.count;i++)point.fromBufferAttribute(attr,i).applyMatrix4(n.matrixWorld).toArray(v,3*i);
    const name=n.name.replaceAll('_',' ');
-   const deck=n.material.name==='Deck'||/OCBC Skyway deck/i.test(name);
+   const deck=n.userData.walkable||n.material.name==='Deck'||/OCBC Skyway deck/i.test(name);
    if(/west leg|curved east leg|plinth Foundation|level 3 tension ring|planted column|black glass plinth/i.test(name))masks.add(hull(v),R);
    // Consecutive groups of triangles usually belong to the same tube or panel.
    // Index these tight boxes instead of copying hundreds of thousands of faces.
-   const count=index?.length??attr.count,chunk=overlay?6:36;
+   const count=index?.length??attr.count,chunk=overlay||n.userData.walkable?6:36;
    for(let start=0;start<count;start+=chunk){
      const stop=Math.min(start+chunk,count);
      let xmin=Infinity,xmax=-Infinity,zmin=Infinity,zmax=-Infinity,ymin=Infinity,ymax=-Infinity;
@@ -137,10 +138,11 @@ export function createTerrain(scene,loaded){
        ymin=Math.min(ymin,v[i+1]);ymax=Math.max(ymax,v[i+1]);
        zmin=Math.min(zmin,v[i+2]);zmax=Math.max(zmax,v[i+2]);
      }
-     const item={v,index,start,stop,xmin,xmax,zmin,zmax,ymin,ymax};
+     const item={v,index,start,stop,xmin,xmax,zmin,zmax,ymin,ymax,slope:n.userData.walkable};
      if(overlay){paths.add(item);continue}
      meshes.add(item,R);
      if(deck)floors.add(item);
+     if(n.userData.filled)embankment.add(item);
    }
  }
  // Match the drawn paths and streets only where the base polygon is land.
@@ -195,13 +197,16 @@ export function createTerrain(scene,loaded){
    }
    return best;
  }
- function blocked(x,z,low,high,r=R){
+ function blocked(x,z,low,high,r=R,onDeck=false){
    for(const p of buildings.at(x,z)){
      if(p.ymin<=high&&p.ymax>=low&&test(p,x,z,r)>=0)return true;
    }
    const x0=x-r,x1=x+r,z0=z-r,z1=z+r;
    box.min.set(x0,low,z0);box.max.set(x1,high,z1);
    for(const p of meshes.at(x,z)){
+     // A square footprint straddling a slope meets the uphill side of its
+     // own walking plane. Keep the full obstruction for camera and flight.
+     if(onDeck&&p.slope&&low>=p.ymin-.085&&low<p.ymax+.3)continue;
      if(x1<p.xmin||x0>p.xmax||high<p.ymin||low>p.ymax||z1<p.zmin||z0>p.zmax)continue;
      const {v,index,start,stop}=p;
      for(let j=start;j<stop;j+=3){
@@ -218,19 +223,20 @@ export function createTerrain(scene,loaded){
  function surface(x,z,y=Infinity){
    if(outside(x,z))return null;
    const deck=deckHeight(x,z);
-   if(deck>-Infinity&&deck<=y+EPS&&!blocked(x,z,deck+SKIN,deck+H)){
+   if(deck>-Infinity&&deck<=y+EPS&&!blocked(x,z,deck+SKIN,deck+H,R,true)){
      // The unrailed ends need a setback as well.
      if(deckHeight(x-R,z)>deck-.2&&deckHeight(x+R,z)>deck-.2&&
         deckHeight(x,z-R)>deck-.2&&deckHeight(x,z+R)>deck-.2)return deck;
    }
    const base=terrainHeight(x,z,R);
    if(base===null||base>y+EPS||blocked(x,z,base+SKIN,base+H))return null;
+   if(deckHeight(x,z,false,embankment)>base+STEP)return null;
    for(const p of masks.at(x,z))if(test(p,x,z,R)>=0)return null;
    return base;
  }
  function landAt(pos){
    const y=surface(pos.x,pos.z,pos.y+.05);
-   if(y===null||blocked(pos.x,pos.z,y+SKIN,pos.y+H))return false;
+   if(y===null||blocked(pos.x,pos.z,y+SKIN,pos.y+H,R,true))return false;
    pos.y=y;return true;
  }
  function move(pos,delta,flying=false){
@@ -252,7 +258,8 @@ export function createTerrain(scene,loaded){
        }
        const deck=deckHeight(x,z);
        if(deck<=pos.y+.035&&y<=deck)y=deck;
-       if(blocked(x,z,y+SKIN,y+H))return false;
+       if(deckHeight(x,z,false,embankment)>y+.04)return false;
+       if(blocked(x,z,y+SKIN,y+H,R,Math.abs(y-deck)<.065))return false;
      }else{
        y=surface(x,z,pos.y+STEP);
        if(y===null||y<pos.y-STEP)return false;
@@ -293,12 +300,15 @@ export function createTerrain(scene,loaded){
    return desired;
  }
  // [foot east, foot south, look east, look south], in viewpoint order.
+ const first=wharfPoint(3,5),atShore=wharfPoint(71.5,3.5);
+ const mid=bridgePoint(bridgeLength*.5),curve=bridgePoint(24),door=bridgePoint(bridgeLength);
  const starts=[
-   [-635,-305,60,0],[-180,0,40,-2],[-219,85,-270,74],[-97,-122,-158,-126],
+   [-635,-305,60,0],[-180,0,40,-2],[first.x,first.z,-257,87],[-97,-122,-158,-126],
    [-112,-170,-90,-231],[49.78113254,-505.37526491,54,-491],[270,-551,348,-598],
    [417,222,438,228],[513,-132,551,-65],[1340,-2244,1595,-2260],[149,-96,80,-60],
    [994,-527,400,-120],[-185,0,-245,-46],[397.17,228.86,397.8,213],[-618,-272,0,0],
-   [481,317,440,225]
+   [481,317,440,225],
+   [atShore.x,atShore.z,mid.x,mid.z],[curve.x,curve.z,door.x,door.z]
  ];
  function heading(id=0){
    const [x,z,u,w]=starts[id]||starts[0];

@@ -1,0 +1,22 @@
+# The Shoppes at Marina Bay Sands
+
+The waterfront retail arcade stands between Apple and the taller convention hall. The live scene builds its southern section from the Event Plaza end to the southern return. The frontage continues past the 100 m area so that the arcade ends at a real building corner.
+
+## Reference evidence
+
+- [OpenStreetMap relation 2298319](https://www.openstreetmap.org/relation/2298319) records two above-ground levels, a 15 m height and glass construction. [Outer way 116801003](https://www.openstreetmap.org/way/116801003) provides the bay-facing outline. Its return shares the western edge of [way 1056849313](https://www.openstreetmap.org/way/1056849313), the 25 m convention block. The footprint coordinates in [shoppes.js](https://github.com/swc927/singapore-marina-bay-tour/blob/main/preview/shoppes.js) are derived from the December 2026 snapshot. They use metres east and south of 1.284° N, 103.860° E. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- [The Arup Journal, 2012 issue 1, pp. 33–36](https://www.arup.com/globalassets/downloads/arup-journal/the-arup-journal-2012-issue-1.pdf#page=35) describes the steel rafters, tubular masts and tension stays along the retail arcade. The aerial view guides their approximate spacing.
+- [Photo 01, Singapore Marina Bay Aerial by Omar David Sandoval Sida](https://commons.wikimedia.org/wiki/File:Singapore_Marina_Bay_Aerial.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), provides the canopy profile and a view of the glazed face. Small samples from the 8192 × 4096 photograph are cropped, repeated, curved around the roof or set behind the outer glazing and shaded by the scene. Adapted photographic material from this image is shared under CC BY-SA 4.0.
+- [Photo 06, Marina Bay Sands at night by Jakub Hałun](https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_at_night,_Singapore,_20240121_2022_2853.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplies a small strip of illuminated glazing. The scene repeats the strip and varies the brightness as the sun sets.
+- [Photo 32, Singapore Night Time Skyline Panorama by Mustang Joe](https://commons.wikimedia.org/wiki/File:Singapore_Night_Time_Skyline_Panorama_(54212129482).jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), supplies a view of the financial district reflected in the glass after dark.
+- [Photo 02 from the bay](https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_Hotel_and_Shopping_Complex,_Singapore_(54146513412).jpg) and [photo 09 from the promenade](https://commons.wikimedia.org/wiki/File:Apple_Store,_Singapore_(54149741336).jpg), both by Mustang Joe, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), guide the roof line, upper shades, divisions in the glass and warm illumination.
+
+## What the model estimates
+
+The arcade starts at the upper promenade grade. The 15 m mapped height sets the canopy crown relative to that grade. The 24 roof bays, 13 mast positions, curvature, depth, columns, metal fixings, shades and light placement approximate the photographs. The published views give no reliable measurements for them. The map gives a plan outline without shop entrances.
+
+The glass samples the reflected direction as you move. Daylight uses photo 01 with an estimated north bearing near 31.4% of the panorama width, based on the relative positions of the Flyer, ArtScience Museum, hotel towers, LV and Apple. The shader lowers the photographed horizon to approximate a pedestrian view and fades the area of the former floating venue. At night, it samples the visible part of the skyline in photo 32 and excludes the Apple dome already present in that photograph. These reflections have limited parallax. Nearby visitors and trees cannot be reflected individually by this method. The photographs also retain some fixed highlights.
+
+Palms obscure much of the storefront in the source views, so the scene repeats visible glass sections and omits shop names, displays and interiors. It cannot show the exact view through any individual window. The roof and the ends of this section are simplified. The arcade beyond the Event Plaza lies outside this reconstruction.
+
+For inspection, walk from the Apple bridge towards the mall and turn along the glass, then fly above the canopy and look back towards the convention roof. Compare daylight with a time after sunset to see the two photographic sources separately.

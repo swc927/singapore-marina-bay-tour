@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Coordinates are measured on the unmodified 1,280 px Commons previews.
 // Four corners run TL, TR, BL, BR. The first and last OSM vertices delimit
 // a clockwise chain. Looking in from outside, the last vertex is on the left.
-const size={ '02':469,'06':703,22:854,23:964,24:845,28:854,29:960,30:1464,31:854,32:409 };
+const size={ '02':469,'06':703,'09':854,22:854,23:964,24:845,28:854,29:960,30:1464,31:854,32:409 };
 const strip=(photo,...corners)=>[String(photo),corners];
 const d=(...p)=>strip('02',...p), n=(...p)=>strip('06',...p), dusk=(...p)=>strip(32,...p);
 const centre=(...p)=>strip(22,...p);
@@ -39,12 +39,12 @@ const elevations=[
   [1056849315,5,10,10,24,d(326,350,480,351,326,364,480,365),n(322,359,413,349,322,369,413,359)],
   [1056849315,5,10,1,10,d(325,364,410,364,325,380,410,380),n(322,369,411,360,322,387,411,386),[0,.56]],
   // Marina Bay Financial Centre. Distinct tower tops, photographed from the bay.
-  [116905040,0,3,35,186.1,strip(30,938,448,1167,388,936,1170,1166,1162),dusk(218,169,252,156,218,217,252,215)],
+  [116905040,0,3,35,186.1,strip(30,938,448,1167,388,936,1170,1166,1162),strip('09',937,302,1036,275,940,408,1036,406)],
   [116905040,3,4,35,186.1,strip(29,491,449,570,369,468,891,564,892),dusk(182,188,208,172,182,214,208,217)],
-  [116905041,0,1,36,240,strip(30,476,190,675,206,428,1170,661,1175),dusk(135,133,162,138,134,220,161,222)],
-  [116905042,4,0,200,245,strip(30,792,211,1065,253,786,377,1065,381),dusk(182,134,223,134,182,153,223,153)],
+  [116905041,0,2,36,240,strip(30,476,190,675,206,428,1170,661,1175),strip('09',751,214,824,220,752,484,826,487)],
+  [116905042,4,0,200,245,strip(30,792,211,1065,253,786,377,1065,381),strip('09',840,228,932,226,840,296,932,295)],
   [116905042,3,4,35,245,strip(29,349,363,383,316,309,870,351,871),null],
-  [116905045,6,0,35,221.9,strip(30,142,101,270,110,103,1161,238,1157),dusk(91,111,110,111,91,265,110,249)],
+  [116905045,6,0,35,221.9,strip(30,142,101,270,110,103,1161,238,1157),strip('09',655,175,696,174,653,532,699,531)],
   [116905047,1,2,35,245,strip(30,295,262,430,287,260,1209,407,1210),dusk(113,141,129,155,114,240,128,228)],
   [728243729,1,2,1,22,strip(29,125,920,403,913,121,958,402,958),null],
   // The Sail and One Raffles Quay.
@@ -84,7 +84,7 @@ function fit([photo,[x,y,X,Y,a,b,A,B]]){
 
 // Apple hides the lower part of several towers in the night panorama.
 // Restrict those night samples to the upper floors, preserving daylight UVs.
-const firstVisibleAtNight={48035153:128,116905040:128,116905041:121,116905047:134,116905045:68};
+const firstVisibleAtNight={48035153:128,116905040:128,116905041:75,116905047:134,116905045:49};
 const centreHeight={116905040:186.1,116905041:240,116905045:221.9};
 const vertex=(x,y,h)=>new T.Vector3(x,h+1.5,-y);
 const lerp=T.MathUtils.lerp;
@@ -115,6 +115,29 @@ export function createFacades(scene,site,photos){
     color:0x597a8e,metalness:.31,roughness:.235,ior:1.51,envMapIntensity:.94,
     clearcoat:.5,clearcoatRoughness:.22,vertexColors:true
   });
+  // Use the bay panorama on unphotographed glass sides. These are reflected
+  // city lights, not additional projected logos or claimed window layouts.
+  const envelopeLight={value:0};
+  if(photos['32'])towerStyle.onBeforeCompile=shader=>{
+    shader.uniforms.skylineNight={value:photos['32']};
+    shader.uniforms.afterDark=envelopeLight;
+    shader.fragmentShader='uniform sampler2D skylineNight; uniform float afterDark;\n'+shader.fragmentShader
+      .replace('#include <opaque_fragment>',`
+        vec3 ray=transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition),normal),viewMatrix);
+        vec3 wN=transformNormalByInverseViewMatrix(normal,viewMatrix);
+        vec3 wP=(vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition;
+        float bearing=atan(ray.x,ray.z);
+        float skyU=.487+.224*sin(bearing*1.91+.003*wP.x);
+        float skyV=.222+clamp(.00167*wP.y+.09*ray.y,0.,.45);
+        vec3 city=texture2D(skylineNight,vec2(skyU,skyV)).rgb;
+        float seam=abs(fract(wP.y/4.)-.5);
+        float band=1.-smoothstep(.37,.49,seam);
+        float wall=1.-smoothstep(.08,.45,abs(wN.y));
+        vec3 reflected=outgoingLight*(.65+.24*band)+city*(.016+.46*afterDark)*(.38+.62*band);
+        outgoingLight=mix(outgoingLight,reflected,wall);
+        #include <opaque_fragment>`);
+  };
+  updates.push((day,night)=>{envelopeLight.value=night});
   const finishes=[towerStyle,
     new T.MeshStandardMaterial({color:0xb0b6b9,metalness:.31,roughness:.48,vertexColors:true}),
     new T.MeshStandardMaterial({color:0xb7b1a5,metalness:.1,roughness:.71,vertexColors:true}),

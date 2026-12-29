@@ -1,13 +1,13 @@
 # Exploring Marina Bay on foot and in flight
 
-The visitor can walk on the mapped land, the Helix Bridge and the OCBC Skyway. The four bay-facing Helix viewing pods and the short Bayfront junction are part of the walking surface. Choose the Helix view to start on the northern part of the deck. The Garden Rhapsody view starts on the Skyway. At either end of the Helix and on the two Skyway loops, an optional instant transfer connects the deck and the path below. Flight also works wherever there is sufficient clearance.
+The visitor can walk on the [Apple waterfront](WHARF.md), mapped land, the Helix Bridge and the OCBC Skyway. The four bay-facing Helix viewing pods and the short Bayfront junction are part of the walking surface. Choose the Helix view to start on the northern part of the deck. The Garden Rhapsody view starts on the Skyway. At either end of the Helix and on the two Skyway loops, an optional instant transfer connects the deck and the path below. Flight also works wherever there is sufficient clearance.
 
 The model covers part of Singapore. It does not include continuous ramps or elevators between all levels. This is a visual exploration of approximate architecture. Ground coverage says nothing about actual public access, traffic, barriers, opening hours or safe real-world routes.
 
 ## Integration
 
 1. Build the landscape and place the nine landmark GLBs at their final transforms. Pass the loaded landmark groups to `createTerrain(scene, loaded)` once. Keep the moving character outside the set of static groups.
-2. Use `spawn(i)` and `heading(i)` for the initial foot position and facing of any viewpoint from 0 to 15. At angle zero the visitor faces positive Z. Forward motion has components `sin(angle), 0, cos(angle)`.
+2. Use `spawn(i)` and `heading(i)` for the initial foot position and facing of any viewpoint from 0 to 17. At angle zero the visitor faces positive Z. Forward motion has components `sin(angle), 0, cos(angle)`.
 3. Call `move(foot, delta, flying)` with a world-space displacement in metres each frame. It updates the supplied Three.js vector and returns whether the feet have reached a walkable surface. Flight can climb from the deck in a gap, descend to it or continue above water.
 4. Call `land(foot.clone())` to check a proposed vertical descent. A successful call moves its argument to the floor. A roof, canopy or other obstruction cancels the descent. A false result leaves its argument unchanged. Use `surface(x, z, y)` to obtain the highest clear walking surface up to the given height. The default ceiling is infinity. A missing floor returns `null`.
 5. Call `camera(pivot, desired)` after computing the chase camera. It shortens the supplied camera position toward the pivot if the sightline is obstructed.
@@ -35,7 +35,11 @@ The terrain checks confirmed all eight destinations, both directions of each pai
 - Mesh collision uses a 1.82 m tall upright box with a 0.285 m half-width, a 0.30 m step limit and substeps no longer than 0.24 m. These are gameplay settings. Some enclosed landmark footprints use a conservative convex boundary. Static scenery such as decorative vegetation is excluded. Building roofs, open water and unmodelled approach spans are excluded from walking.
 - Horizontal flight limits come from the mapped extent. The study uses a 1,900 m ceiling and 0.55 m minimum foot height over water. These are camera-world settings. They do not represent flight regulations.
 
-## Verification
+## Current waterfront tests
+
+Load the reconstructed Apple, Shoppes and wharf groups before indexing the terrain. The automated test checks 18 starting positions, 1,080 initial steps, both directions on five walking lines, flight and landing, the closed entrance and guardrails. It also exercises the guided walk at 60 steps per second and at 0.12 seconds per step. See [WHARF.md](WHARF.md) for the detailed results.
+
+## Earlier checks on the original 16 starts
 
 The checks used the exported landmark GLBs, the 1,904 building records in the site file and the landscape surface geometry. Textures and plant drawing were omitted in the Node tests. The figures describe agreement with this digital model, not survey precision.
 
