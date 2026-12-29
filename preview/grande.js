@@ -134,6 +134,17 @@ export function buildGrande({m,box,mesh,rod,ball,block}){
    }
    strip(hull,.18,2.40,12,y=>[[s*edge(stem(y),y),y,stem(y)],[0,y,stem(y)]]);
  }
+ // A warm row over the transom and four submerged stern lights.
+ // One documented Grande fit-out, with estimated mounting centres.
+ for(let i=-2;i<=2;i++){
+   const z=aft(2.18)+.046,x=i*.72;
+   box(chrome,x,2.18,z,.146,.052,.112,.017);
+   box(light,x,2.151,z+.024,.114,.011,.083,.004)
+ }
+ for(const x of [-2.16,-.72,.72,2.16]){
+   rod(chrome,[x,-.19,12.68],[x,-.19,12.719],.11,16);
+   rod(0x67a9bb,[x,-.19,12.72],[x,-.19,12.733],.083,16)
+ }
  // Hydraulically lowered platform shown in its raised position.
  box(white,0,.405,12.64,6.07,.29,1.50,.137);
  box(teak,0,.561,12.64,5.92,.038,1.37,.017);

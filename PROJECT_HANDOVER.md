@@ -1,5 +1,14 @@
 # Project handover
 
+## Reflections on the Grande 27M · v1.18.0
+
+Continue on main with [the yacht](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.18.0&start=yacht). The original route, cameras and controls are unchanged. Use [YACHT.md](preview/YACHT.md) for the lighting reference and the limits on the second bounce and mirror contents.
+
+- yachtfinish.js binds the ship’s exterior materials to the sun, panorama, water slope sampler and wave clock. baywater.js unprojects existing water reflection depth in motor mode only. grande.js places the transom fittings. cabinlight.js combines local light maps for two decks, roughness-dependent highlights and clipped mirror geometry. No additional scene capture or network assets are required.
+- Use the [build instructions](models/REBUILD.md) and run `python3 package_site.py`. Check `node preview/test_yacht.mjs` and `node preview/test_yachtwater.mjs`. Verify the daylight side view, night transom, interior, mirror, resize and both vessel switches on the packaged viewer. Use the release archive checksum with pages.yml. Compare the deployed bytes with dist/site.
+- The local v1.18 package passed 34 checks and the two model exports. Water tests reconstructed the yacht with 24-bit depth at four headings and three camera heights. The movement suite covered all 182 directed route plans and 42 continuous walks. A separate simulated walker checked all 182 pairs at four time steps. Those checks do not measure frame rate or visual quality.
+- Next inspect night exposures and first-load shader costs across devices. The reference boat’s lamp brightness and beam profile are unknown. Crew spaces remain closed and fixed cabin mirrors omit the visitor.
+
 ## Luxury motor yacht · v1.17.0
 
 Resume [the public project](https://github.com/swc927/singapore-marina-bay-tour) on main. [Drive](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.17.0&start=yacht) or [walk from the aft terrace](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.17.0&start=yacht&camera=deck). The existing sailboat is still available. See [YACHT](preview/YACHT.md) for the manufacturer photo and plan references, controls, approximations and excluded spaces.

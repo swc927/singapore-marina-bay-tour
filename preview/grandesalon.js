@@ -2,10 +2,14 @@
 // Geometry follows the builder's five-cabin plan and the reference rooms.
 // Leave the companionways open, including the continuous starboard aisle.
 import * as T from 'three';
+import {cabinLight} from './cabinlight.js';
 
 export function buildSalon({m,box,rod,ball,mesh,block}){
  const main=2.4,fly=4.96,pi=Math.PI,side=[-1,1];
- const {leather,oak,walnut,ivory,carpet,marble,glass,chrome,black,light,gold,lacquer}=m;
+ const {glass,black,light,gold}=m;
+ const cabin=cabinLight({m});
+ const {down,lamp,marble,porcelain}=cabin;
+ let {chrome,leather,oak,walnut,ivory,carpet,lacquer}=cabin;
  const lavender=0xb4afbb,ice=0x9ab5c5,amber=0xe2b44c,ink=0x261c1c;
  // Local contact darkening under the loose furniture. The sea's shadow
  // camera covers much larger distances than the gap below a chair leg.
@@ -122,6 +126,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
  // Inset ceiling cove and downlights.
  for(const x of [-1.437,1.838]){
    box(ivory,x,4.69,x<0?4.56:5.11,.513,.088,x<0?2.01:3.065,.038);
+   down(x*.852,4.659,x<0?4.56:5.11,.019,.095,0,x<0?1.96:2.91);
    box(light,x*.852,4.659,x<0?4.56:5.11,.017,.014,x<0?1.96:2.91);
  }
  for(const z of [1.39,3.957,5.103,6.206]){
@@ -129,6 +134,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
      if(x<0&&z>5.6)continue;
      post(black,x,4.62,z,.062,.155);
      post(light,x,4.614,z,.037,.014);
+     down(x,4.614,z,.037,.47);
    }
  }
  // A three-sided arrangement with two chaises facing each other.
@@ -140,7 +146,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
  const tableX=-.442,tableZ=4.775;
  solid(main,tableX,tableZ,.878,1.24);
  ball(m.stone,tableX,main+.181,tableZ,.341,.192,.495);
- const oval=mesh(ivory,new T.SphereGeometry(1,40,14));
+ const oval=mesh(porcelain,new T.SphereGeometry(1,40,14));
  oval.position.set(tableX,main+.289,tableZ);oval.scale.set(.455,.085,.632);
  post(ink,-.444,main+.363,4.534,.143,.023,32);
  post(gold,-.444,main+.386,4.534,.139,.003,32);
@@ -156,7 +162,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
  solid(main,1.778,4.885,.663,.743);
  post(ink,1.778,2.421,4.885,.305,.077);
  post(ivory,1.778,2.491,4.885,.336,.451,24);
- post(ink,1.778,2.949,4.885,.342,.049,24);
+ post(lacquer,1.778,2.949,4.885,.342,.049,24);
  books(1.778,2.999,4.885);
  post(black,2.026,2.421,4.107,.013,1.348);
  rod(black,[2.026,3.768,4.107],[1.669,3.768,4.107],.013);
@@ -165,6 +171,8 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
  post(ink,-1.043,2.412,6.763,.147,.066);
  post(chrome,-1.043,2.466,6.763,.018,1.41);
  post(light,-1.043,3.66,6.763,.079,.419);
+ lamp(-1.043,3.866,6.763,.079);
+ lamp(1.682,3.73,4.107,.045,.156);
  post(gold,-1.043,3.851,6.763,.083,.035);
  // Eight seats, stone-tipped fittings and the cluster of glass pendant rods.
  const tx=-.575,tz=1.761;
@@ -176,7 +184,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
    chair(tx+s*1.105,tz,s*pi*-.5,true);
  }
  box(walnut,tx,3.195,tz,1.897,.068,.874,.033);
- box(ink,tx,3.231,tz,1.889,.013,.867,.006);
+ box(lacquer,tx,3.231,tz,1.889,.013,.867,.006);
  for(const s of side){
    post(gold,tx-.517+s*.078,3.237,tz,.066,.048);
    for(const t of side)rod(gold,[tx-.517+s*.078+t*.067,3.28,tz],[tx-.517+s*.078,3.553+s*.051,tz],.006,6);
@@ -186,6 +194,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
    const h=.224+.227*(.5+.5*Math.sin(j*7.23));
    post(chrome,x,4.648,z,.029,.105);
    post(light,x,4.653-h,z,.026,h);
+   down(x,4.653-h,z,.037,.069);
  }
  // Ventilated side cupboards flanking the stair down to the guest cabins.
  for(const s of side){
@@ -199,6 +208,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
    for(const z of [-1.153,-2.817,-4.38]){
      post(chrome,s*1.332,4.689,z,.062,.049);
      post(light,s*1.332,4.686,z,.048,.017);
+     down(s*1.332,4.686,z);
    }
  }
  box(oak,0,2.407,-4.356,1.24,.014,1.475);
@@ -227,6 +237,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
    box(j<3?oak:ivory,-1.758,4.232,z,.087,.725,.634,.022);
  }
  box(light,-1.799,3.853,-2.55,.027,.014,4.415);
+ lamp(-1.799,3.853,-2.55,.028,0,4.415);
  box(black,-1.863,3.379,-1.915,.417,.008,.625,.003);
  for(const s of side){
    const burner=mesh(chrome,new T.TorusGeometry(.104,.004,4,24));
@@ -235,7 +246,7 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
  // Oven door, vent, pull and controls.
  box(chrome,-1.659,2.927,-1.89,.051,.743,.631);
  box(black,-1.624,2.918,-1.89,.032,.541,.598,.012);
- box(m.tint,-1.605,2.908,-1.89,.011,.357,.435);
+ box(cabin.tint,-1.605,2.908,-1.89,.011,.357,.435);
  rod(chrome,[-1.583,3.161,-2.12],[-1.583,3.161,-1.665],.018);
  for(const s of side)rod(black,[-1.64,3.237,-1.89+s*.2],[-1.598,3.237,-1.89+s*.2],.024);
  // Inset sink and arched mixer.
@@ -248,9 +259,11 @@ export function buildSalon({m,box,rod,ball,mesh,block}){
  box(lacquer,-1.288,3.57,-4.794,1.136,2.268,.496,.042);
  solid(main,-1.288,-4.794,1.136,.496);
  for(const s of side){
-   box(m.hull,-1.288+s*.262,3.52,-4.549,.511,2.09,.081,.031);
+   box(cabin.steel,-1.288+s*.262,3.52,-4.549,.511,2.09,.081,.031);
    post(chrome,-1.288+s*.052,3.17,-4.469,.014,.771);
  }
+ // Outside the glass, use the deck finishes with their open sky reflection.
+ ({chrome,leather,oak,walnut,ivory,carpet,lacquer}=m);
  // Aft cockpit. Canvas cushions, twin pedestal table with a bright edge,
  // a tea tray and a glazed three-candle lantern on ball feet.
  function pedestal(x,y,z){

@@ -1,10 +1,12 @@
 // Grande 27M five-stateroom plan. Dimensions are local metres. Bath and
 // companionway clearances are adapted to the upright walking controller.
 import * as T from 'three';
+import {cabinLight,cabinMirror} from './cabinlight.js';
 
 export function buildSuites(kit){
  const {m,box:b,ball,mesh,rod,block}=kit;
- const {oak,walnut,ivory,carpet,lacquer,gold,chrome,marble,light}=m;
+ const {gold,light}=m;
+ const {down,lamp:spill,chrome,glass,oak,walnut,ivory,carpet,lacquer,marble,leather,sand}=cabinLight(kit);
  const sides=[-1,1],main=2.4,top=4.72,low=2.22;
  function solid(y,x,z,w,d){
    block(y,x-w/2,x+w/2,z-d/2,z+d/2);
@@ -18,20 +20,11 @@ export function buildSuites(kit){
  function spot(x,y,z,r=.046){
    rod(chrome,[x,y,z],[x,y-.012,z],r,14);
    rod(light,[x,y-.012,z],[x,y-.018,z],r*.78,14);
+   down(x,y,z,r,r<.035?.44:.72);
  }
- // Soft pools against the padded headboards, independent of scene shadow maps.
- const pixels=new Uint8Array(64*64*4);
- for(let i=0;i<4096;i++){
-   const x=(i%64-31.5)/32,y=(Math.floor(i/64)-31.5)/32;
-   pixels.set([255,255,255,Math.round(217*Math.max(0,1-x*x-y*y)**3)],4*i);
- }
- const fade=new T.DataTexture(pixels,64,64);
- fade.magFilter=T.LinearFilter;fade.needsUpdate=true;
- const glow=new T.MeshBasicMaterial({color:0xffaa51,map:fade,transparent:true,
-    opacity:.48,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
  // Feather the contact underneath each plinth. The hull moves relative
  // to the sun and the main directional shadow map covers the full Strait.
- const penumbra=pixels.slice();
+ const penumbra=new Uint8Array(64*64*4).fill(255);
  for(let i=0;i<4096;i++){
    const u=Math.abs(i%64-31.5)/32,v=Math.abs(Math.floor(i/64)-31.5)/32;
    const r=Math.hypot(Math.max(0,u-.72),Math.max(0,v-.78));
@@ -66,7 +59,7 @@ export function buildSuites(kit){
      prop(contact,new T.PlaneGeometry(width+.37,len+.37),offset,y?.017:.005,k).rotateX(-Math.PI/2);
      box(lacquer,offset,.074,k,width-.13,.14,len-.09);
      box(light,offset,.105,k,width-.1,.013,len-.07);
-     box(m.sand,offset,.233,k,width+.01,.24,len,.025);
+     box(sand,offset,.233,k,width+.01,.24,len,.025);
      box(lacquer,offset,.365,k,width+.034,.037,len+.018,.012);
      box(ivory,offset,.508,k,width,.268,len,.105);
      box(ivory,offset,.637,.535,width-.027,.038,.165,.018);
@@ -82,7 +75,7 @@ export function buildSuites(kit){
        p.setXYZ(i,Math.sign(u)*(side*(width/2-.102)+.116*Math.sin(angle)),
          .658-over+wrinkle,k+.33-d*depth+.008*Math.cos(u*5));
      }
-     g.computeVertexNormals();prop(twin?m.sand:0xb7b9b4,g,offset,0,0);
+     g.computeVertexNormals();prop(twin?sand:0xb7b9b4,g,offset,0,0);
      if(twin)pillow(offset,.714,.244,width*.94,x);
      else for(const sign of sides){
        pillow(offset+sign*width*.241,.703,.262,width*.488,x+sign);
@@ -99,11 +92,11 @@ export function buildSuites(kit){
      const stem=(mat,lo,hi,r)=>rod(mat,pos(u,lo,.204),pos(u,hi,.204),r,18);
      stem(light,v-.129,v+.129,dia);
      for(const t of [-.13,.13])stem(gold,v+t-.003,v+t+.003,dia+.002);
-     prop(glow,new T.PlaneGeometry(.69,.91),u,v,.06);
+     spill(...pos(u,v,.204),dia);
      if(!twin){
        box(lacquer,u,.062,.21,.287,.105,.307,.03);
        for(const n of [0,1]){
-         box(m.leather,u,.193+.171*n,.208,.347,.168,.355,.04);
+         box(leather,u,.193+.171*n,.208,.347,.168,.355,.04);
          box(chrome,u,.192+.171*n,.39,.036,.025,.015,.006);
        }
        box(lacquer,u,.451,.208,.316,.014,.321,.006);
@@ -125,7 +118,7 @@ export function buildSuites(kit){
  b(gold,1.718,main+.013,-5.1,1,.007,.12);
  const bed=berth(-.12,main,-5.209,Math.PI);
  for(let i=0;i<4;i++)b(oak,-1.88+i*.887,3.60,-5.179,.875,2.24,.056);
- bed.box(m.leather,0,.50,.027,2.62,.975,.052,.02);
+ bed.box(leather,0,.50,.027,2.62,.975,.052,.02);
  bed.mattress(0,1.76,1.982);
  for(const s of sides)bed.lamp(s*1.104);
  // Orchid in a dark vase, next to the entrance.
@@ -152,7 +145,7 @@ export function buildSuites(kit){
    b(m.black,x*.97,4.643,-6.71,.03,.033,2.52);
  }
  b(oak,0,4.691,-6.72,4.51,.054,3.20);
- b(m.leather,0,4.655,-6.72,2.62,.045,3.06,.021);
+ b(leather,0,4.655,-6.72,2.62,.045,3.06,.021);
  for(const x of [-1.74,1.74])for(const z of [-5.55,-6.55,-7.75])spot(x,4.66,z);
  for(const z of [-5.57,-6.69,-7.87]){
    b(m.black,0,4.62,z,.20,.03,.096,.015);
@@ -161,14 +154,14 @@ export function buildSuites(kit){
  // Low tub chair, angled reading light and console at the foot of the bed.
  const chair=berth(-1.914,main,-6.136,2.03);
  chair.box(lacquer,0,.096,.29,.42,.16,.39,.047);
- chair.box(m.leather,0,.294,.303,.59,.28,.61,.132);
- chair.box(m.leather,0,.53,.059,.61,.68,.153,.075).rotateX(-.15);
- for(const side of sides)chair.box(m.leather,side*.275,.387,.279,.103,.279,.488,.051);
+ chair.box(leather,0,.294,.303,.59,.28,.61,.132);
+ chair.box(leather,0,.53,.059,.61,.68,.153,.075).rotateX(-.15);
+ for(const side of sides)chair.box(leather,side*.275,.387,.279,.103,.279,.488,.051);
  solid(main,-1.678,-6.28,.70,.72);
  rod(gold,[-1.998,2.405,-6.973],[-1.998,2.436,-6.973],.132,16);
  rod(gold,[-1.998,2.43,-6.973],[-1.998,3.956,-6.973],.009);
  rod(gold,[-1.998,3.95,-6.973],[-1.80,3.98,-6.74],.007);
- const shade=mesh(m.sand,new T.CylinderGeometry(.026,.109,.221,14));
+ const shade=mesh(sand,new T.CylinderGeometry(.026,.109,.221,14));
  shade.position.set(-1.77,3.89,-6.693);shade.rotation.x=-.48;shade.rotation.z=.27;
  ball(light,-1.744,3.802,-6.648,.061,.027,.059);
  panel(main,-.673,-8.358,3.185,.085,walnut);
@@ -177,12 +170,13 @@ export function buildSuites(kit){
  for(const x of [.922,1.965])b(lacquer,x,3.47,-8.358,.04,2.136,.126);
  b(m.black,-.199,3.74,-8.303,1.60,.879,.033,.012);
  b(m.screen,-.199,3.74,-8.282,1.564,.846,.01);
- b(m.leather,-.16,2.731,-8.211,1.404,.622,.233,.085);
+ b(leather,-.16,2.731,-8.211,1.404,.622,.233,.085);
  b(lacquer,-.16,3.048,-8.208,1.435,.034,.266,.014);
  b(gold,-.27,3.09,-8.20,.27,.053,.109,.009);
  solid(main,-.16,-8.211,1.42,.246);
  // Owner's head. Continuous white marble with inset bowls, taps, towel rail,
  // shower screen, rainfall rose and hand spray. Leave a cross passage.
+ const bathStart=kit.root.children.length;
  b(m.teak,0,2.407,-9.443,4.08,.014,2.08);
  b(ivory,0,4.691,-9.44,4.084,.044,2.08);
  for(const x of [-1.46,0,1.46])spot(x,4.668,-9.355);
@@ -208,14 +202,14 @@ export function buildSuites(kit){
    for(const side of sides)rod(chrome,[x+.312*side,3.043,-8.98],[x+.312*side,3.043,-8.885],.014);
  }
  b(ivory,-.479,2.87,-8.997,.276,.381,.03,.01);
- b(m.sand,-.479,2.732,-9.016,.274,.023,.004);
+ b(sand,-.479,2.732,-9.016,.274,.023,.004);
  b(0xc88935,.70,3.35,-8.5,.074,.136,.076,.014);
  b(chrome,.70,3.443,-8.5,.032,.046,.039);
  b(chrome,.70,3.466,-8.539,.022,.011,.08);
  solid(main,0,-8.70,1.72,.61);
  b(marble,0,3.55,-10.46,1.758,2.283,.063);
  b(marble,0,2.432,-10.087,1.79,.043,.744);
- b(m.glass,0,3.508,-9.742,1.753,2.11,.019);
+ b(glass,0,3.508,-9.742,1.753,2.11,.019);
  b(marble,-.892,3.549,-10.099,.049,2.272,.753);
  b(chrome,.1,3.534,-9.721,.024,.353,.024);
  for(const x of [-.874,0,.874])b(chrome,x,3.50,-9.741,.017,2.10,.018);
@@ -231,17 +225,19 @@ export function buildSuites(kit){
  solid(main,-.89,-10.1,.054,.79);
  b(ivory,-1.479,2.628,-10.199,.329,.377,.319,.086);
  ball(ivory,-1.479,2.778,-10.149,.201,.096,.262);
- ball(m.leather,-1.479,2.86,-10.138,.211,.039,.269);
+ ball(leather,-1.479,2.86,-10.138,.211,.039,.269);
  b(chrome,-1.479,3.313,-10.456,.135,.065,.045);
  solid(main,-1.479,-10.154,.436,.562);
+ cabinMirror(kit,bathStart,[0,3.907,-8.465],1.666,1.078,[-2.1,2.1,-10.56],.016);
 
  // The four lower berths share a central landing. VIPs are athwartships,
  // twins face aft, per the five-cabin general arrangement.
+ const guestStart=kit.root.children.length;
  b(carpet,0,-.038,-2.05,5.68,.076,8.9);
  panel(0,0,2.37,5.65,.06);
  panel(0,0,-6.463,5.65,.067);
  panel(0,0,1.085,.063,2.559,walnut);
- panel(0,0,-5.413,.062,2.055,m.leather);
+ panel(0,0,-5.413,.062,2.055,leather);
  // Lower side glazing, opening ports and their reveals.
  function window(sign,center,width){
    const x=2.779*sign;
@@ -274,7 +270,7 @@ export function buildSuites(kit){
    panel(0,.743*s,-2.207,.337,.082);
    doorway(s,-2.207);
    const vip=berth(s*2.755,0,1.03,-s*Math.PI/2);
-   vip.box(m.leather,0,.369,.029,2.50,.732,.062,.02);
+   vip.box(leather,0,.369,.029,2.50,.732,.062,.02);
    vip.mattress(0,1.38,1.814);
    for(const side of sides)vip.lamp(side*.934);
    for(const x of [1.23,2.364])for(const z of [-1.46,1.78])spot(s*x,2.213,z);
@@ -283,7 +279,7 @@ export function buildSuites(kit){
    b(ivory,ax,1.41,-2.142,.697,.742,.048);
    b(m.black,ax,1.41,-2.113,.517,.562,.012);
    for(let i=-3;i<4;i++){
-     const line=b(m.leather,ax,1.41+.054*i,-2.105,.452-Math.abs(i)*.056,.011,.004);
+     const line=b(leather,ax,1.41+.054*i,-2.105,.452-Math.abs(i)*.056,.011,.004);
      line.rotation.z=s*(.374-i*.057);
    }
    b(walnut,2.572*s,1.08,-1.761,.389,2.149,.766,.015);
@@ -299,9 +295,10 @@ export function buildSuites(kit){
    rod(chrome,[.514*s,1.124,2.27],[.514*s,1.124,2.1],.016);
    b(chrome,.514*s,1.543,2.305,.834,.862,.017);
    solid(0,.51*s,2.117,.879,.427);
+   cabinMirror(kit,guestStart,[.514*s,1.543,2.281],.809,.84,[Math.min(0,s*2.81),Math.max(0,s*2.81),-2.28]);
    // Sliding entry frames, wood-lined lockers either side of the landing.
-   panel(0,2.326*s,-4.383,.91,.078,m.leather);
-   panel(0,.459*s,-4.383,.905,.078,m.leather);
+   panel(0,2.326*s,-4.383,.91,.078,leather);
+   panel(0,.459*s,-4.383,.905,.078,leather);
    doorway(s,-4.383);
    b(walnut,2.532*s,1.097,-3.294,.438,2.178,2.049,.016);
    for(let i=0;i<3;i++){
@@ -314,16 +311,16 @@ export function buildSuites(kit){
    spot(1.414*s,2.213,-2.778);spot(1.414*s,2.213,-3.93);
    // Twins with a shared lamp, bronze table inset and ceiling locker.
    const twin=berth(s*1.398,0,-6.377,0);
-   twin.box(m.sand,0,.436,.036,2.694,.863,.064,.023);
+   twin.box(sand,0,.436,.036,2.694,.863,.064,.023);
    twin.box(oak,0,1.31,.019,2.695,.92,.031);
    for(const side of sides)twin.mattress(side*.841,.797,1.812,true);
    twin.box(walnut,0,.247,.191,.704,.477,.371,.026);
    twin.box(lacquer,0,.49,.196,.742,.026,.412,.012);
-   twin.box(m.leather,0,.531,.201,.223,.052,.21,.025);
+   twin.box(leather,0,.531,.201,.223,.052,.21,.025);
    twin.box(gold,0,.558,.20,.192,.009,.181,.004);
    twin.lamp(0,true);
    solid(0,s*1.398,-6.189,.751,.411);
-   twin.box(m.leather,0,1.964,.262,2.691,.445,.516,.115);
+   twin.box(leather,0,1.964,.262,2.691,.445,.516,.115);
    twin.box(lacquer,0,1.980,.512,2.329,.27,.032,.016);
    twin.box(ivory,0,1.979,.536,2.312,.25,.026,.013);
    spot(1.393*s,2.209,-4.848);

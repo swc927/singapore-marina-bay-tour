@@ -26,7 +26,7 @@ for helper in ('visitor_asset.py','character13.py','landscape.py','scans.py','at
     subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
 subprocess.run(['node','preview/atlas.mjs'],cwd=ROOT,check=True)
 for test in ('test_signage.mjs','test_pavilionlogos.mjs','test_towerlogos.mjs','test_mallwalk.mjs','test_merchandise.mjs','test_boutiques.mjs','test_gallery.mjs','test_frontage.mjs','test_retail.mjs','test_retailapple.mjs','test_retaillv.mjs','test_retaillobby.mjs',
-             'test_suite.mjs','test_horizon.mjs','test_sailing.mjs','test_yacht.mjs','test_helm.mjs','test_offshore.mjs','test_strait.mjs','test_swimsuit.mjs','test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs',
+             'test_suite.mjs','test_horizon.mjs','test_sailing.mjs','test_yacht.mjs','test_yachtwater.mjs','test_helm.mjs','test_offshore.mjs','test_strait.mjs','test_swimsuit.mjs','test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs',
              'test_visitorreflection.mjs','test_swimming.mjs','test_city18.mjs',
              'test_fullerton17.mjs','test_rooms17.mjs','test_skypark17.mjs','export_park.mjs','export_sands.mjs'):
     subprocess.run(['node','preview/'+test],cwd=ROOT,check=True)

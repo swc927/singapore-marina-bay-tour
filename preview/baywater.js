@@ -31,6 +31,30 @@ function waveSlopes(){
  return t
 }
 
+// Use the existing reflection pass. Only the motor yacht needs to sample
+// its depth. Keep the ordinary renderbuffer in the bay and when sailing.
+function yachtMirror(sheet){
+ const capture=sheet.onBeforeRender,rt=sheet.getRenderTarget(),u=sheet.material.uniforms;
+ const toHull=new T.Matrix4();
+ u.mirrorDepth={value:null};u.mirrorToHull={value:toHull};
+ sheet.onBeforeRender=function(renderer,scene,camera){
+   const active=u.motor.value>.5;
+   if(active!==!!rt.depthTexture){
+     rt.dispose();
+     rt.depthTexture=active?new T.DepthTexture(rt.width,rt.height):null;
+     u.mirrorDepth.value=rt.depthTexture
+   }
+   capture.call(this,renderer,scene,camera);
+   if(!active)return;
+   // Reflector changes the projection for oblique clipping. Invert the
+   // actual capture transform, including that clip and the current yaw.
+   const reflected=sheet.getReflectionCamera(camera);
+   const {x,y:z,z:c,w:s}=u.hull.value;
+   toHull.set(c,0,s,x, 0,1,0,0, -s,0,c,z, 0,0,0,1)
+     .premultiply(reflected.matrixWorldInverse).premultiply(reflected.projectionMatrix).invert()
+ }
+}
+
 export function createBay(sunDir,haze){
  const sheet=new Reflector(seaGrid(innerWidth<760?256:384),{textureWidth:16,textureHeight:16,clipBias:.00004,multisample:0});
  sheet.rotation.x=-Math.PI/2;
@@ -45,6 +69,7 @@ export function createBay(sunDir,haze){
    sheet.getRenderTarget().setSize(Math.floor(innerWidth*s),Math.floor(innerHeight*s));
  };
  sheet.userData.resize();
+ yachtMirror(sheet);
  const piers=Array.from({length:10},(_,i)=>{
    const q=bridgePoint((i+.55)*bridgeLength/10);return new T.Vector2(q.x,q.z)
  });
@@ -55,12 +80,28 @@ export function createBay(sunDir,haze){
  uniform float time,day,passage,gust,drive,motor;
  uniform vec4 hull;
  uniform vec3 surfaceHaze,sunDir;
- uniform sampler2D tDiffuse,slopes;
+ uniform sampler2D tDiffuse,slopes,mirrorDepth;
+ uniform mat4 mirrorToHull;
  uniform vec2 piers[10];
  varying vec4 vUv,zone;
  varying vec3 wPos,grad,ridge;
  vec2 ripple(vec2 p){return texture2D(slopes,p).rg-.5;}
  vec3 mirror(vec2 p){return texture2D(tDiffuse,clamp(p,.001,.999)).rgb;}
+ // Use the same distorted ray as the colour sample. Unproject at the
+ // depth texel centre to avoid parallax errors at grazing incidence.
+ float yachtHit(vec2 sampleUV){
+   vec2 size=vec2(textureSize(mirrorDepth,0));
+   ivec2 pixel=ivec2(clamp(sampleUV,.001,.999)*size);
+   float depth=texelFetch(mirrorDepth,pixel,0).x;
+   if(depth>=1.)return 0.;
+   vec2 uv=(vec2(pixel)+.5)/size;
+   vec4 hit=mirrorToHull*vec4(vec3(uv,depth)*2.-1.,1.);
+   if(hit.w<=0.)return 0.;
+   vec3 local=abs(hit.xyz/hit.w);
+   // 26.78 m by 6.59 m, with clearance for heel, rails and antennae.
+   vec3 fade=smoothstep(vec3(3.6,10.,13.65),vec3(4.3,11.,14.4),local);
+   return (1.-fade.x)*(1.-fade.y)*(1.-fade.z);
+ }
  void main(){
    vec3 eye=cameraPosition-wPos;
    float dist=max(length(eye),.01);eye/=dist;
@@ -96,10 +137,16 @@ export function createBay(sunDir,haze){
    // strength across the swells without changing the protected reservoir.
    vec2 rel=p-hull.xy;
    vec2 keel=vec2(dot(rel,vec2(hull.z,-hull.w)),dot(rel,hull.wz));
+   float clearance=0.;
    if(motor>.5){
      // The guest deck straddles the mean waterline. Keep wave crests
      // out of the watertight volume, including while the yacht heels.
      if(abs(keel.x)<2.84 && keel.y> -6.48 && keel.y<2.43)discard;
+     // Match the flared entry and transom at the waterline in grande.js.
+     float bow=clamp((-keel.y-3.7)/9.69,0.,1.);
+     float aft=clamp((keel.y-6.)/7.4,0.,1.);
+     float width=3.08-.20*aft*aft-1.84*bow*bow-1.42*pow(bow,7.);
+     clearance=max(abs(keel.x)-width,max(-12.32-keel.y,keel.y-12.69));
      keel/=vec2(2.67,3.13);
    }
    float shadow=0.,wash=0.;
@@ -118,6 +165,7 @@ export function createBay(sunDir,haze){
      float side=abs(keel.x)-beam;
      float along=smoothstep(-4.5,-3.6,aft)*(1.-smoothstep(3.9,4.65,aft));
      shadow=(1.-smoothstep(-.13,1.03,side))*along;
+     if(motor>.5)shadow=1.-smoothstep(-.08,1.34,clearance);
      float backEdge=max(0.,aft-1.);
      float arc=side-.17*backEdge-.08+.07*swell.x;
      float envelope=exp(-abs(arc)*3.1)*smoothstep(-3.73,-2.22,aft)*(1.-smoothstep(3.,8.,aft));
@@ -148,19 +196,31 @@ export function createBay(sunDir,haze){
    // Keep the edges of the render target from streaking into the view.
    vec2 room=min(uv,1.-uv);
    offset*=smoothstep(vec2(.0),vec2(.085,.15),room);
+   float yacht=0.;
+   if(motor>.5&&offshore>0.&&drive>=0.){
+     // Nearby reflections travel a shorter distance after the bounce.
+     // Keep the waterline attached and allow the wake to break it up.
+     float nearHull=1.-smoothstep(0.,clamp(.55*dist,3.,18.),clearance);
+     offset*=1.-nearHull*(.84-.27*wash);
+     yacht=yachtHit(uv+offset)*offshore;
+     // The distant sea integrates many sky directions. For resolved
+     // hull facets retain the stronger grazing reflection and contrast.
+     float resolved=.026+.974*pow(1.-nv,3.8);
+     f=mix(f,resolved*(.46+.54*facing),yacht);
+   }
    vec2 blur=vec2(.00063,.00193)*mag;
    vec3 refl=.49*mirror(uv+offset)+.145*mirror(uv+offset+blur)+.145*mirror(uv+offset-blur)
             +.11*mirror(uv+offset*.61)+.11*mirror(uv+offset*1.24);
    vec2 spread=vec2(.15*offset.x,.008+abs(offset.y)*.74);
    vec3 trail=.5*(mirror(uv+offset+spread)+mirror(uv+offset-spread));
    refl=mix(refl,trail,(1.-day)*(.13+.16*f));
-   float skyMix=sea*smoothstep(35.,125.,dist)*day;
+   float skyMix=sea*smoothstep(35.,125.,dist)*day*(1.-yacht);
    float lightness=dot(refl,vec3(.265,.61,.125));
    refl=mix(refl,surfaceHaze*.53,skyMix*(1.-smoothstep(.01,.12,lightness)));
    vec3 reflectedSky=surfaceHaze*(.87+.38*max(0.,norm.y));
    // Integrate off-axis radiance from the sky in rougher patches. Keep
    // the captured boat, coast and the colour of the night trails.
-   refl=mix(refl,reflectedSky,offshore*day*clamp(.065+.17*rough+.31*(1.-facing),0.,.53));
+   refl=mix(refl,reflectedSky,offshore*day*(1.-yacht)*clamp(.065+.17*rough+.31*(1.-facing),0.,.53));
    vec3 deep=mix(vec3(.014,.079,.086),vec3(.004,.043,.088),sea);
    float sediment=clamp(.45+.71*longWave.x+.32*swell.y+.16*wind.x,.0,1.);
    deep=mix(deep,mix(vec3(.024,.068,.111),vec3(.052,.13,.14),sediment),offshore);
@@ -172,8 +232,9 @@ export function createBay(sunDir,haze){
    base-=offshore*vec3(.01,.085,.076)*trans*(.24+.76*back);
    base*=1.-offshore*.25*(1.-facing);
    base=mix(vec3(.00075,.0028,.006),base,day);
+   base*=1.-yacht*(.32+.47*shadow);
    vec3 col=mix(base,refl,clamp(.064+.89*f,.0,1.));
-   col+=max(refl-vec3(.24),0.)*(1.-day)*(.27+.34*f);
+   col+=max(refl-vec3(.24-.16*yacht),0.)*(1.-day)*(.27+.34*f);
    col*=(1.-.51*edge-.13*under)*mix(.29,1.,smoothstep(14.,22.,radius));
    float golden=1.-smoothstep(.025,.26,sunDir.y);
    vec3 sunlight=mix(vec3(1.,.93,.79),vec3(1.,.50,.147),golden);
@@ -197,7 +258,8 @@ export function createBay(sunDir,haze){
    float froth=smoothstep(.27,.49,grad.z+.14*bubbles)*sea*(1.-smoothstep(100.,455.,dist));
    float capFraction=smoothstep(.232,.426,grad.z*gust+.093*bubbles);
    froth=mix(froth,capFraction*smoothstep(.08,.56,bubbles)*(1.-smoothstep(68.,350.,dist)),offshore);
-   col*=1.-.56*shadow;
+   // The hull shades the water, but reflected lamps remain visible.
+   col*=1.-.56*shadow*(1.-yacht);
    col+=vec3(.045,.114,.112)*wash*(.2+.8*day);
    float breaker=passage*smoothstep(.05,.6,bank);
    float foam=max(.72*froth,.22*edge*max(0.,.5+bubbles));
@@ -223,6 +285,21 @@ export function createBay(sunDir,haze){
    vec3 white=mix(vec3(.305,.426,.62),vec3(1.34,1.53,1.59),face);
    white+=sunlight*golden*back*max(0.,.6+grad.z)*.49;
    col=mix(col,white*(.046+day*.96),foam);
+   // Four underwater stern lamps. Scatter light into the water under
+   // each beam and modulate it with the swell and the aerated wake.
+   if(motor>.5&&day<1.&&dot(rel,rel)<1156.){
+     vec2 stern=keel*vec2(2.67,3.13)-vec2(0.,12.69);
+     float reach=stern.y+.18*swell.y;
+     float spread=.4+.30*max(0.,reach);
+     float flux=0.;
+     for(int i=0;i<4;i++){
+       float dx=(stern.x-(float(i)-1.5)*1.44+.16*chop.x+.32*swell.x)/spread;
+       flux+=exp(-dx*dx);
+     }
+     float scatter=flux*exp(-.48*max(0.,reach))*smoothstep(-.54,.6,reach);
+     scatter*=max(.18,.91+.55*chop.x+.59*swell.y+.25*wind.x+.54*foam);
+     col+=vec3(.009,.51,.66)*scatter*(1.-day)*(.27+.73*nv);
+   }
    col=mix(col,surfaceHaze*.77,smoothstep(810.,4200.,dist));
    gl_FragColor=vec4(max(col,vec3(0.)),1.);
    #include <tonemapping_fragment>

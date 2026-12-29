@@ -6,6 +6,7 @@ import {buildSuites} from './grandesuites.js';
 import {yachtKit} from './yachtkit.js';
 import {destinations,floorPlan,label} from './yachtwalk.js';
 import {swellAt} from './swell.js';
+import {yachtFinish} from './yachtfinish.js';
 import {createWake} from './wake.js';
 import {coastMask} from './seacoast.js';
 
@@ -25,9 +26,9 @@ export function buildMotorYacht(){
  for(const side of [-1,1]){
    const x=.60*side;
    box(m.oak,x,1.20,-1.9,.078,2.40,3.4);
-   box(m.glass,x,2.89,-1.92,.036,.98,3.42);
-   rod(m.chrome,[x,3.4,-.23],[x,3.4,-3.58],.028);
-   for(const z of [-.23,-1.9,-3.58])rod(m.chrome,[x,2.4,z],[x,3.39,z],.021);
+   box(m.cabin.glass,x,2.89,-1.92,.036,.98,3.42);
+   rod(m.cabin.chrome,[x,3.4,-.23],[x,3.4,-3.58],.028);
+   for(const z of [-.23,-1.9,-3.58])rod(m.cabin.chrome,[x,2.4,z],[x,3.39,z],.021);
    rod(m.gold,[x*.86,.91,-3.57],[x*.86,3.31,-.2],.025)
  }
  box(m.walnut,0,1.19,-.205,1.24,2.38,.058);
@@ -45,6 +46,7 @@ export function createMotorYacht(scene,cam,visitor,notify,skyMap){
  group.add(body);group.visible=false;scene.add(group);
  // Reuse the licensed panorama already decoded by the tour. The offshore
  // start skips the full-city environment, but the fittings still need one.
+ yachtFinish(m,water,skyMap);
  const polished=[];
  if(skyMap){
    const environment=skyMap.clone();
@@ -52,7 +54,7 @@ export function createMotorYacht(scene,cam,visitor,notify,skyMap){
    environment.needsUpdate=true;
    body.traverse(o=>{
      const mat=o.material;
-     if(mat?.isMeshStandardMaterial&&(mat.metalness>.10||mat.transparent)){
+     if(mat?.isMeshStandardMaterial&&!mat.userData.cabin&&(mat.metalness>.10||mat.transparent)){
        mat.envMap=environment;mat.envMapRotation.y=-.38;polished.push(mat)
      }
    })
@@ -141,6 +143,7 @@ export function createMotorYacht(scene,cam,visitor,notify,skyMap){
    const lift=damp(body.rotation.x,(bow-stern)/18+.036*plane,3.6,dt);
    const roll=damp(body.rotation.z,(level(2.7,0)-level(-2.7,0))*.087-turn*speed*.022,3,dt);
    body.rotation.set(lift,-course,roll,'YXZ');
+   if(m.cabinNight)m.cabinNight.value=night;
    m.light.emissiveIntensity=1.4+night*2.15;
    for(const mat of polished)mat.envMapIntensity=(mat.transparent?.76:1.03)*(1-.88*night);
    wake.update(body,speed,night,t);

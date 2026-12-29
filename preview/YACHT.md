@@ -1,6 +1,6 @@
 # A walk aboard the Grande 27M
 
-Choose **Luxury yacht** on the public tour or open [the yacht](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.17.0&start=yacht). For the view from the aft terrace, [start on deck](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.17.0&start=yacht&camera=deck).
+Choose **Luxury yacht** on the public tour or open [the yacht](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.18.0&start=yacht). For the view from the aft terrace, [start on deck](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.18.0&start=yacht&camera=deck).
 
 ## Getting around
 
@@ -22,8 +22,16 @@ Choose **Luxury yacht** on the public tour or open [the yacht](https://swc927.gi
 | [Saloon](https://azimutyachts.com/wp-content/uploads/2022/04/Azimut-Grande27M-Salon-1_Mid-res.jpg), [dining and blinds](https://azimutyachts.com/wp-content/uploads/2022/04/Azimut-Grande27M-Salon-7_Mid-res.jpg), [pantry](https://azimutyachts.com/wp-content/uploads/2022/04/Azimut-Grande27M-Pantry_Mid-res.jpg) and [wheelhouse](https://azimutyachts.com/wp-content/uploads/2022/04/Azimut-Grande27M-Internal-Wheelhouse_Mid-res.jpg) | Pale upholstery and rounded tables, hanging lights, slatted blinds, wood veneer, galley joinery and angled instruments. |
 | [Owner’s bed](https://azimutyachts.com/wp-content/uploads/2022/04/Azimut-Grande27M-Owner-Suite-1_Mid-res.jpg), [bathroom](https://azimutyachts.com/wp-content/uploads/2022/04/Azimut-Grande27M-Owner-Head-2_Mid-res.jpg), [VIP](https://azimutyachts.com/wp-content/uploads/2022/04/Azimut-Grande27M-VIP-Cabin_Mid-res.jpg) and [guest room](https://azimutyachts.com/wp-content/uploads/2022/04/Azimut-Grande27M-Guest-Cabin-1_Mid-res.jpg) | Padded headboards, layered bedding, reading lights, vanity, shower, paired berths, consoles and window fittings. |
 
+## Light on the water and aboard
+
+Follow the patch of reflected sky as the camera rounds the bow. The paint and tinted glass sample a reflection ray, the existing photographic sky and the moving wave slopes. The water reuses the depth of its own reflection camera to distinguish the yacht from distant scenery. The second bounce off the hull uses the average water plane and filtered slopes. Reflections on the hull approximate the sky and waves, so individual shore buildings or moving people may be missing.
+
+For the stern lighting we used [Allied Yachting’s 2020 Grande 27 Metri specification, page 8](https://alliedyachting.com/wp-content/uploads/2025/05/26.78m-Azimut-Grande-27-Metri-2020-FA-Allied-Yachting-1.pdf#page=8). That boat lists four underwater stern lights and five warm downlights. The colour of the underwater glow, mounting centres, spread and intensity are artistic estimates. The lighting is an example of a particular fit-out. It does not identify the boat in the builder’s gallery.
+
+The inside finishes follow the modelled windows, cabin boundaries and lamp positions. The bathroom and VIP mirrors show a subset of fixed furnishings from the corresponding room. The avatar and moving scenery are absent from those mirrors. The reflected light is simulated in real time with local approximations.
+
 ## Scope
 
-An independent model built in code from the plans and photographs. The two plan axes were scaled by approximately 62 pixels per metre. Cross-sections, heights and many fittings are estimated. Interior finishes, lights and objects are original approximations. Straight stairs, open doors, wider aisles, a level suite and a connected upper deck make room for the avatar. The lower bathrooms are reduced to washstands. Crew spaces, machinery and tender garage are closed. Instruments, metal mirrors, appliances, shower and swim platform are visual details.
+An independent model built in code from the plans and photographs. The two plan axes were scaled by approximately 62 pixels per metre. Cross-sections, heights and many fittings are estimated. Interior finishes, lights and objects are original approximations. Straight stairs, open doors, wider aisles, a level suite and a connected upper deck make room for the avatar. The lower bathrooms are reduced to washstands. Crew spaces, machinery and tender garage are closed. Instruments, appliances, shower and swim platform are visual details.
 
 The yacht shares the tour's [offshore scenery](SAILING.md), visitor and water clock. Throttle, heading hold, pitch, roll, speed, wake, sea boundary and loading are simulated. This recreational model cannot be used for navigation, training or vessel construction. The imagery does not document this vessel sailing in Singapore.

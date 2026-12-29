@@ -42,8 +42,8 @@ export function yachtKit(){
    ivory:surface(0xfff7e9,.41),sand:surface(0xe1cbb4,.74,0,{map:linen}),
    leather:surface(0xfbf6ef,.49,0,{map:linen}),stone:surface(0x716865,.31,.12,{map:marble}),
    marble:surface(0xfffcf6,.26,0,{map:marble}),carpet:surface(0xdacfc5,.97,0,{map:linen}),
-   glass:glass(0x849eaa,.19),tint:glass(0x203445,.55),black:surface(0x131b20,.29,.15),
-   chrome:surface(0xe8eef2,.17,.89),gold:surface(0xeac28b,.27,.78),hull:surface(0x545458,.245,.53),
+   glass:glass(0x87a6b5,.235),tint:glass(0x112633,.60),black:surface(0x131b20,.29,.15),
+   chrome:surface(0xecf0f4,.115,.94),gold:surface(0xeac28b,.27,.78),hull:surface(0x565358,.165,.65),
    navy:surface(0x193451,.58),light:surface(0xffe7be,.3,0,{emissive:0xffcc88,emissiveIntensity:2.2}),
    screen:surface(0x0b1929,.13,.21,{emissive:0x073451,emissiveIntensity:1.15})
  };
