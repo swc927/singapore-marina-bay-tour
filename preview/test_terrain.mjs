@@ -29,7 +29,7 @@ for(const row of rows){
  scene.add(model.scene);
 }
 const blocks=cityBlocks(site);
-assert.equal(blocks.length,1881);
+assert.equal(blocks.length,1878);
 assert(!blocks.some(([id])=>id>=530727673&&id<=530727727));
 createLandscape(scene,site,{},blocks);
 const photos=Object.fromEntries(['01','02','06','07','08','09','49','51','52','54','55','58','62','63','64','65','MBS','MBSnight'].map(key=>[key,new T.Texture()]));

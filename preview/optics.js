@@ -35,7 +35,11 @@ export function lens(renderer,scene,camera){
    }
    vec3 halos(vec2 uv,float level){
      vec3 c=textureLod(radiance,uv,level).rgb;
-     return max(c-vec3(.38-.32*night),vec3(.0));
+     // Preserve the hue of bright lights but limit the area they can
+     // bleach out when the reflected sun is smaller than one pixel.
+     float peak=max(max(c.r,c.g),c.b);
+     if(isnan(peak)||isinf(peak))return vec3(0.);
+     return max(c-vec3(.38-.32*night),vec3(.0))/(1.+peak*(.62+.18*level));
    }
    void main(){
      vec3 c=textureLod(radiance,st,0.).rgb;

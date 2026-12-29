@@ -1,5 +1,15 @@
 # Project handover
 
+## Reflections and swimming v1.8.0
+
+Use the main branch and the [playable links](README.md). The two new buttons are entry modes linked by `start=mirror` and `start=swim`. They share stops 43 and 37 of the 48-position list. The first places the visitor outside a lit Tower 2 window. The second starts in the curved 50 m middle basin. Use 21 to walk on deck. Existing park, show, navigation, solar time and photo controls remain available.
+
+[Scene setup](preview/scene.js) installs the [live visitor pass](preview/VISITOR-REFLECTION.md) after room and environment shaders, then calls it just before the main draw. [Swimming](preview/SWIMMING.md) reads the original pool mesh before subdivision and gives the water shader the head and wrist positions. [City detail](preview/CITY18.md) updates the glass and trims on the mapped skyline. Three overlapping volumes have been removed from the rendering and collision lists. The guide keeps 71 photos. Video is study material only. The static hotel download now includes timber decking and revised palms. It omits dynamic room, reflection, swimming and light effects.
+
+Rebuild with `npm ci` and `python3 package_site.py` using the restore steps below. The packager runs 13 tests plus two GLB export and reimport checks. Inspect Glass flight in both cameras at 15:39 and 21:00 on 22 September 2026. Test Swim, V, W, Exit pool and Fly. Check the park at 09:44, the pool length at 15:42 and phone controls. Publish the six files as a GitHub release, run the existing Pages workflow with the tag and site ZIP SHA256, and compare the 142 deployed files with the archive. The [v1.7 release](https://github.com/swc927/singapore-marina-bay-tour/releases/tag/v1.7.0) preserves the previous study.
+
+Known limits include a large initial WebGL load, a shared reflection viewpoint for neighbouring panes, representative rooms without entry, a single swim basin, the same costume in and out of water, and estimated window schedules. Next, check curved panes at close range on a physical phone and calibrate more façades from additional licensed side views. The entries below describe their own releases.
+
 ## Merlion Park, windows and SkyPark v1.7.0
 
 The public release branch is main. [README](README.md) has the playable links. The guide retains 71 photos, 33 locations and 53 sources, with additional evidence for this upgrade in [Merlion](preview/MERLION.md), [Fullerton](preview/FULLERTON17.md), [rooms](preview/ROOMS17.md) and [SkyPark](preview/SKYPARK17.md). The project now has 48 presets. Use 39–42 for the park, 43–44 for the windows and 45–47 for the roof.
@@ -58,7 +68,7 @@ The plain-text prompt is self-contained. Use the three UTF-8 tab-delimited files
 The guide generator, Blender model generators and derived map data live in this repository. Build instructions and credit links are in the README and models/REBUILD.md. Generated binary assets and the photograph cache stay outside source control. Tested the gallery and spherical view in Chrome, generated 71 indexed photos and 53 research links, checked nine pairs through Blender 5.3.1 and checked all nine GLBs for embedded assets and nonempty reimports. The Helix and conservatory groups have geometry checks. The rendered studies remain approximations.
 
 ## Current limits and next work
-The source has 1,904 mapped building or part records. The rendered city uses 1,881 volumes after duplicate removal, roof replacement and five additional polygons. The 38 façade sections cover only selected elevations. Further treatments use an aerial panorama and evening photos on the Sands, day and night samples on 12 Supertrees and two camera fits on the stadium roof. The corresponding browser modules and notes sit in preview. Coverage gaps include the stadium bowl, LV roof, street-level shopfronts, tower backs and most interiors. The model supplies no building-by-building guarantee of current appearance.
+The source has 1,904 mapped building or part records. The rendered city uses 1,878 volumes after duplicate removal, roof replacement and five additional polygons. The 31 projected façade sections cover only selected elevations. Further treatments use an aerial panorama and evening photos on the Sands, day and night samples on 12 Supertrees and two camera fits on the stadium roof. The corresponding browser modules and notes sit in preview. Coverage gaps include the stadium bowl, LV roof, street-level shopfronts, tower backs and most interiors. The model supplies no building-by-building guarantee of current appearance.
 
 Prioritise additional licensed overlapping street and aerial views, surveyed entrances and continuous changes of level. Check measured reprojection error before adding geometry. Improve foot placement and test memory use, loading and frame rate on physical mobile devices.
 

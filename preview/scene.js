@@ -9,7 +9,8 @@ import {installMirrors} from './sandsmirror.js';
 import {plantHotel} from './hotelplants.js';
 import {guidedWalk} from './stroll.js';
 import {lens} from './optics.js';
-import {westLens,westView} from './sandsprofile.js';
+import {installVisitorReflection} from './visitorreflection.js';
+import {tower,westLens,westView} from './sandsprofile.js';
 import {finishSands} from './sandsfinish.js';
 import {finishStadium} from './stadiumfinish.js';
 import references from './references.json' with {type:'json'};
@@ -224,7 +225,7 @@ const sky=new T.Mesh(new T.SphereGeometry(9300,48,24),new T.ShaderMaterial({
 scene.add(sky);
 const water=createBay(sky.material.uniforms.direction.value,haze);
 const wm=water.material;
-let arrival,mirrors,greenery,appleLight,plants,probe,solarKey='',circle=null;
+let arrival,reflectVisitor,mirrors,greenery,appleLight,plants,probe,solarKey='',circle=null;
 const spray=water.userData.spray;
 scene.add(water,spray);
 let poolLight=()=>{},fireworks=()=>{},breeze=false;
@@ -261,7 +262,7 @@ function setWavesAtDawn(){
 const textureLoader=new T.TextureLoader();
 async function setupTextures(){
  await Promise.all(Object.entries(PHOTOS).map(async ([key,src])=>{
-   if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','cloudEast','cloudWest','49','51','52','54','55','58','62','63','64','65','01','02','04','06','07','08','09','43','46','22','23','24','27','28','29','30','31','32','35','36','37'].includes(key))return;
+   if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','cloudEast','cloudWest','49','51','52','54','55','58','62','63','64','65','01','02','04','06','07','08','09','43','46','22','23','24','26','27','28','29','30','31','32','35','36','37'].includes(key))return;
    const t=await textureLoader.loadAsync(src);
    if(key.endsWith('.jpg'))resources[key]=t;
    else {t.colorSpace=T.SRGBColorSpace;photos[key]=t}
@@ -493,7 +494,11 @@ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{
 });
 function refresh(){
  waterMode();
- const active=visitor?.flying&&!overview;
+ const active=visitor?.flying&&!overview,swimming=!!visitor?.swimming&&!overview;
+ $('swim').textContent=swimming?'Exit pool':'Swim';
+ $('swim').classList.toggle('on',swimming);
+ $('swim').setAttribute('aria-pressed',swimming);
+ $('swim').title=swimming?'Step back onto the SkyPark deck':'Swim in the central SkyPark pool';
  lastFlight=active;
  document.body.classList.toggle('walking',!active);
  $('flight').textContent=active?(visitor.landing?'Cancel landing':'Land'):'Fly';
@@ -509,7 +514,7 @@ function refresh(){
  $('view').textContent=visitor?.first?'Third person':'First person';
  $('touch').classList.toggle('active',!overview);
  $('flight').classList.toggle('on',active);
- $('navhint').textContent=stroll?'Drag to look around · WASD to take control · V for visitor':circle?'Drag to stop · F to take control':overview?'Drag to orbit · Scroll to zoom · F to take off':
+ $('navhint').textContent=swimming?'WASD swim · Drag to turn · V waterline · F fly · Exit pool for deck':stroll?'Drag to look around · WASD to take control · V for visitor':circle?'Drag to stop · F to take control':overview?'Drag to orbit · Scroll to zoom · F to take off':
    (active?'WASD steer · E / Q rise and descend · Shift fast · F land':'WASD move · Drag to look · F fly · V camera · G wave');
 }
 function placeVisitor(air=false){
@@ -534,7 +539,7 @@ function placeVisitor(air=false){
  document.body.classList.add('showing');applySolar()
 }
 function gate(){
- transfer=(!overview&&!visitor.flying)?nearby(visitor.foot):null;
+ transfer=(!overview&&!visitor.flying&&!visitor.swimming)?nearby(visitor.foot):null;
  const el=$('transfer');
  if(el.hidden!==!transfer)el.hidden=!transfer;
  if(transfer&&el.textContent!==transfer.label+' · Instant')el.textContent=transfer.label+' · Instant'
@@ -553,6 +558,24 @@ $('stroll').onclick=()=>{
  visitor.place(stroll.start,terrain.heading(2),false,.09);
  visitor.switchView();visitor.update(0,keys,nightLevel);
  refresh()
+};
+function closeVisit(swim){
+ if(autoShow)show('');
+ circle=stroll=null;keys.clear();overview=false;controls.enabled=false;
+ locationPicker.value=swim?'37':'43';
+ if(swim)visitor.swim();
+ else{
+   const {p}=tower(1),pt=p(.589,-1.76,116.04);
+   const goal=p(innerWidth/innerHeight<.82?.5825:.576,0,116.04);
+   visitor.place(pt,Math.atan2(goal.x-pt.x,goal.z-pt.z),true,-.094)
+ }
+ frameLayout();refresh();visitor.update(0,keys,nightLevel);gate();
+ document.body.classList.add('showing');applySolar()
+}
+$('mirror').onclick=()=>closeVisit(false);
+$('swim').onclick=()=>{
+ if(visitor.swimming){locationPicker.value='21';placeVisitor();gate()}
+ else closeVisit(true)
 };
 function takeOff(){
  stroll=null;
@@ -627,7 +650,7 @@ function jump(){
  const i=+locationPicker.value;
  const [,from,to]=views[i];
  keys.clear();overview=true;controls.enabled=true;frameLayout();
- visitor.frame.visible=false;visitor.shadow.visible=false;visitor.focus.intensity=0;
+ visitor.stopSwim();visitor.frame.visible=false;visitor.shadow.visible=false;visitor.focus.intensity=0;
  controls.enableDamping=false;controls.update();controls.enableDamping=true;
  cam.position.set(...(i===18?shoreline():from));controls.target.set(...to);
  if(i===18&&innerWidth/innerHeight<.8)controls.target.z=60;
@@ -730,7 +753,7 @@ function frame(now){
  }
  merlion(waterClock,wm.uniforms.day.value,nightLevel,cam);
  poolLight(cam,waterClock,wm.uniforms.day.value,nightLevel,fire,breeze?1:0);
- mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);
+ mirrors(cam,solarKey,wm.uniforms.day.value);reflectVisitor(cam,!overview,nightLevel,draw);
  requestAnimationFrame(frame)
 }
 const paint=()=>new Promise(r=>setTimeout(r,32));
@@ -803,14 +826,19 @@ async function init(){
    locationPicker.value=start==='roof'?'19':start==='east'?'20':'18';
    jump();document.body.classList.add('showing')
  }
+ if(start==='swim'||start==='mirror'){
+   if(!light)time.value=start==='swim'?960:939;
+   closeVisit(start==='swim')
+ }
  mirrors=installMirrors(scene,renderer,loaded['Marina-Bay-Sands'],water,sky,visitor);
+ reflectVisitor=installVisitorReflection(scene,renderer,visitor);
  probe=glassProbe(scene,renderer,loaded['Apple-Marina-Bay-Sands'],water,sky,visitor);
  sky.position.copy(cam.position);
  $('status').textContent='Preparing light and reflections…';await paint();
  roofDetail();greenery(cam.position);
  if(cam.position.distanceToSquared(apple)<160000)probe(solarKey,performance.now(),wm.uniforms.day.value,true);
  await renderer.compileAsync(scene,cam);
- roofDetail();greenery(cam.position);merlion(0,wm.uniforms.day.value,nightLevel,cam);poolLight(cam,0,wm.uniforms.day.value,nightLevel,false,0);mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);showEpoch=last=performance.now();$('status').hidden=true;
+ roofDetail();greenery(cam.position);merlion(0,wm.uniforms.day.value,nightLevel,cam);poolLight(cam,0,wm.uniforms.day.value,nightLevel,false,0);mirrors(cam,solarKey,wm.uniforms.day.value);reflectVisitor(cam,!overview,nightLevel,draw);showEpoch=last=performance.now();$('status').hidden=true;
  document.body.dataset.ready='yes';$('splash').remove();
  if(start==='fireworks'||start==='poolshow')show('fireworks');
  if(start==='merlionWalk')placeVisitor();

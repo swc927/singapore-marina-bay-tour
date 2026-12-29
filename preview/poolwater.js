@@ -104,6 +104,50 @@ uniform vec3 sunDir,haze;
 uniform float seconds,day,night,live,breeze;
 uniform mat4 poolProject;
 uniform sampler2D picture,skyline,waves;
+uniform sampler2D swimmerMap,swimmerDepth;
+uniform vec4 swimmer,hands,stroke;
+uniform float submerged;
+
+vec2 ripple(vec2 d,float t,float phase){
+  float r=length(d);
+  return d/max(.05,r)*sin(r*34.-t*10.+phase)*exp(-r*3.4);
+}
+// The hand positions come from the live skeleton. The first ripple train
+// persists during the tread. The trailing wake builds with travel speed.
+float swimRipples(vec2 p,vec2 noise,inout vec2 slope){
+  vec2 f=swimmer.zw,right=vec2(f.y,-f.x);
+  vec2 d=p-swimmer.xy;
+  float aft=-dot(d,f),side=dot(d,right);
+  float extent=smoothstep(-.3,.46,aft)*(1.-smoothstep(.62,3.58,aft))*stroke.y;
+  float wave=abs(side)-.33-.365*aft;
+  float t=stroke.z;
+  vec2 l=p-hands.xy,r=p-hands.zw;
+  float row=sin(30.*wave+noise.y*2.+t*5.);
+  slope+=.068*ripple(d-.28*f,t*.68,0.);
+  slope+=.128*(ripple(l,t,0.)+ripple(r,t,0.));
+  slope+=extent*row*exp(-3.38*abs(wave))*.107*(right*sign(side)+.36*f);
+  float trail=extent*exp(-5.*abs(side))*(.68+.32*cos(6.283185*stroke.w-5.*aft));
+  float cuff=exp(-6.5*min(length(l),length(r)));
+  slope+=noise*(trail*.25+cuff*.45);
+  return smoothstep(.035,.49,(trail*.77+cuff)*(.15+noise.x+.5*noise.y));
+}
+// Intersect a short refracted ray with a live top-down depth capture of
+// the swimmer. The rest of the roof has no geometry in this pass.
+vec3 throughWater(vec3 body,vec2 p,vec3 ray,float lines){
+  vec2 stepXZ=ray.xz/max(.35,-ray.y);
+  for(int i=0;i<13;i++){
+    float h=.032+float(i)*.092;
+    vec2 uv=.5+(p-swimmer.xy+h*stepXZ)*vec2(1.,-1.)/3.4;
+    if(any(greaterThan(abs(uv-.5),vec2(.499))))continue;
+    float depth=.1+3.9*textureLod(swimmerDepth,uv,0.).x-2.5;
+    if(depth>=-.044&&depth<h+.05&&depth>h-.17){
+      vec3 cloth=textureLod(swimmerMap,uv,0.).rgb;
+      vec3 tint=exp(-vec3(2.6,1.3,.92)*h);
+      return cloth*tint*(.96+.4*lines)+body*(1.-tint)*.86;
+    }
+  }
+  return body;
+}
 
 vec4 field(vec2 p){return texture2D(waves,p)-.5;}
 float finishTile(vec2 tile,float variation,float width){
@@ -134,6 +178,8 @@ void main(){
   float rim=min(basin.y,9.41-basin.y);
   vec2 slope=swell+(.105*a.xy+.119*b.yx+.068*c.xy)*(1.+.48*breeze);
   slope+=vec2(.918,.397)*(.024*sin(basin.y*21.-t*6.+a.x*3.)*exp(-rim*1.17));
+  float foam=0.;
+  if(stroke.x>.5&&distance(p,swimmer.xy)<4.)foam=swimRipples(p,b.xy+c.yx,slope);
   vec3 n=normalize(vec3(slope.x,1.,slope.y));
   float facing=clamp(dot(v,n),0.,1.);
   float fresnel=.026+.934*pow(1.-facing,4.6);
@@ -144,7 +190,7 @@ void main(){
   float depth=basin.x<50.?.50:1.20;
   float bottom=depth/max(.001,-ray.y);
   vec2 wall=mix(basin,vec2(150.,9.41)-basin,step(vec2(0.),dir))/max(abs(dir),vec2(.0001));
-  float path=min(bottom,min(wall.x,wall.y));
+  float path=max(0.,min(bottom,min(wall.x,wall.y)));
   vec2 hit=basin+path*dir;
   vec2 tiles=path==bottom?hit:vec2(wall.x<wall.y?hit.y:hit.x,-ray.y*path);
   // Laticrete specifies 30 cm stone interspersed with glass mosaics.
@@ -167,6 +213,7 @@ void main(){
   body*=exp(-vec3(.51,.184,.142)*path);
   body*=mix(.54,1.,smoothstep(.04,.38,rim));
   if(path<bottom)body*=.64;
+  if(submerged>.5&&distance(p,swimmer.xy)<2.8)body=throughWater(body,p,ray,lines);
   // Perturb the actual reflected sightline, keeping the sampled ray above
   // the lip. Fade smoothly into the atmospheric fallback off the image.
   vec3 r=reflect(-v,n);
@@ -178,11 +225,15 @@ void main(){
   vec3 actual=textureLod(skyline,clamp(st,.001,.999),.5).rgb;
   vec3 fallback=mix(haze,vec3(.085,.25,.48)*day,sqrt(clamp(r.y,0.,1.)));
   vec3 colour=mix(body,mix(fallback,actual,weight),fresnel);
-  float sun=max(0.,dot(n,normalize(v+sunDir)));
+  float sun=clamp(dot(n,normalize(v+sunDir)),0.,1.);
   float glitter=4.6*pow(sun,2400.)+.39*pow(sun,435.);
   colour+=mix(vec3(1.,.835,.58),vec3(1.,.53,.19),1.-smoothstep(.0,.48,sunDir.y))*glitter*(1.+.52*breeze)*shadow*smoothstep(.001,.14,sunDir.y);
   colour+=vec3(.008,.092,.116)*exp(-33.*basin.y)*(.36+night);
-  gl_FragColor=vec4(mix(colour,haze,smoothstep(550.,3200.,dist)),1.);
+  colour=mix(colour,vec3(.68,.92,.98)*(.21+.67*day),.54*foam);
+  // Grazing triangles can produce out-of-range depth or reflected values.
+  // Keep single hot samples from flooding the wide bloom mip levels.
+  if(any(isnan(colour))||any(isinf(colour)))colour=fallback;
+  gl_FragColor=vec4(mix(clamp(colour,0.,8.),haze,smoothstep(550.,3200.,dist)),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -241,12 +292,37 @@ export function installPool(scene,renderer,hotel,water,sky,visitor,sunDir,haze){
   });
   target.texture.name='Infinity pool | skyline';
   const project=new T.Matrix4(),camera=new T.PerspectiveCamera(),frustum=new T.Frustum(),vp=new T.Matrix4();
+  // Render a tiny swimmer-only pass when the avatar is in the water.
+  // The frame keeps its world transform and its original scene parent.
+  const wet=new T.Scene(),eyeDown=new T.OrthographicCamera(-1.7,1.7,1.7,-1.7,.1,4);
+  const fill=new T.HemisphereLight(0xe5f5ff,0x41b8c1);
+  wet.add(fill);wet.children.push(visitor.frame);
+  const size=mobile?192:288;
+  const capture=new T.WebGLRenderTarget(size,size,{depthTexture:new T.DepthTexture(size,size)});
+  const wake=visitor.swimWake;
+  function swimmerPass(day){
+    const prev=renderer.getRenderTarget(),auto=renderer.shadowMap.autoUpdate;
+    eyeDown.position.copy(visitor.foot);eyeDown.position.y+=2.5;
+    eyeDown.up.set(0,0,-1);eyeDown.lookAt(visitor.foot);
+    fill.intensity=1.5+day*2.6;
+    try{
+      renderer.shadowMap.autoUpdate=false;
+      renderer.setRenderTarget(capture);
+      renderer.render(wet,eyeDown)
+    }finally{
+      renderer.setRenderTarget(prev);
+      renderer.shadowMap.autoUpdate=auto
+    }
+  }
   const uniforms={
     ...T.UniformsUtils.clone(T.UniformsLib.lights),
     day:{value:1},night:{value:0},sunDir:{value:sunDir},haze:{value:haze},
     seconds:{value:0},breeze:{value:0},live:{value:0},
     picture:{value:pool.material.map},skyline:{value:target.texture},waves:{value:waveField()},
-    poolProject:{value:project}
+    poolProject:{value:project},
+    swimmer:{value:wake?.swimmer??new T.Vector4()},hands:{value:wake?.hands??new T.Vector4()},
+    stroke:{value:wake?.stroke??new T.Vector4()},submerged:{value:0},
+    swimmerMap:{value:capture.texture},swimmerDepth:{value:capture.depthTexture}
   };
   pool.material=new T.ShaderMaterial({name:pool.name,lights:true,uniforms,vertexShader,fragmentShader,side:T.DoubleSide});
   const omit=[pool,water,visitor.frame,visitor.shadow];
@@ -256,13 +332,16 @@ export function installPool(scene,renderer,hotel,water,sky,visitor,sunDir,haze){
     uniforms.seconds.value=seconds;
     uniforms.breeze.value=T.MathUtils.clamp(+swell||0,0,1);
     uniforms.day.value=day;uniforms.night.value=night;
-    uniforms.live.value=0;
+    uniforms.live.value=0;uniforms.submerged.value=0;
     if(eye.position.y<=height+.012||eye.position.y>height+320)return;
     eye.updateMatrixWorld();
     vp.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse);
     frustum.setFromProjectionMatrix(vp);
     if(!boxes.some(b=>b.distanceToPoint(eye.position)<345&&frustum.intersectsBox(b)))return;
     uniforms.live.value=1;
+    if(visitor.swimming&&visitor.frame.visible){
+      swimmerPass(day);uniforms.submerged.value=1
+    }
     const show=!!fireworksActive;
     const changed=!ready||!last.equals(vp)||!sunDir.equals(previousSun)||show!==wasShow;
     if(!changed&&(!show||Math.abs(seconds-lastCapture)<1/(mobile?20:30)))return;

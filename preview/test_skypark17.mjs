@@ -54,6 +54,15 @@ for(let i=0;i<rim.count;i++){
 assert(high>=12&&cables>=16,'Ring supports missing');
 assert.equal(find('palm pinnate crowns').count,find('palm trunks').count);
 assert.equal(find('palm pinnate crowns').count,59);
+const stem=new T.Matrix4(),crown=new T.Matrix4();
+for(let i=0;i<59;i++){
+  find('palm trunks').getMatrixAt(i,stem);find('palm pinnate crowns').getMatrixAt(i,crown);
+  const tip=new T.Vector3(0,1,0).applyMatrix4(stem),anchor=new T.Vector3().setFromMatrixPosition(crown);
+  assert(tip.distanceTo(anchor)<.001);
+  if(i<28)assert(tip.y>=194&&tip.y<195.1);
+}
+assert(find('pool decking').geometry.index.count>6000);
+assert(find('palm pinnate crowns').geometry.index.count>11000);
 for(const [day,night] of [[0,1],[1,0]]){
   update(day,night);light(day,night);
   for(const name of ['pavilion lighting','folded aluminium faces'])

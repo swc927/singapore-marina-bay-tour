@@ -311,7 +311,7 @@ export function skyPark(batch,photos,{light,ceramic,lantern,glazing,dark,trim,ra
   }
   function palm(pt,h){
     const o=pt.clone().setY(pt.y+h);
-    beam(trim,pt,o,.124,.59);
+    // installSkyPark builds ringed trunks at these same planting points.
     for(let i=0;i<14;i++){
       const a=i*2.4,t=random(),d=V(Math.cos(a),0,Math.sin(a)),left=V(-d.z,0,d.x);
       let l=o.clone().addScaledVector(left,-.024),r=o.clone().addScaledVector(left,.024);

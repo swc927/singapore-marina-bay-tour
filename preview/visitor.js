@@ -1,5 +1,6 @@
 import {finishVisitor} from './visitorfinish.js';
 import * as T from 'three';
+import {createSwimmer} from './swimming.js';
 
 const V=(...a)=>new T.Vector3(...a);
 const X=V(1,0,0),Z=V(0,0,1);
@@ -44,7 +45,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
  const walk=mixer.clipAction(gait).play(),idle=mixer.clipAction(clip('Idle')).play();
  walk.weight=0;
  const wave=mixer.clipAction(clip('Wave')).setLoop(T.LoopOnce,1);
- const flightBones=['Head','Spine2','Neck','Spine1','LeftArm','RightArm','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'];
+ const flightBones=['Head','Spine2','Neck','Spine1','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'];
  // Idle, walk and wave all key the same complete skeleton. Undo the custom
  // flight rotations before mixer evaluation, including on constant tracks.
  const pose=flightBones.map(n=>[joints[n],joints[n].quaternion.clone()]);
@@ -87,17 +88,31 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
  let flying=false,landing=false,first=false,yaw=0,pitch=-.12,facing=0,zoom=3.12,
    air=0,pace=0,bank=0,elapsed=0,landFlex=0,boost=0,fast=0,gesturing=false;
  const focus=new T.PointLight(0xffe6cf,0,5,2);scene.add(focus);
+ const swimmer=createSwimmer(scene,joints,frame,avatar,foot,cam,focus,tilt);
+ let swimming=false;
+ function stopSwim(){swimming=false;swimmer.wake.stroke.x=0}
  const API={
+   get swimming(){return swimming},swimWake:swimmer.wake,stopSwim,
+   swim(){
+     facing=yaw=swimmer.start();pitch=-.335;zoom=3.18;
+     flying=landing=gesturing=first=false;swimming=true;
+     air=pace=boost=bank=fast=landFlex=0;
+     wave.stop();velocity.setScalar(0)
+   },
    foot,frame,shadow,focus,textileReady:finish.loaded,get flying(){return flying},get first(){return first},get landing(){return landing},
    place(point,angle,up=false,view=-.12){
-     flying=up;air=up?1:0;pace=boost=bank=fast=0;landing=false;
+     stopSwim();flying=up;air=up?1:0;pace=boost=bank=fast=0;landing=false;
      foot.copy(point);velocity.setScalar(0);facing=yaw=angle;pitch=view;
      zoom=up?4.65:3.5;first=false;wave.stop();gesturing=false;
    },
    look(dx,dy){yaw-=dx*.0041;pitch=clamp(pitch-dy*.0041,-1.47,1.46)},
    distance(n){zoom=clamp(zoom*Math.exp(clamp(n,-150,150)*.0017),1.5,9)},
-   switchView(){first=!first},
+   switchView(){first=!first;if(swimming)pitch=first?-.067:-.335},
    toggleFlight(){
+     if(swimming){
+       stopSwim();flying=true;boost=.44;foot.y+=.17;
+       velocity.set(0,3.2,0);pitch=-.13;return
+     }
      if(landing){landing=false;velocity.setScalar(0);return}
      if(!flying){
        const test=foot.clone();
@@ -111,12 +126,12 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      landing=true;boost=0;velocity.setScalar(0)
    },
    wave(){
-     if(flying)return;
+     if(flying||swimming)return;
      gesturing=true;
      wave.reset().play();
    },
    update(dt,keys,night,guide=null){
-     if(guide?.aim&&first){
+     if(guide?.aim&&first&&!swimming){
        yaw+=spin(yaw,guide.yaw)*(1-Math.exp(-dt*2.3));
        pitch=damp(pitch,guide.pitch,2.3,dt)
      }
@@ -130,19 +145,20 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      if(landing&&(u||v||h))landing=false;
      const c=Math.cos(yaw),s=Math.sin(yaw);
      const k=flying?Math.cos(pitch):1;
-     const speed=flying?(sprint?73:10.5):(sprint?2.45:1.38);
+     const speed=swimming?(sprint?1.63:1.05):flying?(sprint?73:10.5):(sprint?2.45:1.38);
      desired.set(u*s*k-v*c,flying?h+u*Math.sin(pitch)*T.MathUtils.smoothstep(Math.abs(pitch),.15,.42):0,u*c*k+v*s).clampLength(0,1).multiplyScalar(speed);
-     if(guide&&!flying)desired.copy(guide.velocity);
+     if(guide&&!flying&&!swimming)desired.copy(guide.velocity);
      if(boost>0){boost-=dt;desired.y=3.55}
      if(landing){
        const y=terrain.surface(foot.x,foot.z,foot.y+.06);
        if(y===null)landing=false;
        else desired.y=-Math.min(62,Math.max(.85,(foot.y-y)*2.8))
      }
-     velocity.lerp(desired,1-Math.exp(-dt*(flying?6.7:16)));
+     velocity.lerp(desired,1-Math.exp(-dt*(swimming?4.95:flying?6.7:16)));
      if(velocity.length()<.012)velocity.setScalar(0);
      old.copy(foot);
-     const onFloor=velocity.lengthSq()>0&&terrain.move(foot,desired.copy(velocity).multiplyScalar(dt),flying);
+     if(swimming)swimmer.move(velocity,dt);
+     const onFloor=!swimming&&velocity.lengthSq()>0&&terrain.move(foot,desired.copy(velocity).multiplyScalar(dt),flying);
      if(flying&&onFloor&&velocity.y<=0&&boost<=0){
        flying=false;landing=false;landFlex=1;velocity.setScalar(0)
      }else if(landing&&old.distanceToSquared(foot)<.0000001&&dt>.005){
@@ -159,7 +175,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      air=damp(air,flying?1:0,flying?5:13,dt);
      landFlex=Math.max(0,landFlex-2.5*dt);
      const flex=Math.sin(landFlex*Math.PI);
-     pace=damp(pace,!flying?Math.min(1,horizontal/.5):0,13,dt);
+     pace=damp(pace,!flying&&!swimming?Math.min(1,horizontal/.5):0,13,dt);
      if(flying||horizontal>.08||!wave.isRunning()){gesturing=false;wave.stop()}
      const w=gesturing?clamp(Math.min(wave.time,wave.getClip().duration-wave.time)*4,0,1):0;
      walk.timeScale=clamp(horizontal*gait.duration/stride,.2,2.2);
@@ -186,6 +202,10 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      avatar.position.set(0,.925+air*(.15+.04*Math.sin(elapsed*2.25))-.078*flex,0);
      avatar.rotation.set(lean,0,-bank*air,'ZXY');
      body.position.set(0,-.92,0);
+     if(swimming){
+       shadow.visible=false;
+       swimmer.pose(dt,horizontal,facing,yaw,pitch,first,zoom,night);return
+     }
      const breath=Math.sin(1.67*elapsed)*(1-pace)*(1-air)*(1-w);
      tilt('Spine1',X,-.009*breath);
      tilt('Neck',X,.007*breath);

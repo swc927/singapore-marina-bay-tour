@@ -58,6 +58,8 @@ export function installFullerton(scene,resources={},photos={}){
   const roof=tint('Clay roof',0x83372a),zinc=tint('Roof aluminium',0x9da3a3,{metalness:.35});
   const bayglass=tint('Retail glass',0x284558,{metalness:.62,roughness:.145});
   const glazing=tint('Hotel glazing',0x31404a,{metalness:.55,roughness:.22});
+  bayglass.m.userData.mirrorGlass='1.0';
+  glazing.m.userData.mirrorGlass='1.0';
   const golden=tint('Lamp glass',0xffe7b5,{emissive:0xffce81,emissiveIntensity:0});
   const rooms=tint('Window lamps',0x43505a,{emissive:0xffbb60,emissiveIntensity:0});
   const signMaterials=[];
@@ -335,13 +337,27 @@ export function installFullerton(scene,resources={},photos={}){
   for(const part of ['woody structure','foliage']){
     const old=scene.getObjectByName('Leafy planting | '+part);
     if(!old)continue;
-    const mesh=new T.InstancedMesh(old.geometry,old.material,trees.length);
+    const leafy=part==='foliage';
+    const mesh=new T.InstancedMesh(old.geometry,old.material,trees.length+(leafy?28:0));
     mesh.name='Leafy planting | Merlion Park '+part;
     mesh.receiveShadow=mesh.castShadow=true;
     trees.forEach(([x,z,h],i)=>{
       const m=new T.Matrix4().makeRotationY(2.39996*i);
       m.scale(vec(1.24*h,h,1.3*h));m.setPosition(x,i<14?Y:1.5,z);
-      mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color().setHSL(.25+.013*(i%4),.42,.36+.02*(i%5),T.SRGBColorSpace))
+      mesh.setMatrixAt(i,m);
+      if(!leafy)return;
+      mesh.setColorAt(i,new T.Color().setHSL(.25+.013*(i%4),.42,.36+.02*(i%5),T.SRGBColorSpace));
+      // Branch tips are most visible on the plaza. Two smaller, staggered
+      // sprays give the foreground trees a broader, less uniform crown.
+      if(i>=14)return;
+      for(let j=0;j<2;j++){
+        const a=2.39996*i+2.81*j,k=trees.length+2*i+j;
+        const crown=new T.Matrix4().makeRotationY(a+1.51);
+        crown.scale(vec(.79*h,.58*h,.86*h));
+        crown.setPosition(x+1.21*Math.cos(a),Y+(.22+j*.114)*h,z+1.21*Math.sin(a));
+        mesh.setMatrixAt(k,crown);
+        mesh.setColorAt(k,new T.Color().setHSL(.233+.012*(i%4),.43,.33+.099*j,T.SRGBColorSpace))
+      }
     });
     detail.add(mesh)
   }

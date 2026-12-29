@@ -1,6 +1,6 @@
 # Waterfront façade projections
 
-[facades.js](facades.js) builds the surrounding city from the building rings in [site.json](../models/site.json). The module projects 38 selected façade sections on 29 mapped building or part IDs, plus the southern part of the Esplanade Concert Hall dome and two sides of Millenia Tower’s crown. The projections are for the WebGL preview. The downloadable landmark GLBs are separate.
+[facades.js](facades.js) builds the surrounding city from the building rings in [site.json](../models/site.json). The module projects 31 selected façade sections on 22 mapped building or part IDs, plus the southern part of the Esplanade Concert Hall dome and two sides of Millenia Tower’s crown. The [Raffles Place update](CITY18.md) replaces seven earlier projections with more detailed glass surfaces and uses photo 26 for additional material samples. The projections are for the WebGL preview. The downloadable landmark GLBs are separate.
 
 ## What the photographs cover
 

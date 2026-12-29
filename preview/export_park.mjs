@@ -18,6 +18,8 @@ scene.userData={
 };
 prepareFullerton();
 const update=installFullerton(scene);
+// Omit the interactive shader flag from the portable materials.
+scene.traverse(o=>{if(o.material?.userData)delete o.material.userData.mirrorGlass});
 const fountain=installMerlion(scene);
 update(1,0);fountain(0,1,0);
 const stone=scene.getObjectByName('Merlion | carved figure');

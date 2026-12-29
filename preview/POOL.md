@@ -1,6 +1,6 @@
 # SkyPark pool water
 
-The playable tour keeps the [existing 150 m enclosure and 146 m lip](SANDS.md). [The interactive surface](poolwater.js) follows its actual plan in three sections. The [static hotel export](export_sands.mjs) retains the original daytime water photograph and earlier exterior railing. The simulated optical depths do not change the roof collision surface or allow swimming.
+The playable tour keeps the [existing 150 m enclosure and 146 m lip](SANDS.md). [The interactive surface](poolwater.js) follows its actual plan in three sections. The [static hotel export](export_sands.mjs) retains the original daytime water photograph and earlier exterior railing. Choose **Swim** to use the [central basin](SWIMMING.md). Walking and landing still use the deck collision surface.
 
 ## Evidence and assumptions
 

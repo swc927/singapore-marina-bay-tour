@@ -25,7 +25,8 @@ const gltf={
       scope:'Photo-based architectural reconstruction. Approximate dimensions. No measured hotel scan.',
       photographs:credits,adaptations:'Cropped, tinted and UV-mapped photo regions. Each adaptation retains its source licence.',
       map:'https://www.openstreetmap.org/copyright',
-      materials:['Grey Tiles, Amal Kumar, https://polyhaven.com/a/grey_tiles',
+      materials:['Wood Floor Deck, Dimitrios Savva, https://polyhaven.com/a/wood_floor_deck',
+        'Grey Tiles, Amal Kumar, https://polyhaven.com/a/grey_tiles',
         'Fern 02, Rob Tuytel and Rico Cilliers, https://polyhaven.com/a/fern_02','https://creativecommons.org/publicdomain/zero/1.0/']
     }},
   scene:0,scenes:[{name:'Marina Bay Sands • daylight',nodes:[]}],
@@ -89,8 +90,9 @@ terrain['fern_02_alpha_1k.jpg']=new T.Texture();
 const hotel=new T.Group();
 finishSands(hotel,photos,terrain)(1,0);
 addArrival(hotel,photos,terrain)(1,0);
-// The static model uses the same ten embedded images. Keep the board
+// Embed the pool deck timber as well. Keep the observation board
 // overlay in its warm base colour and the trunks in bark tones.
+terrain['wood_floor_deck_diff_1k.jpg']=await image('Pool deck timber','landscape/wood_floor_deck_diff_1k.jpg',1,null,true);
 installSkyPark(null,hotel,{...terrain,'japanese_cedar_planks_diff_1k.jpg':new T.Texture()})(1,0);
 const boards=hotel.getObjectByName('SkyPark | observation boards');
 boards.material.map=null;
@@ -209,7 +211,7 @@ const roundtrip=await new GLTFLoader().parseAsync(disk.buffer.slice(disk.byteOff
 assert.equal(roundtrip.scene.children.length,meshes.length);
 assert.equal(roundtrip.asset.extras.photographs.length,7);
 assert.deepEqual(roundtrip.asset.extras.photographs,credits);
-assert.equal(textures.size,10);
+assert.equal(textures.size,11);
 for(const [i,mesh] of roundtrip.scene.children.entries()){
   const before=meshes[i],g=mesh.geometry,m=mesh.material,orig=before.material;
   assert.equal(m.name,orig.name);

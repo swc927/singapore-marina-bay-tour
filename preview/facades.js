@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {distinctVolumes,describeBlock,recropped,facadeLighting,quayDetails} from './city18.js';
 import {createPodium} from './shoppes.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -93,6 +94,7 @@ export function cityBlocks(site){
   return site.buildings.concat(centreRings.filter(([id])=>!mapped.has(id)))
     // The Stadium GLB replaces all 21 overlapping ring sections of the roof.
     .filter(([id])=>!(id>=530727673&&id<=530727727)&&id!==463857957&&!(id>=509003526&&id<=509003529))
+    .filter(([id])=>distinctVolumes(mapped,id))
     // The modelled hotel atria already occupy these two connecting volumes.
     .filter(([id])=>id!==827847308&&id!==827847309)
     .map(([id,h,base,points])=>[id,centreHeight[id]??h,base,points]);
@@ -107,34 +109,12 @@ export function createFacades(scene,site,photos){
     color:0x597a8e,metalness:.31,roughness:.235,ior:1.51,envMapIntensity:.94,
     clearcoat:.5,clearcoatRoughness:.22,vertexColors:true
   });
-  // Use the bay panorama on unphotographed glass sides. These are reflected
-  // city lights, not additional projected logos or claimed window layouts.
-  const envelopeLight={value:0};
-  if(photos['32'])towerStyle.onBeforeCompile=shader=>{
-    shader.uniforms.skylineNight={value:photos['32']};
-    shader.uniforms.afterDark=envelopeLight;
-    shader.fragmentShader='uniform sampler2D skylineNight; uniform float afterDark;\n'+shader.fragmentShader
-      .replace('#include <opaque_fragment>',`
-        vec3 ray=transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition),normal),viewMatrix);
-        vec3 wN=transformNormalByInverseViewMatrix(normal,viewMatrix);
-        vec3 wP=(vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition;
-        float bearing=atan(ray.x,ray.z);
-        float skyU=.487+.224*sin(bearing*1.91+.003*wP.x);
-        float skyV=.222+clamp(.00167*wP.y+.09*ray.y,0.,.45);
-        vec3 city=texture2D(skylineNight,vec2(skyU,skyV)).rgb;
-        float seam=abs(fract(wP.y/4.)-.5);
-        float band=1.-smoothstep(.37,.49,seam);
-        float wall=1.-smoothstep(.08,.45,abs(wN.y));
-        vec3 reflected=outgoingLight*(.65+.24*band)+city*(.016+.46*afterDark)*(.38+.62*band);
-        outgoingLight=mix(outgoingLight,reflected,wall);
-        #include <opaque_fragment>`);
-  };
-  updates.push((day,night)=>{envelopeLight.value=night});
   const finishes=[towerStyle,
     new T.MeshStandardMaterial({color:0xb0b6b9,metalness:.31,roughness:.48,vertexColors:true}),
     new T.MeshStandardMaterial({color:0xb7b1a5,metalness:.1,roughness:.71,vertexColors:true}),
     new T.MeshStandardMaterial({color:0x84999d,metalness:.38,roughness:.47,vertexColors:true})];
 
+  updates.push(facadeLighting([finishes[0],finishes[2]],photos));
   for(const [id,height,floor,points] of cityBlocks(site)){
     const dome=id===256163011||id===256163012;
     const h=height;
@@ -156,11 +136,13 @@ export function createFacades(scene,site,photos){
       colors.set([strength,strength,strength],3*j);
     }
     body.setAttribute('color',new T.BufferAttribute(colors,3));
+    if(type===0||type===2)describeBlock(body,id,floor,top,type);
     fabrics[type].push(body);
     if(dome) roof(outline,top,h,id);
     if(id===48035153) millenia(outline,top,h);
   }
   updates.push(createPodium(scene,rings,photos));
+  updates.push(quayDetails(scene,rings));
   fabrics.forEach((parts,i)=>{
     if(!parts.length)return;
     const city=add(new T.Mesh(mergeGeometries(parts),finishes[i]),
@@ -234,6 +216,7 @@ export function createFacades(scene,site,photos){
     }
   }
   for(const [id,start,end,low,high,dayPhoto,nightPhoto,clip=[0,1]] of elevations){
+    if(recropped(id))continue;
     const ring=rings.get(id);
     if(!ring)continue;
     const path=[ring[end]];

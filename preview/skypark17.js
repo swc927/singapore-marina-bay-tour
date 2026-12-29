@@ -42,7 +42,7 @@ function batch(){
     for(const [key,array,size] of [['position',pos,3],['color',rgb,3],['uv',uv,2]])geo.setAttribute(key,new T.Float32BufferAttribute(array,size));
     geo.setIndex(ids);geo.computeVertexNormals();return geo
   }
-  return {vertex,bar,face,ids,geometry}
+  return {vertex,bar,face,ids,geometry,pos,uv}
 }
 
 // Recess the gaps between triangular panels instead of floating dark lines
@@ -207,6 +207,19 @@ export function installSkyPark(scene,hotel,resources={}){
     }
     g.index.needsUpdate=true
   }
+  // Board courses run parallel to the coping. Match the deck seen in the
+  // filmed adult-pool walkthrough. The timber sample is representative.
+  const boards18=batch();
+  for(let j=0;j<36;j++){
+    const d=11.01+j*.173;
+    for(let s=69;s<219;){
+      const t=Math.min(219,s+3.3+rand()*1.15);
+      const h=.012;
+      boards18.face(rim(s,d,h),rim(t-.006,d,h),rim(t-.006,d+.17,h),rim(s,d+.17,h),.69+.28*rand(),(t-s)*.52,.103);
+      s=t
+    }
+  }
+  add('pool decking',boards18,metal(0xd49471,{map:sampler(resources,'wood_floor_deck_diff',true),roughness:.4,metalness:.03}));
   const linen=batch(),slings=batch();
   for(let j=0;j<30;j++)for(const offset of [.3,2.7]){
     const s=69+j*5+offset,base=rim(s+.525,12.24);
@@ -218,7 +231,13 @@ export function installSkyPark(scene,hotel,resources={}){
       const shape=[[-half,.0],[-half,.62*h],[-half+.032,h],[0,h+.01],[half-.032,h],[half,.62*h],[half,0]];
       const at=(v,k)=>f(shape[k][0],v[0],v[1]+shape[k][1]);
       for(let i=0;i<6;i++){
+        const m=mat.pos.length/3;
         mat.face(at(a,i),at(b,i),at(b,i+1),at(a,i+1),i===0||i===5?.72:1);
+        // Continuous woven motif over the curved edges and raised back.
+        for(const [n,v,q] of [[0,a,i],[1,b,i],[2,b,i+1],[3,a,i+1]]){
+          mat.uv[2*(m+n)]=shape[q][0]*8;
+          mat.uv[2*(m+n)+1]=v[0]*7.6
+        }
         for(const v of [a,b])mat.face(f(0,v[0],v[1]),at(v,i),at(v,i+1),null,.87)
       }
     }
@@ -233,7 +252,20 @@ export function installSkyPark(scene,hotel,resources={}){
       for(const x of [-.42,.42])slings.bar(f(x,d,.27),f(x,d+.074,.012),.042)
     }
   }
-  add('sun beds',linen,metal(0xe3dfd1,{roughness:.93,metalness:0}),true);
+  const cotton=metal(0xe5e2df,{roughness:.93,metalness:0});
+  cotton.defines={USE_UV:1};
+  cotton.customProgramCacheKey=()=> 'roof-cotton-18';
+  cotton.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec2 thread=abs(fract(vUv)-.5);
+      float fw=max(.012,length(fwidth(vUv)));
+      float knot=1.-smoothstep(.13-fw*.52,.13+fw*.52,thread.x*thread.y*2.);
+      float navy=mix(1.-knot,.376,smoothstep(.23,.94,fw));
+      diffuseColor.rgb*=mix(vec3(.96),vec3(.049,.093,.17),navy*.89);
+    `)
+  };
+  add('sun beds',linen,cotton,true);
   add('lounger frames',slings,metal(0x4e4340,{roughness:.55,metalness:.24}));
   // Use the exact palm origins from the original roof. Substitute pinnate
   // crowns and tapered trunks for the existing triangular leaves and poles.
@@ -243,41 +275,62 @@ export function installSkyPark(scene,hotel,resources={}){
   for(let i=0;i<positions.count;i+=14*4*4)crowns.push(interpolate(point(positions,i),point(positions,i+3),.5));
   simple.visible=false;
   const trunks=batch(),foliage=batch(),hedge=batch();
-  const ring=(i,j)=>{
-    const q=i/16,angle=j*Math.PI/4;
-    const radius=.148+.027*Math.sin(16*q)+.073*Math.exp(-14*q)+.043*q**11;
-    return V(radius*Math.sin(angle),q,radius*Math.cos(angle))
-  };
-  for(let i=0;i<16;i++)for(let j=0;j<8;j++){
-    const k=trunks.ids.length/6*4;
-    for(const [u,w] of [[i,j],[i,j+1],[i+1,j+1],[i+1,j]])trunks.vertex(ring(u,w),.78+.23*rand(),[w/8,u/4]);
+  // Different trunk tone at the swollen foot, ring scars, green collar
+  // and crownshaft. The leaf bases wrap the collar like overlapping sheaths.
+  const rings=[[0,.204,.65],[.055,.165,.88]];
+  for(let i=1;i<=16;i++){
+    const q=.054+.047*i,r=.157-.036*q+.008*Math.sin(q*22);
+    rings.push([q-.006,r,.9],[q,r+.006,.62],[q+.003,r,.83])
+  }
+  rings.push([.837,.134,.92],[.876,.128,.98],[.952,.11,.87],[1,.084,.78]);
+  for(let i=0;i<rings.length-1;i++)for(let j=0;j<10;j++){
+    const k=trunks.pos.length/3;
+    for(const [u,w] of [[i,j],[i,j+1],[i+1,j+1],[i+1,j]]){
+      const [q,r,t]=rings[u],a=w*Math.PI/5;
+      const tint=new T.Color(q>.81?0x95ad62:0xcfc4b3).multiplyScalar(t);
+      trunks.vertex(V(r*Math.sin(a)+q*q*.083,q,r*Math.cos(a)),tint,[w/10,q*3.6])
+    }
     trunks.ids.push(k,k+1,k+2,k,k+2,k+3)
   }
-  // Curved fronds made of separate pairs of narrow, drooping leaflets.
-  for(let i=0;i<18;i++){
-    const yaw=i*2.39996,age=i/18,axis=V(Math.sin(yaw),0,Math.cos(yaw));
-    const lateral=V(axis.z,0,-axis.x);
-    const length=(2.9+.54*rand())*(.29+.72*Math.sin(.18+2.63*age));
-    const leaf=t=>axis.clone().multiplyScalar(length*t).addScaledVector(lateral,.17*Math.sin(t*4.2))
-      .addScaledVector(Y,t*(3.66-1.67*age)-t*t*(1.14+2.71*age));
-    const tint=new T.Color(age<.32?0x8aab45:age<.7?0x48702d:0x667832);
-    for(let j=0;j<8;j++){
-      const a=leaf(j/8),b=leaf((j+1)/8);
-      foliage.face(a.clone().addScaledVector(lateral,-.051),a.clone().addScaledVector(lateral,.051),
-        b.clone().addScaledVector(lateral,.039),b.clone().addScaledVector(lateral,-.039),tint)
+  // Short upright spears, a full arching middle canopy and long pendant
+  // lower tips. Every leaflet has a central fold and asymmetric fall.
+  for(let i=0;i<20;i++){
+    const yaw=i*2.39996+.18*rand(),age=i/20,axis=V(Math.sin(yaw),0,Math.cos(yaw));
+    const lateral=V(axis.z,0,-axis.x),sway=rand()*.68-.34;
+    const length=(1.96+.55*rand())*(.23+.78*Math.sin(.18+2.63*age));
+    const leaf=t=>axis.clone().multiplyScalar(length*t).addScaledVector(lateral,sway*t*t)
+      .addScaledVector(Y,t*(3.5-2.11*age)-t*t*(.83+2.02*age)-.2*age).addScaledVector(dir,.065);
+    const tint=new T.Color(age<.27?0x96b349:age<.75?0x658c33:0x778432);
+    for(let j=0;j<9;j++){
+      const a=leaf(j/9),b=leaf((j+1)/9),r=.045-.004*j;
+      foliage.face(a.clone().addScaledVector(lateral,-r),a.clone().addScaledVector(lateral,r),
+        b.clone().addScaledVector(lateral,r-.004),b.clone().addScaledVector(lateral,.004-r),tint.clone().multiplyScalar(.91))
     }
-    for(let j=0;j<19;j++)for(const sign of [-1,1]){
-      const k=.058+.891*(j+rand()*.65)/19;
-      const line=leaf(k),span=(.24+.54*Math.sin(k*3.14))*(.8+.3*rand());
-      const tip=line.clone().addScaledVector(lateral,sign*span*(.95-.5*k)).addScaledVector(axis,span*(.24+.56*k));
-      tip.y-=span*(.27+.65*age);
-      const ridge=interpolate(line,tip,.51).addScaledVector(Y,.155*span);
-      const colour=tint.clone().multiplyScalar(.68+.65*rand());
-      foliage.face(line,ridge.clone().addScaledVector(axis,.057),tip,ridge.clone().addScaledVector(axis,-.057),colour)
+    for(let j=0;j<24;j++)for(const sign of [-1,1]){
+      const k=.065+.906*(j+rand()*.74)/24;
+      const line=leaf(k),span=(.26+.51*Math.sin(k*3.14))*(.77+.43*rand());
+      const tip=line.clone().addScaledVector(lateral,sign*span*(.77-.55*k)).addScaledVector(axis,span*(.21+.57*k));
+      tip.y-=span*(.25+.81*age+.47*rand());
+      const ridge=interpolate(line,tip,.45).addScaledVector(Y,.21*span);
+      const bend=interpolate(line,tip,.82).addScaledVector(Y,.135*span);
+      const width=.031+.032*rand(),colour=tint.clone().multiplyScalar(.64+.58*rand());
+      const a=ridge.clone().addScaledVector(axis,width),b=ridge.clone().addScaledVector(axis,-width);
+      foliage.face(line,a,bend,b,colour);
+      foliage.face(a,tip,bend,null,colour.clone().multiplyScalar(.84));
+      foliage.face(b,bend,tip,null,colour.clone().multiplyScalar(1.06))
     }
   }
-  const bark=metal(0xb6a38c,{map:sampler(resources,'palm_bark_diff',true),roughness:.86,metalness:0});
-  const leaf=metal(0xffffff,{roughness:.86,metalness:0});
+  const bark=metal(0xf3efdf,{roughness:.84,metalness:0});
+  const leaf=metal(0xffffff,{roughness:.8,metalness:0});
+  // Transmitted light lifts the shaded side. Keep the folded geometry
+  // visible from below without giving the whole crown a flat glow.
+  leaf.customProgramCacheKey=()=> 'palm-leaf-18';
+  leaf.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+      outgoingLight+=vColor.rgb*totalEmissiveRadiance*43.;
+      #include <opaque_fragment>`)
+  };
+  for(const [i,p] of crowns.entries())if(i<28)p.y=191+3.05+.37*(p.y-195.8);
   for(const [name,geo,mat] of [['trunks',trunks,bark],['pinnate crowns',foliage,leaf]]){
     const plants=new T.InstancedMesh(geo.geometry(),mat,crowns.length);
     plants.name='SkyPark | palm '+name;
@@ -287,10 +340,10 @@ export function installSkyPark(scene,hotel,resources={}){
       if(name==='trunks'){
         instance.position.y=191;
         instance.scale.set(1,p.y-191,1)
-      }else instance.scale.setScalar(.79+.26*rand());
+      }else instance.scale.setScalar((i<28?.79:1.09)+.19*rand());
       instance.updateMatrix();
       plants.setMatrixAt(i,instance.matrix);
-      plants.setColorAt(i,new T.Color().setScalar(.77+.43*rand()))
+      plants.setColorAt(i,new T.Color().setScalar(.76+.24*rand()))
     }
     plants.receiveShadow=true;plants.castShadow=true;plants.userData.noCollision=true;plants.computeBoundingSphere();root.add(plants)
   }
@@ -419,6 +472,6 @@ export function installSkyPark(scene,hotel,resources={}){
   return (day,night)=>{
     luminance.emissiveIntensity=night*1.4;
     bright.emissive.setHex(0xb3bdce).multiplyScalar(.045*day+.022*night);
-    leaf.emissive.setHex(0x4d652c).multiplyScalar(.028*day+.06*night)
+    leaf.emissive.setHex(0x536936).multiplyScalar(.055*day+.024*night)
   }
 }
