@@ -1,5 +1,9 @@
 # Project handover
 
+## Homepage v1.8.1
+
+The expanded action row overlapped the photograph caption at laptop widths. The caption now sits in the reserved space below the links. Check at 941, 1120, 1280 and 1440 pixels and at phone width. Only index.html changes in the published site. The v1.8.0 tour, shader bundle and assets are byte-identical. Keep its link version for browser caches. The release uses the same six download filenames.
+
 ## Reflections and swimming v1.8.0
 
 Use the main branch and the [playable links](README.md). The two new buttons are entry modes linked by `start=mirror` and `start=swim`. They share stops 43 and 37 of the 48-position list. The first places the visitor outside a lit Tower 2 window. The second starts in the curved 50 m middle basin. Use 21 to walk on deck. Existing park, show, navigation, solar time and photo controls remain available.

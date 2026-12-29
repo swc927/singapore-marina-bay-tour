@@ -6,6 +6,8 @@ Open on the bay looking towards Apple and the three towers of Marina Bay Sands. 
 
 ## Swim and fly beside the windows
 
+The [v1.8.1 download](https://github.com/swc927/singapore-marina-bay-tour/releases/tag/v1.8.1) updates the homepage layout and includes the same v1.8.0 interactive tour.
+
 [Glass flight](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.8.0&start=mirror) · [Night windows](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.8.0&start=mirror&light=night) · [Swim](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.8.0&start=swim)
 
 **Glass flight** puts you outside Tower 2. Slide along the panes with A and D and press V to see your face in the window. [The reflection](preview/VISITOR-REFLECTION.md) follows the moving skeleton. You can see representative rooms with a screen headboard, TV, lacquered cabinet, side tables, seating and lights. [Room references](preview/ROOMS17.md) explain which details come from the renovation photographs and footage.
