@@ -15,6 +15,22 @@ suite.group.traverse(m=>{
  triangles+=g.index.count/3
 });
 assert(meshes<28&&triangles<110000);
+// The twin example has the shut lacquer panel. Both examples retain the
+// same walking clearance, with the king's drawers inside the old envelope.
+let fullPanel=0,openPanel=0;
+suite.group.traverse(m=>{
+ if(!m.isMesh||m.name!=='Sands · lacquer')return;
+ const a=m.geometry.attributes.position,idx=m.geometry.index.array;
+ for(let i=0;i<idx.length;i+=3){
+   const p=new Vector3().fromBufferAttribute(a,idx[i]);
+   const q=new Vector3().fromBufferAttribute(a,idx[i+1]);
+   const r=new Vector3().fromBufferAttribute(a,idx[i+2]);
+   if(Math.max(p.z,q.z,r.z)-Math.min(p.z,q.z,r.z)<.94)continue;
+   if(Math.max(p.y,q.y,r.y)-Math.min(p.y,q.y,r.y)<1.5)continue;
+   if(p.x>0)fullPanel++;else openPanel++
+ }
+});
+assert.ok(fullPanel>0&&openPanel===0);
 assert.equal(suite.roomAt(suite.spawn),'Corridor');
 for(const x of [-1,3.5]){
  const f=v(x,-1.65);
@@ -26,6 +42,12 @@ for(const x of [-1,3.5]){
  assert.equal(suite.roomAt(sill),x<0?'King':'Two queens');
  const bed=suite.move(v(x,5),v(x-4,5));
  assert(bed.x>x-1.15&&bed.x<x-.55,'bed clearance');
+ for(const z of [4.205,7.761]){
+   const cabinet=suite.move(v(x,z),v(x+1,z));
+   assert(cabinet.x>=x&&cabinet.x<x+.17,'bar clearance');
+   const camera=suite.camera(v(x,z,1.05),v(x+1,z,1.05));
+   assert(camera.x>=x&&camera.x<x+.24,'cabinet camera')
+ }
  const bath=suite.move(v(x,1.85),v(x-3.5,1.85));
  assert(bath.x<x-1.7&&bath.x>x-2.5,'bath access');
  const vanity=suite.move(bath,v(bath.x,-2));

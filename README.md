@@ -1,22 +1,36 @@
 # Singapore · After the Rain
 
-[Enter the public tour](https://swc927.github.io/singapore-marina-bay-tour/) · [Open the 3D view](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0) · [View the 360° photograph](https://swc927.github.io/singapore-marina-bay-tour/guide.html) · [Download models and offline editions](https://github.com/swc927/singapore-marina-bay-tour/releases/latest)
+[Enter the public tour](https://swc927.github.io/singapore-marina-bay-tour/) · [Open the 3D view](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0) · [View the 360° photograph](https://swc927.github.io/singapore-marina-bay-tour/guide.html) · [Download models and offline editions](https://github.com/swc927/singapore-marina-bay-tour/releases/latest)
+
+## The Shoppes and the two pavilions
+
+[Enter Apple](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=apple) · [Louis Vuitton](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=lv) · [Tower 1](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=lobby) · [Sands Premier](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=room) · [Mall doors](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=gallery) · [B2 canal](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=canal)
+
+[40-second walkthrough](https://github.com/swc927/singapore-marina-bay-tour/releases/download/v1.10.0/Inside-Marina-Bay-Sands.mp4) · [Download the lightweight photo reference and directory](https://github.com/swc927/singapore-marina-bay-tour/releases/download/v1.10.0/Inside-Marina-Bay-Sands.html)
+
+Walk through the glass doors of two waterfront pavilions and the hotel atrium. The Shoppes has three levels, walkable escalators, bridges and a canal with moving reflections. The hotel rooms have more detailed vanities, a round drinks trolley and an open armoire in the king room.
+
+Use W to move forward, A and D to step sideways, drag to look around and press V for the visitor camera. Press T or tap a nearby transfer to switch buildings. Open **Shoppes** or **Store guide** to search 245 listings and filter by level, waterfront or 3D access.
+
+The two pavilions have individually modelled interiors. A further 43 venues, including seven waterfront restaurants and cafés, have representative displays based on business type. Other listings link to MBS. This independent reconstruction compresses distances. It is not a scan or a live tenant map. The interactive features are in the web tour and standalone HTML. Static models remain separate.
+
+[Walkthrough](https://github.com/swc927/singapore-marina-bay-tour/blob/v1.10.0/preview/GALLERY.md) · [Venue evidence](https://github.com/swc927/singapore-marina-bay-tour/blob/v1.10.0/preview/RETAILGUIDE.md) · [Photo guide](https://swc927.github.io/singapore-marina-bay-tour/guide.html) · [Map © OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 
 ## Walk into the hotel or head out to sea
 
-[King room](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=room) · [Two queens](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=queen) · [Sail on Singapore Strait](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=sail) · [Pool](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=swim)
+[King room](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=room) · [Two queens](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=queen) · [Sail on Singapore Strait](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=sail) · [Pool](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=swim)
 
 1. Walk forward with W or **Forward** to enter. Doors open as you approach. Turn right to see the bathroom and continue towards the window for the bedroom. Walk back through the doorway and along the corridor, or choose **Other room**. **Leave rooms** takes you to the entrance court. **Fly** puts you outside Tower 2. These [two examples](preview/SUITE.md) interpret the [Sands Premier Room gallery and amenities](https://www.marinabaysands.com/hotel/rooms-suites/sands-premier-room.html) and [room footage](https://www.youtube.com/watch?v=Yu8_Yg-9XxY&t=193s). They share an illustrative corridor.
 2. Choose **Swim** to change into the [athletic swimsuit](preview/SWIMSUIT.md). The original outfit returns as soon as you leave the water.
 3. Choose **Sail** to take the helm. A and D turn, W increases speed and S slows the boat to a stop. Press V to look out from the deck. **Return ashore** goes to the Apple promenade. The [sailing model](preview/SAILING.md) stays offshore on the sea side of Marina Barrage. The coastline and breeze are for sightseeing.
 
-The first-person room view is the new starting point. The rooms, swimming costume and sailing are part of the interactive tour, available online and in Singapore-Light-Study.html. Static exports are unchanged. [Return to the old bay view](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=sands), [fly around the hotel](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=hotel) or [walk the first 100 metres](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=walk).
+The first-person room view is the starting point. The rooms, swimming costume and sailing are part of the interactive tour, available online and in Singapore-Light-Study.html. Static exports are unchanged. [Return to the old bay view](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=sands), [fly around the hotel](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=hotel) or [walk the first 100 metres](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=walk).
 
 The room and boat load a smaller 3D city first. Swimming adds the hotel and pool. The first street or flight request loads the full city, which can still take minutes on a cold browser. The [skyline packer](preview/horizon.mjs) prepares room meshes, office blocks and ground geometry at build time. The cover is a [2024 photograph by Mustang Joe](https://commons.wikimedia.org/wiki/File:Apple_Store,_Singapore_(54149741336).jpg) (CC0).
 
 ## Swim and fly beside the windows
 
-[Glass flight](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=mirror) · [Night windows](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=mirror&light=night) · [Swim](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=swim)
+[Glass flight](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=mirror) · [Night windows](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=mirror&light=night) · [Swim](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=swim)
 
 **Glass flight** puts you outside Tower 2. Slide along the panes with A and D and press V to see your face in the window. [The reflection](preview/VISITOR-REFLECTION.md) follows the moving skeleton. You can see representative rooms with a screen headboard, TV, lacquered cabinet, side tables, seating and lights. [Room references](preview/ROOMS17.md) explain which details come from the renovation photographs and footage.
 
@@ -24,11 +38,11 @@ Choose **Swim** anywhere in the tour to enter the middle pool section. Drag to t
 
 ## From Merlion Park to the SkyPark
 
-[See the fountain](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=merlion) · [Walk the pier](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=merlionWalk) · [Face the hotel](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=park) · [Fullerton waterfront](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=fullerton)
+[See the fountain](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=merlion) · [Walk the pier](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=merlionWalk) · [Face the hotel](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=park) · [Fullerton waterfront](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=fullerton)
 
 Choose **Merlion**, then **Walk in park** to look back from the viewing pier. Drag to turn, use WASD to walk or press F to take off. Switch to **Merlion • from the bay** for the front and the steps. **Real photo** opens a 2024 view and the [photo guide](https://swc927.github.io/singapore-marina-bay-tour/guide.html) provides the rest of the credits. See [sculpture and fountain](preview/MERLION.md) and [bridges and façades](preview/FULLERTON17.md) for the walking footage and mapped geometry.
 
-[Behind the glass](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=rooms) · [Garden side](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=windows) · [Observation deck](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=observation) · [Northern tip](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=skypark) · [Under the cantilever](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=soffit)
+[Behind the glass](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=rooms) · [Garden side](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=windows) · [Observation deck](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=observation) · [Northern tip](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=skypark) · [Under the cantilever](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=soffit)
 
 Fly sideways at the [windows](preview/ROOMS17.md) to see curtains, lamps, furniture and room divisions move behind the outer fins. The interiors illustrate published examples. They do not show the actual layout or occupancy of individual rooms. The [rooftop](preview/SKYPARK17.md) includes the suspended light ring, angled rail, red parasols, loungers, palms and recessed metal joints below the deck.
 
@@ -36,7 +50,7 @@ The model download includes Merlion-Park.glb in its waterfront setting and the u
 
 ## Water and fireworks
 
-[Fireworks over the bay](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=fireworks) · [Fireworks from the pool](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=poolshow) · [Infinity pool](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=pool) · [Apple at water level](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=water) · [Open sea](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=sea) · [Wave passage](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&start=waves)
+[Fireworks over the bay](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=fireworks) · [Fireworks from the pool](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=poolshow) · [Infinity pool](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=pool) · [Apple at water level](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=water) · [Open sea](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=sea) · [Wave passage](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&start=waves)
 
 Choose **Fireworks** for a silent 48-second loop with bright moving lights. Pause at any burst, drag the timeline or select **Gold finale**. Switch between **Infinity pool** and **Bay view** during the display to see the same burst from opposite sides. **Stop** ends the show. The [fireworks](preview/FIREWORKS.md) draw on Singapore countdown footage. Their timing and choreography are original.
 
@@ -44,13 +58,13 @@ Look across the [infinity pool](preview/POOL.md) for moving light on submerged t
 
 ## Inspect Marina Bay Sands
 
-[Glass reflections](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=glass) · [Mall roof](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=mall) · [The Shoppes entrance](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=shops) · [Tower 1 canopy](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=entrance) · [Walk to the doors](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=arrival)
+[Glass reflections](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=glass) · [Mall roof](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=mall) · [The Shoppes entrance](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=shops) · [Tower 1 canopy](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=entrance) · [Walk to the doors](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=arrival)
 
 Version 1.5 adds three separate mirrors to the bay-facing towers. Drag sideways or take over the flight. Watch the roof reflections shift across the windows, then try the entrance near Sheares Link and switch between daylight and night. The new [arrival court](preview/ARRIVAL.md), [mall roof and Event Plaza](preview/SHOPPES.md) use the additional angles in photos 62–71. See [the reflection method](preview/SANDS.md#reflections-in-version-15) and [the plant scans](preview/SCANS.md).
 
-[Bay elevation](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=elevation) · [Glass fins](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=fins) · [Gardens view](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=gardens) · [Balconies](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=balconies)
+[Bay elevation](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=elevation) · [Glass fins](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=fins) · [Gardens view](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=gardens) · [Balconies](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=balconies)
 
-[Walk the garden link](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.9.0&light=noon&start=crossing) toward the glass atrium. The crossing ends at the hotel exterior. Press F to fly onward.
+[Walk the garden link](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.10.0&light=noon&start=crossing) toward the glass atrium. The crossing ends at the hotel exterior. Press F to fly onward.
 
 The 1.4 edition revises the tower widths, floor spacing, shaded glazing, end walls, atrium, supports and roof profile. Select **Real photo** at each view. The [dimension notes](preview/SANDS.md) distinguish published values from estimates and document the west-facing camera check.
 

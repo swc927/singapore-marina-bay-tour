@@ -27,3 +27,5 @@ The browser approximates glass using per-pixel reflection directions, stronger r
 1. Build the preview with `node preview/pack.mjs --web-only` after [restoring the project assets](../models/REBUILD.md).
 2. Walk towards the glass entry and fly around the dome. Check the bridge threshold, the changing reflections on all sides and the separate glass oculus overhead.
 3. Change from noon to 20:00 Singapore time. Check for warm edges under the rings, visible planters and a bright mark on the back of the Forum wall. Compare against 07, 08 and 09 from their respective directions.
+
+For the separate, enterable pavilion, see [the walk-in reconstruction](RETAILAPPLE.md). The exterior model described above remains in use during city flight.

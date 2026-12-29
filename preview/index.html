@@ -176,9 +176,36 @@ body.sailing #experiences :is(#pool,#ocean,#stroll,#circle,#hotel,#waves),
 body.lodging #experiences :is(#ocean,#stroll,#circle,#waves,#wind,#pool){display:none}
 @media(max-width:920px){#route{top:135px;left:12px;font-size:12px}}
 @media(max-height:490px){#route{top:116px}body.lodging #touch.active,body.sailing #touch.active{top:92px}}
+#directory{width:min(680px,96%);max-height:92dvh;background:#0b202afe;border:1px solid #cfb59373;padding:22px;border-radius:15px;color:#fffbf0}
+#directory[open]{display:flex;flex-direction:column;gap:12px}
+#directory h2{font:normal 34px/1.2 Georgia,serif;margin:4px 0}
+#directory small{display:block;color:#bcd5d6;letter-spacing:.03em;font-size:11px}
+#directory button,#directory select{padding:8px 11px;font-size:13px;white-space:normal}
+#retailRoutes,#finder{display:flex;flex-wrap:wrap;gap:6px}
+#retailRoutes button{background:#203c43;color:#ecfffb}
+#experiences #retail,#retailRoutes :is([data-visit=gallery],[data-visit=apple],[data-visit=lv]){background:#f8e2bb;color:#312819;font-weight:bold}
+#directory :is(p,a),#referenceLinks,#shopsCount{font-size:13px;margin:0}
+#directory a{color:#ffe1ae}
+#finder input{min-width:0;flex:1;font:inherit;font-size:16px;color:white;padding:5px 9px;background:#071720;border:1px solid #abcaca80;border-radius:8px}
+#retailList{overflow:auto;overscroll-behavior:contain;min-height:70px}
+#retailList>div{display:flex;align-items:center;border-top:1px solid #80939944;gap:8px;padding:10px 4px}
+#retailList>div>div{flex:1;font-size:14px}
+#retailList button{color:#153028;background:#a7ecd9}
+#retailList a{white-space:nowrap}
+body.shopping #experiences :is(#ocean,#stroll,#circle,#waves,#hotel,#wind,#pool,#mirror,#sequence,[data-show]),body.fireworks #retail{display:none}
+body.shopping #touch .steer{display:block}
+body.shopping #route{max-width:min(460px,83vw)}
+@media(max-width:550px),(max-height:580px){
+ #directory{padding:12px}
+ #directory[open]{gap:6px;overflow:auto}
+ #directory button,#directory select,#directory p{font-size:12px;padding:6px}
+ #directory h2{font-size:25px}
+ #retailList{min-height:115px}
+ #referenceLinks{font-size:11px}
+}
 </style></head><body>
 <div id="splash"><section><small>Singapore · After the Rain</small>
-<h1>Marina Bay Sands</h1><p>Walk through the hotel, swim above the bay or sail on Singapore Strait. The full city opens on your first flight or street visit.</p>
+<h1>Marina Bay Sands</h1><p>Walk through The Shoppes and hotel, swim above the bay or sail on Singapore Strait. The full city opens on your first flight or street visit.</p>
 <a href="https://commons.wikimedia.org/wiki/File:Apple_Store,_Singapore_(54149741336).jpg">Apple from the promenade by Mustang Joe</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>
 </section></div>
 <output id="route" hidden></output>
@@ -194,7 +221,7 @@ body.lodging #experiences :is(#ocean,#stroll,#circle,#waves,#wind,#pool){display
 <div id="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
 <div class="strip"><div class="controls"><button id="play">▷ Time lapse</button><button id="now">Now</button></div>
 <div id="modes"><button data-at="sunrise">Sunrise</button><button data-at="solarNoon">Noon</button><button data-at="sunset">Sunset</button><button data-at="dusk">Dusk</button><button data-at="night">Night</button></div></div>
-<div id="experiences" class="controls" style="margin-top:9px"><button id="room" aria-pressed="false" title="Visit the king and two-queen rooms at Sands">Hotel rooms</button><button id="sail" aria-pressed="false" title="Take the helm on Singapore Strait">Sail</button><button id="merlion" title="Visit the fountain at Merlion Park">Merlion</button><button id="mirror" title="Hover beside a hotel window in third person">Glass flight</button><button id="hotel" title="Circle the hotel and see the SkyPark from above">MBS flight</button><button id="stroll" title="Follow the lower boardwalk">Walk 100 m</button><button id="circle" title="Circle Apple Marina Bay Sands in 36 seconds">Apple 360°</button><button id="pool" title="Look across the SkyPark infinity pool, or change the fireworks viewing angle">Infinity pool</button><button id="swim" title="Swim in the central SkyPark pool" aria-pressed="false">Swim</button><button id="ocean" title="Look over open water beyond Marina Barrage">Open sea</button><button id="waves" aria-pressed="false" title="Fantasy waves at sunrise. Select again for the open sea."><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 7q2.8-3.1 5.4 0t5.2 0T17 7M1 11q2.8-3.1 5.4 0t5.2 0T17 11"/></svg>Wave passage</button><button id="wind" aria-pressed="false" title="Toggle stronger ripples on the sea, bay and rooftop pool">Breeze</button><button id="fireworks" aria-pressed="false" data-show="fireworks" title="Play or stop a night show with bright moving lights"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v4M9 11v5M2 8h4m6 0h4M4 3l2.5 2.5m5 5L14 13M4 13l2.5-2.5m5-5L14 3"/></svg>Fireworks</button><button data-show="spectra">Spectra</button><button data-show="rhapsody">Garden Rhapsody</button><button id="pausefx" hidden>Pause</button><button id="stop" hidden>Stop</button><button id="expandtime"><span class="openClock">Time of day</span><span class="closeClock">Close time</span></button><button id="compare">Real photo</button><span id="sequence" style="font-size:11px;color:#b3c8cb">Silent light studies</span></div><div id="cueBar">
+<div id="experiences" class="controls" style="margin-top:9px"><button id="retail" title="Mall, pavilions and store directory">Shoppes</button><button id="room" aria-pressed="false" title="Visit the king and two-queen rooms at Sands">Hotel rooms</button><button id="sail" aria-pressed="false" title="Take the helm on Singapore Strait">Sail</button><button id="merlion" title="Visit the fountain at Merlion Park">Merlion</button><button id="mirror" title="Hover beside a hotel window in third person">Glass flight</button><button id="hotel" title="Circle the hotel and see the SkyPark from above">MBS flight</button><button id="stroll" title="Follow the lower boardwalk">Walk 100 m</button><button id="circle" title="Circle Apple Marina Bay Sands in 36 seconds">Apple 360°</button><button id="pool" title="Look across the SkyPark infinity pool, or change the fireworks viewing angle">Infinity pool</button><button id="swim" title="Swim in the central SkyPark pool" aria-pressed="false">Swim</button><button id="ocean" title="Look over open water beyond Marina Barrage">Open sea</button><button id="waves" aria-pressed="false" title="Fantasy waves at sunrise. Select again for the open sea."><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 7q2.8-3.1 5.4 0t5.2 0T17 7M1 11q2.8-3.1 5.4 0t5.2 0T17 11"/></svg>Wave passage</button><button id="wind" aria-pressed="false" title="Toggle stronger ripples on the sea, bay and rooftop pool">Breeze</button><button id="fireworks" aria-pressed="false" data-show="fireworks" title="Play or stop a night show with bright moving lights"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v4M9 11v5M2 8h4m6 0h4M4 3l2.5 2.5m5 5L14 13M4 13l2.5-2.5m5-5L14 3"/></svg>Fireworks</button><button data-show="spectra">Spectra</button><button data-show="rhapsody">Garden Rhapsody</button><button id="pausefx" hidden>Pause</button><button id="stop" hidden>Stop</button><button id="expandtime"><span class="openClock">Time of day</span><span class="closeClock">Close time</span></button><button id="compare">Real photo</button><span id="sequence" style="font-size:11px;color:#b3c8cb">Silent light studies</span></div><div id="cueBar">
 <output id="elapsed" for="seekfx" aria-live="off">00:00</output>
 <input type="range" id="seekfx" title="Fireworks timeline" aria-label="Fireworks time in seconds" min="0" max="47.99" value="0" step=".01">
 <button id="finale" title="Jump to the gold finale">Gold finale</button>
@@ -202,6 +229,14 @@ body.lodging #experiences :is(#ocean,#stroll,#circle,#waves,#wind,#pool){display
 </section>
 <div id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="#" id="creditlink">Model credits</a></div>
 <div id="navhint">Drag to orbit · Scroll to zoom · F to fly</div>
+<dialog id="directory" aria-labelledby="shopTitle">
+<div class="strip"><div><small>Marina Bay Sands · Singapore</small><h2 id="shopTitle">The Shoppes</h2></div><form method="dialog"><button autofocus>Close</button></form></div>
+<div id="retailRoutes"></div>
+<p>Walk into Apple and Louis Vuitton, or explore 43 sample interiors across three levels. The layout is compressed. Use the <a href="https://www.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/sands-lifestyle/SandsLifeStyle_KioskMap.pdf" target="_blank" rel="noopener">MBS floor plan ↗</a> for real directions.</p>
+<div id="referenceLinks">Photo references &nbsp; <a href="https://www.tatlerasia.com/lifestyle/travel/hotel-review-marina-bay-sands-singapore-new-look" target="_blank" rel="noopener">Rooms ↗</a> &nbsp; <a href="https://www.apple.com/sg/retail/marinabaysands/" target="_blank" rel="noopener">Apple ↗</a> &nbsp; <a href="https://eventscape.com/portfolio/louis-vuitton/" target="_blank" rel="noopener">LV ↗</a> &nbsp; <a href="https://www.safdiearchitects.com/projects/marina-bay-sands-public-realm-and-retail-galleria" target="_blank" rel="noopener">Mall ↗</a></div>
+<div id="finder"><input type="search" id="retailSearch" placeholder="Shop, category or unit" aria-label="Search shops"><select id="retailFilter" aria-label="Choose shops"><option value="all">All listings</option><option value="walk">Walkable in 3D</option><option value="outside">Waterfront</option><option value="01">L1</option><option value="B1">B1</option><option value="B2">B2</option></select><button id="resetSearch">Clear</button></div>
+<output id="shopsCount" aria-live="polite"></output><div id="retailList"></div>
+</dialog>
 <dialog id="reference">
 <div class="strip"><small id="photoTitle"></small><button id="nextPhoto" hidden>Next photo</button><form method="dialog"><button>Back to 3D</button></form></div>
 <img id="comparison" alt="">
