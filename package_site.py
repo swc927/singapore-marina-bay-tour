@@ -25,7 +25,7 @@ build.build(CACHE, DIST, True)
 for helper in ('visitor_asset.py','character13.py','landscape.py','scans.py','atlas.py'):
     subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
 subprocess.run(['node','preview/atlas.mjs'],cwd=ROOT,check=True)
-for test in ('test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs',
+for test in ('test_suite.mjs','test_horizon.mjs','test_sailing.mjs','test_swimsuit.mjs','test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs',
              'test_visitorreflection.mjs','test_swimming.mjs','test_city18.mjs',
              'test_fullerton17.mjs','test_rooms17.mjs','test_skypark17.mjs','export_park.mjs','export_sands.mjs'):
     subprocess.run(['node','preview/'+test],cwd=ROOT,check=True)
@@ -33,7 +33,7 @@ subprocess.run(['node', 'preview/pack.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')
 shutil.copyfile(DIST / build.PROMPT, SITE / build.PROMPT)
 shutil.copyfile(ROOT / 'MAP-LICENCE.md', SITE / 'MAP-LICENCE.md')
-docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md','ARRIVAL.md','WATER.md','POOL.md','FIREWORKS.md',
+docs = ['SAILING.md','SUITE.md','SWIMSUIT.md','VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md','ARRIVAL.md','WATER.md','POOL.md','FIREWORKS.md',
         'MERLION.md','FULLERTON17.md','ROOMS17.md','SKYPARK17.md','CITY18.md','SWIMMING.md','VISITOR-REFLECTION.md']
 (SITE / 'preview').mkdir(exist_ok=True)
 for name in docs:
@@ -83,7 +83,7 @@ with zipfile.ZipFile(DIST / 'Singapore-Models.zip', 'w', zipfile.ZIP_DEFLATED) a
 Merlion-Park.glb includes the waterfront study and fountain sculpture. The jet runs in the browser.
 For the updated hotel, import Sands-SkyPark.glb instead of the earlier Marina-Bay-Sands.glb.
 Read preview/SANDS.md and preview/ARRIVAL.md for the geometry, daylight materials and credits.
-The hotel includes the Tower 1 entrance and SkyPark details. The room interiors run in the browser. The curved mall roofs and dynamic mirrors run in the tour.
+The hotel includes the Tower 1 entrance and SkyPark details. The walk-in rooms, swimwear and sailboat run in the browser. The curved mall roofs and dynamic mirrors run in the tour.
 Visitor.glb is the additional rigged character. Keep preview/VISITOR-LICENSE.txt with it.
 The visitor's custom flight controls, maps, façade projections, ground and light effects
 and the detailed Apple waterfront are rendered by the public website code. See preview/VISITOR.md for the animation setup.

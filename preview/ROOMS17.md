@@ -1,6 +1,6 @@
 # Marina Bay Sands through the glass
 
-The close exterior views add depth behind the bay-facing windows and the recessed balcony doors facing the Gardens. Move sideways in flight to see the curtain, settee and rear wall slide past one another. The material uses the viewing ray to draw the first visible surface along each line of sight. These illustrated interiors stay behind the glass. No lobby, room access or private occupancy data is provided.
+The close exterior views add depth behind the bay-facing windows and the recessed balcony doors facing the Gardens. Move sideways in flight to see the curtain, settee and rear wall slide past one another. The material uses the viewing ray to draw the first visible surface along each line of sight. These illustrated interiors stay behind the glass. Choose [Hotel rooms](SUITE.md) to walk into two separate examples. The windows do not show real occupancy.
 
 ## Evidence and assumptions
 

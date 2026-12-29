@@ -1,3 +1,4 @@
+import {horizonNames} from './horizon.js';
 import * as T from 'three';
 import {distinctVolumes,describeBlock,recropped,facadeLighting,quayDetails} from './city18.js';
 import {createPodium} from './shoppes.js';
@@ -99,7 +100,7 @@ export function cityBlocks(site){
     .filter(([id])=>id!==827847308&&id!==827847309)
     .map(([id,h,base,points])=>[id,centreHeight[id]??h,base,points]);
 }
-export function createFacades(scene,site,photos){
+export function createFacades(scene,site,photos,baked=null){
   const batches=new Map(),updates=[],rings=new Map(),nightMaps={};
   const add=(mesh,name)=>{
     mesh.name=name;mesh.receiveShadow=true;scene.add(mesh);return mesh;
@@ -123,6 +124,9 @@ export function createFacades(scene,site,photos){
     rings.set(id,outline);
     // Keep all roof footprints for the steel arcades and collision surface.
     if(id>=827847264&&id<=827847307)continue;
+    if(dome) roof(outline,top,h,id);
+    if(id===48035153) millenia(outline,top,h);
+    if(baked)continue;
     const body=new T.ExtrudeGeometry(new T.Shape(outline),{depth:top-floor,bevelEnabled:false});
     body.rotateX(-Math.PI/2).translate(0,floor+1.5,0);
     const pos=body.attributes.position,normal=body.attributes.normal;
@@ -138,15 +142,14 @@ export function createFacades(scene,site,photos){
     body.setAttribute('color',new T.BufferAttribute(colors,3));
     if(type===0||type===2)describeBlock(body,id,floor,top,type);
     fabrics[type].push(body);
-    if(dome) roof(outline,top,h,id);
-    if(id===48035153) millenia(outline,top,h);
   }
   updates.push(createPodium(scene,rings,photos));
   updates.push(quayDetails(scene,rings));
   fabrics.forEach((parts,i)=>{
-    if(!parts.length)return;
-    const city=add(new T.Mesh(mergeGeometries(parts),finishes[i]),
-      ['Office envelopes','Metal roof bays','Lower city buildings','Marina Bay Sands podium'][i]);
+    const name=horizonNames[i];
+    const g=baked?.[name]||(parts.length?mergeGeometries(parts):null);
+    if(!g)return;
+    const city=add(new T.Mesh(g,finishes[i]),name);
     city.castShadow=true;
     parts.forEach(part=>part.dispose());
   });

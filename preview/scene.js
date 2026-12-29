@@ -1,3 +1,6 @@
+import {guestFloor,visitorGround} from './guestfloor.js';
+import {createSailing} from './sailing.js';
+import {readHorizon,skyline} from './horizon.js';
 import {installMerlion} from './merlion.js';
 import {prepareFullerton,installFullerton} from './fullerton17.js';
 import {installSkyPark} from './skypark17.js';
@@ -123,13 +126,23 @@ let fullerton=()=>{},merlion=()=>{},skypark=()=>{};
 let visitor,terrain,model,overview=false,nightLevel=0,facades=()=>{},sands=()=>{};
 let stroll=null,lastFlight=false,transfer=null,nearby=()=>null;
 const photos={},resources={};
-let noticeTimer;
+let roomTwo=false,noticeTimer,accommodation,boat,loading=true,cityReady=false,hotelReady=false;
+let geometry,background,lowHotel;
+const aboard=()=>!!boat?.active,indoors=()=>!!accommodation?.active;
+const tourGround=visitorGround(()=>terrain,()=>accommodation,()=>boat);
+const hotelGroup=()=>loaded['Marina-Bay-Sands'];
+const mark=label=>performance.mark('tour-'+label);
 const notify=msg=>{
  $('notice').textContent=msg;$('notice').hidden=false;
  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,3500)
 };
 function frameLayout(){
  const w=innerWidth,h=innerHeight;
+ if(indoors()||aboard()){
+   cam.near=indoors()?.032:.08;
+   cam.fov=indoors()?(w/h<.82?84:68):(w/h<.82?76:57);
+   cam.setViewOffset(w,h,0,0,w,h);return
+ }
  const waterView=overview?+$('place').value:0;
  if(waterView>=39){
    cam.near=waterView<=42?1.12:waterView===47?.17:.31;
@@ -225,7 +238,8 @@ const sky=new T.Mesh(new T.SphereGeometry(9300,48,24),new T.ShaderMaterial({
 scene.add(sky);
 const water=createBay(sky.material.uniforms.direction.value,haze);
 const wm=water.material;
-let arrival,reflectVisitor,mirrors,greenery,appleLight,plants,probe,solarKey='',circle=null;
+const idle=()=>{};
+let arrival=idle,reflectVisitor=(_c,_active,night,render)=>render(night),mirrors=idle,greenery=idle,appleLight=idle,plants=idle,probe=idle,solarKey='',circle=null;
 const spray=water.userData.spray;
 scene.add(water,spray);
 let poolLight=()=>{},fireworks=()=>{},breeze=false;
@@ -260,20 +274,27 @@ function setWavesAtDawn(){
 }
 
 const textureLoader=new T.TextureLoader();
-async function setupTextures(){
+const firstTextures=['01','cloudEast','cloudWest','26','skyline','22','23','24','28','29','30','31'];
+const hotelTexture=key=>['MBS','MBSnight','49','51','52','54','55','62','63','64','65'].includes(key)||
+ /^(grey_tiles|fern_02|wood_floor_deck|japanese_cedar_planks)_/.test(key);
+async function setupTextures(stage){
  await Promise.all(Object.entries(PHOTOS).map(async ([key,src])=>{
    if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','cloudEast','cloudWest','49','51','52','54','55','58','62','63','64','65','01','02','04','06','07','08','09','43','46','22','23','24','26','27','28','29','30','31','32','35','36','37'].includes(key))return;
-   const t=await textureLoader.loadAsync(src);
+   if(stage==='horizon'&&!firstTextures.includes(key)||stage==='hotel'&&!hotelTexture(key))return;
+   if(resources[key]||photos[key]&&!(key==='01'&&stage==='city'))return;
+   const t=await textureLoader.loadAsync(key==='01'&&stage==='horizon'?SKY_MIP:src);
    if(key.endsWith('.jpg'))resources[key]=t;
    else {t.colorSpace=T.SRGBColorSpace;photos[key]=t}
  }));
 
+ if(stage==='hotel')return;
  const dome=photos['01'];
  dome.wrapS=T.RepeatWrapping;
  sky.material.uniforms.pano.value=dome;
  sky.material.uniforms.cloudEast.value=photos.cloudEast;
  sky.material.uniforms.cloudWest.value=photos.cloudWest;
  // Build a small environment from real local photography for glass, water and steel.
+ if(stage==='horizon')return;
  const env=new T.WebGLCubeRenderTarget(128);
  env.fromEquirectangularTexture(renderer,dome);
  scene.environment=env.texture;
@@ -281,6 +302,7 @@ async function setupTextures(){
 }
 const lights=[],loaded={},keys=new Set(),loader=new GLTFLoader();
 async function addModel([name,blob]){
+ if(loaded[name]||name==='Visitor'&&model)return;
  if(name==='Marina-Bay-Sands'){
    // This landmark is fully rebuilt after the photograph set has loaded.
    const g=new T.Group();g.name=name;g.position.copy(place[name]);scene.add(g);loaded[name]=g;return
@@ -293,6 +315,9 @@ async function addModel([name,blob]){
  const parsed=await loader.parseAsync(raw.buffer,'');
  if(name==='Visitor'){model=parsed;return}
  const g=parsed.scene;
+ if(name==='DistantHotel'){
+   lowHotel=g;g.position.copy(place['Marina-Bay-Sands']);background.add(g);return
+ }
  g.name=name;g.position.copy(place[name]);scene.add(g);loaded[name]=g;
  const mats=new Set();
  g.traverse(m=>{
@@ -409,7 +434,7 @@ function applySolar(){
  renderer.toneMappingExposure=.93+night*.38;
  for(const [m,k] of lights)m.emissiveIntensity=k*night;
  appleLight(day,night);plants(day,night);
- loaded.Wharf.userData.light?.(day,night);loaded.Shoppes.userData.light?.(day,night);
+ loaded.Wharf?.userData.light?.(day,night);loaded.Shoppes?.userData.light?.(day,night);
  solarKey=date.value+'-'+minute;
  $('clock').textContent=String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
  $('period').textContent='SGT · '+(el< -6?'Night':el<0?'Twilight':el<9?'Low sun':'Day');
@@ -494,7 +519,8 @@ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{
 });
 function refresh(){
  waterMode();
- const active=visitor?.flying&&!overview,swimming=!!visitor?.swimming&&!overview;
+ const cabin=indoors(),sail=aboard();
+ const active=visitor?.flying&&!overview&&!sail&&!cabin,swimming=!!visitor?.swimming&&!overview;
  $('swim').textContent=swimming?'Exit pool':'Swim';
  $('swim').classList.toggle('on',swimming);
  $('swim').setAttribute('aria-pressed',swimming);
@@ -511,13 +537,61 @@ function refresh(){
  $('hotel').classList.toggle('on',!!circle?.sands);
  $('circle').classList.toggle('on',!!circle&&!circle.sands);
  $('view').hidden=overview;
- $('view').textContent=visitor?.first?'Third person':'First person';
+ $('view').textContent=sail?(boat.first?'Chase view':'Deck view'):visitor?.first?'Third person':'First person';
+ document.body.classList.toggle('sailing',sail);
+ document.body.classList.toggle('lodging',cabin);
+ $('room').textContent=cabin?'Leave rooms':'Hotel rooms';
+ $('sail').textContent=sail?'Return ashore':'Sail';
+ for(const [key,state] of [['room',cabin],['sail',sail]]){
+   $(key).setAttribute('aria-pressed',state);$(key).classList.toggle('on',state)
+ }
+ $('route').hidden=!(sail||cabin);
+ locationPicker.querySelector('[value="43"]').textContent=cabin?'Sands • guest floor':views[43][0];
+ locationPicker.querySelector('[value="35"]').textContent=sail?'Singapore Strait • sailing':views[35][0];
+ if(cabin||sail){
+   $('walk').textContent=cabin?'Other room':'Go ashore';
+   $('walk').hidden=sail;
+   $('compare').hidden=true
+ }
+ $('flight').title=cabin?'Fly outside Tower 2 (F)':'Take off or land (F)';
+ $('forward').textContent=sail?'Faster':'Forward';
+ $('back').textContent=sail?'Slower':'Back';
  $('touch').classList.toggle('active',!overview);
  $('flight').classList.toggle('on',active);
- $('navhint').textContent=swimming?'WASD swim · Drag to turn · V waterline · F fly · Exit pool for deck':stroll?'Drag to look around · WASD to take control · V for visitor':circle?'Drag to stop · F to take control':overview?'Drag to orbit · Scroll to zoom · F to take off':
+ $('navhint').textContent=sail?'A / D steer · W / S speed · Drag to look · V camera · F fly':cabin?'WASD walk · Drag to look · V camera · Walk up to a door to open it':swimming?'WASD swim · Drag to turn · V waterline · F fly · Exit pool for deck':stroll?'Drag to look around · WASD to take control · V for visitor':circle?'Drag to stop · F to take control':overview?'Drag to orbit · Scroll to zoom · F to take off':
    (active?'WASD steer · E / Q rise and descend · Shift fast · F land':'WASD move · Drag to look · F fly · V camera · G wave');
 }
+function leaveSpecial(){
+ boat?.exit();accommodation?.exit();
+ if(hotelGroup())hotelGroup().visible=true;
+ if(lowHotel)lowHotel.visible=!hotelReady;
+ drag=null
+}
+function visit(mode,second=false){
+ if(autoShow)show('');
+ leaveSpecial();keys.clear();circle=stroll=null;
+ overview=false;controls.enabled=false;
+ if(mode==='room'){
+   locationPicker.value='43';
+   accommodation??=guestFloor(scene,geometry);
+   if(hotelGroup())hotelGroup().visible=false;
+   if(lowHotel)lowHotel.visible=false;
+   roomTwo=second;accommodation.enter(visitor,second);mark('room');
+   frameLayout();visitor.update(0,keys,nightLevel)
+ }else{
+   locationPicker.value='35';boat??=createSailing(scene,cam,visitor);
+   boat.enter();frameLayout();boat.update(0,keys,nightLevel,waterClock)
+ }
+ refresh();applySolar();gate();document.body.classList.add('showing')
+}
+function ashore(){locationPicker.value='2';placeVisitor()}
+$('room').onclick=()=>{
+ if(!indoors())return visit('room');
+ locationPicker.value='30';placeVisitor()
+};
+$('sail').onclick=()=>aboard()?ashore():visit('sail');
 function placeVisitor(air=false){
+ leaveSpecial();
  circle=null;stroll=null;
  if(!air&&[33,37].includes(+locationPicker.value))locationPicker.value='21';
  else if(!air&&[34,35,36,38].includes(+locationPicker.value))locationPicker.value='2';
@@ -539,7 +613,16 @@ function placeVisitor(air=false){
  document.body.classList.add('showing');applySolar()
 }
 function gate(){
- transfer=(!overview&&!visitor.flying&&!visitor.swimming)?nearby(visitor.foot):null;
+ let label='';
+ if(aboard())label='Singapore Strait  ·  '+boat.status;
+ if(indoors()){
+   const name=accommodation.name(visitor.foot);
+   label=name==='Corridor'?'Walk forward through the door':'Sands Premier  ·  '+name;
+   if(name!=='Corridor')roomTwo=name==='Two queens';
+   if($('route').dataset.room!==name)$('route').dataset.room=name
+ }
+ if($('route').textContent!==label)$('route').textContent=label;
+ transfer=(!overview&&!visitor.flying&&!visitor.swimming&&!indoors()&&!aboard())?nearby(visitor.foot):null;
  const el=$('transfer');
  if(el.hidden!==!transfer)el.hidden=!transfer;
  if(transfer&&el.textContent!==transfer.label+' · Instant')el.textContent=transfer.label+' · Instant'
@@ -560,6 +643,7 @@ $('stroll').onclick=()=>{
  refresh()
 };
 function closeVisit(swim){
+ leaveSpecial();
  if(autoShow)show('');
  circle=stroll=null;keys.clear();overview=false;controls.enabled=false;
  locationPicker.value=swim?'37':'43';
@@ -578,6 +662,14 @@ $('swim').onclick=()=>{
  else closeVisit(true)
 };
 function takeOff(){
+ if(loading)return;
+ if(!cityReady)return requestLayer('city',takeOff);
+ if(indoors())return closeVisit(false);
+ if(aboard()){
+   const point=boat.position.clone().setY(12.8),aim=cam.getWorldDirection(V());
+   leaveSpecial();keys.clear();visitor.place(point,Math.atan2(aim.x,aim.z),true,-.16);
+   visitor.update(0,keys,nightLevel);frameLayout();refresh();return
+ }
  stroll=null;
  if(!visitor)return;
  if(overview&&(atApple()||atSands()||waterPlaces.includes(+locationPicker.value))&&cam.position.y>1.85){
@@ -646,6 +738,7 @@ $('circle').onclick=()=>{
  document.body.classList.add('showing')
 };
 function jump(){
+ leaveSpecial();
  circle=null;stroll=null;
  const i=+locationPicker.value;
  const [,from,to]=views[i];
@@ -672,10 +765,10 @@ locationPicker.onchange=()=>{
   if(atApple())placeVisitor();else if(overview)jump();else placeVisitor(i===10||i===11||visitor.flying)
  }
 };
-$('reset').onclick=()=>overview?jump():placeVisitor(false);
+$('reset').onclick=()=>indoors()?visit('room',roomTwo):aboard()?visit('sail'):visitor?.swimming?closeVisit(true):overview?jump():placeVisitor(false);
 $('flight').onclick=takeOff;
-$('walk').onclick=()=>overview?placeVisitor():jump();
-$('view').onclick=()=>{visitor.switchView();refresh()};
+$('walk').onclick=()=>indoors()?visit('room',!roomTwo):aboard()?ashore():overview?placeVisitor():jump();
+$('view').onclick=()=>{if(aboard())boat.toggleView();else visitor.switchView();refresh()};
 $('hide').onclick=()=>{document.body.classList.add('clean');$('restore').hidden=false};
 $('restore').onclick=()=>{document.body.classList.remove('clean');$('restore').hidden=true};
 $('creditlink').onclick=$('about').onclick=e=>{e.preventDefault();keys.clear();$('info').showModal()};
@@ -687,13 +780,13 @@ canvas.addEventListener('wheel',stopCircle,{capture:true,passive:true});
 canvas.addEventListener('pointerdown',e=>{if(!overview&&visitor){drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}});
 canvas.addEventListener('pointermove',e=>{
  if(!drag||overview)return;
- stroll?.unlock();visitor.look(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];
+ stroll?.unlock();(aboard()?boat:visitor).look(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];
 });
-canvas.addEventListener('wheel',e=>{if(!overview&&visitor){e.preventDefault();visitor.distance(e.deltaY)}},{passive:false});
+canvas.addEventListener('wheel',e=>{if(!overview&&visitor){e.preventDefault();(aboard()?boat:visitor).distance(e.deltaY)}},{passive:false});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);
 addEventListener('keydown',e=>{
  if(e.target.id==='seekfx'&&e.code.startsWith('Arrow'))return;
- if(!visitor||$('info').open||$('reference').open||e.ctrlKey||e.altKey||e.metaKey||e.target.type==='date')return;
+ if(loading||!visitor||$('info').open||$('reference').open||e.ctrlKey||e.altKey||e.metaKey||e.target.type==='date')return;
  if(stroll&&e.code.startsWith('Arrow'))stroll.unlock();
  if(e.code==='KeyF'&&!e.repeat)takeOff();
  if((circle||overview&&atSands())&&['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ'].includes(e.code))takeOff();
@@ -721,13 +814,17 @@ addEventListener('resize',()=>{
 });
 let last=0,lastProbe=0;
 function frame(now){
+ if(loading)return;
  const dt=Math.max(0,Math.min(.12,(now-last)*.001));last=now;
  if(play){
   animMin+=dt*12;
   if(animMin>=1440){animMin-=1440;date.value=new Date(Date.parse(date.value)+86400000).toISOString().slice(0,10)}
   time.value=Math.floor(animMin);applySolar()
  }
- if(!overview){
+ if(aboard()){
+   boat.update(dt,keys,nightLevel,waterClock+dt);followShadow()
+ }else if(!overview){
+  if(indoors())accommodation.update(dt,visitor.foot,nightLevel);
   if(stroll&&['KeyW','KeyA','KeyS','KeyD'].some(key=>keys.has(key))){stroll=null;refresh()}
   const guidance=stroll?.steer(visitor.foot);
   if(stroll&&!guidance){stroll=null;refresh();notify('End of the 100 m walk')}
@@ -753,38 +850,53 @@ function frame(now){
  }
  merlion(waterClock,wm.uniforms.day.value,nightLevel,cam);
  poolLight(cam,waterClock,wm.uniforms.day.value,nightLevel,fire,breeze?1:0);
- mirrors(cam,solarKey,wm.uniforms.day.value);reflectVisitor(cam,!overview,nightLevel,draw);
+ if(!indoors()&&!aboard()&&!visitor.swimming)mirrors(cam,solarKey,wm.uniforms.day.value);
+ reflectVisitor(cam,!overview&&!indoors()&&!aboard(),nightLevel,draw);
  requestAnimationFrame(frame)
 }
 const paint=()=>new Promise(r=>setTimeout(r,32));
-async function init(){
- date.value=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
- $('splash').style.backgroundImage='linear-gradient(180deg,#03151c22 0%,#07111ad9 89%),url("'+PHOTOS['09']+'")';
- $('status').textContent='Loading the visitor and the bay…';
- await paint();
- let count=0;
- await Promise.all([setupTextures(),...Object.entries(MODELS).map(async m=>{
-  await addModel(m);
-  $('status').textContent='Opening models · '+(++count)+' / 10'
- })]);
-
- $('status').textContent='Mapping the streets and gardens…';await paint();
- prepareFullerton();
- createLandscape(scene,site,resources,cityBlocks(site));
- addCoast(scene);
- facades=createFacades(scene,site,{...photos,'09':photos.offices,'32':photos.skyline});
- finishHelix(loaded.Helix);
- sands=finishSands(loaded['Marina-Bay-Sands'],photos,resources,{denseBeds:true});
- arrival=addArrival(loaded['Marina-Bay-Sands'],photos,resources);
- greenery=plantHotel(scene,resources);
- finishStadium(loaded['National-Stadium'],photos);
- lights.push(...finishGrove(loaded['Supertree-Grove'],photos));
- $('status').textContent='Checking the walking surfaces…';await paint();
- appleLight=finishApple(loaded['Apple-Marina-Bay-Sands'],photos,resources);
- loaded.Wharf=createWharf(scene,photos,resources);
- loaded.Shoppes=createShoppes(scene,{...photos,'32':photos.skyline},resources);
- plants=plantWharf(scene,resources);
- const hotel=loaded['Marina-Bay-Sands'];
+function failed(e){
+ loading=true;
+ $('splash').hidden=false;$('status').hidden=false;
+ $('status').textContent='Could not open this view. '+e.message+' Reload to retry.';
+ console.error(e)
+}
+async function progress(text){
+ $('status').textContent=text;
+ await paint()
+}
+function present(){
+ // The first real scene is drawn before dismissing the loading layer.
+ // Compile only the materials visible from this camera.
+ loading=false;showEpoch=last=performance.now();
+ frame(last);
+ mark('interactive');
+ document.body.dataset.ready='yes';
+ $('status').hidden=true;$('splash').hidden=true
+}
+async function loadHorizon(){
+ await progress('Opening the waterfront and visitor…');
+ background=new T.Group();scene.add(background);
+ await Promise.all([
+   setupTextures('horizon'),readHorizon(HORIZON).then(g=>geometry=g),
+   ...['Visitor','ArtScience-Museum','Apple-Marina-Bay-Sands','Singapore-Flyer'].map(k=>addModel([k,MODELS[k]])),
+   addModel(['DistantHotel',MODELS['Marina-Bay-Sands']])
+ ]);
+ mark('local-assets');
+ facades=skyline(background,geometry,photos);
+ addCoast(background);
+ visitor=createVisitor(scene,model,cam,tourGround,notify);
+ mark('visitor')
+}
+async function loadHotel(){
+ if(hotelReady)return;
+ await progress('Opening the hotel and SkyPark…');
+ if(!photos.MBS)await setupTextures('hotel');
+ await addModel(['Marina-Bay-Sands',MODELS['Marina-Bay-Sands']]);
+ const hotel=hotelGroup();
+ if(lowHotel)lowHotel.visible=false;
+ sands=finishSands(hotel,photos,resources,{denseBeds:true});
+ arrival=addArrival(hotel,photos,resources);
  skypark=installSkyPark(scene,hotel,resources);
  const skin=hotel.getObjectByName('SkyPark | aluminium shell');
  const panels=hotel.getObjectByName('SkyPark | folded aluminium faces');
@@ -795,24 +907,114 @@ async function init(){
    skin.material=close?deep:panels.material;
    panels.visible=flanges.visible=close
  };
+ // Bind the original curved channel before the water shader subdivides it.
+ if(!visitor)visitor=createVisitor(scene,model,cam,tourGround,notify);
+ else visitor.registerPool(hotel.getObjectByName('SkyPark | infinity pool'));
+ poolLight=installPool(scene,renderer,hotel,water,sky,visitor,sky.material.uniforms.direction.value,haze);
+ hotel.visible=!indoors();
+ hotelReady=true;mark('skypark')
+}
+async function loadCity(){
+ if(cityReady)return;
+ await progress('Opening the full city for walking and flight…');
+ const entries=Object.entries(MODELS).filter(([name])=>!loaded[name]&&!(name==='Visitor'&&model));
+ let count=0;
+ await Promise.all([setupTextures('city'),geometry||readHorizon(HORIZON).then(g=>geometry=g),
+   ...entries.map(async pair=>{
+     await addModel(pair);
+     $('status').textContent='Opening landmarks · '+(++count)+' / '+entries.length
+   })]);
+ mark('city-assets');
+ if(background){
+   scene.remove(background);
+   // Office geometry is shared with the street view.
+   background.traverse(o=>{if(o.isMesh){
+     if(!Object.values(geometry).includes(o.geometry))o.geometry.dispose();
+     o.material.dispose()
+   }});
+   background=null;lowHotel=null
+ }
+ await progress('Mapping the streets and gardens…');
+ prepareFullerton();
+ createLandscape(scene,site,resources,cityBlocks(site));addCoast(scene);
+ facades=createFacades(scene,site,{...photos,'09':photos.offices,'32':photos.skyline},geometry);
+ finishHelix(loaded.Helix);
+ await loadHotel();
+ greenery=plantHotel(scene,resources);
+ finishStadium(loaded['National-Stadium'],photos);
+ lights.push(...finishGrove(loaded['Supertree-Grove'],photos));
+ await progress('Opening the promenade and Merlion Park…');
+ appleLight=finishApple(loaded['Apple-Marina-Bay-Sands'],photos,resources);
+ loaded.Wharf=createWharf(scene,photos,resources);
+ loaded.Shoppes=createShoppes(scene,{...photos,'32':photos.skyline},resources);
+ plants=plantWharf(scene,resources);
  fullerton=installFullerton(scene,resources,photos);
- loaded.Fullerton=fullerton.walkable;
- merlion=installMerlion(scene);
+ loaded.Fullerton=fullerton.walkable;merlion=installMerlion(scene);
+ mark('city-geometry');
+ await progress('Checking the walking surfaces…');
  terrain=createTerrain(scene,loaded);
  nearby=createTransfers(terrain);
- visitor=createVisitor(scene,model,cam,terrain,notify);
- poolLight=installPool(scene,renderer,loaded['Marina-Bay-Sands'],water,sky,visitor,sky.material.uniforms.direction.value,haze);
  fireworks=createFireworks(scene);
- fx=createSpectra(scene);
- groveFx=createRhapsody(scene,loaded['Supertree-Grove']);
+ fx=createSpectra(scene);groveFx=createRhapsody(scene,loaded['Supertree-Grove']);
+ await progress('Preparing light and reflections…');
+ mirrors=installMirrors(scene,renderer,hotelGroup(),water,sky,visitor);
+ reflectVisitor=installVisitorReflection(scene,renderer,visitor);
+ probe=glassProbe(scene,renderer,loaded['Apple-Marina-Bay-Sands'],water,sky,visitor);
+ cityReady=true;mark('city');applySolar()
+}
+async function requestLayer(layer,action){
+ if(loading)return;
+ if(cityReady||layer==='hotel'&&hotelReady)return action();
+ loading=true;keys.clear();drag=null;
+ delete document.body.dataset.ready;
+ $('splash').hidden=false;$('status').hidden=false;
+ try{
+   if(layer==='city')await loadCity();else await loadHotel();
+   action();present()
+ }catch(e){failed(e)}
+}
+function installTrips(){
+ // Every route into a heavier layer uses the same gate on touch and desktop.
+ for(const id of ['room','sail','swim','mirror','hotel','walk','stroll','circle','pool','merlion','ocean','waves','fireworks']){
+   const el=$(id),action=el.onclick;
+   el.onclick=()=>{
+     if(loading)return;
+     if(id==='room'&&!indoors()||id==='sail'&&!aboard()||id==='walk'&&indoors())return action();
+     if(id==='swim'){
+       if(!visitor.swimming)return requestLayer('hotel',action);
+       if(!terrain)terrain=createTerrain(scene,{'Marina-Bay-Sands':hotelGroup()});
+       return action()
+     }
+     return requestLayer('city',action)
+   }
+ }
+ for(const el of document.querySelectorAll('[data-show]:not(#fireworks)')){
+   const action=el.onclick;
+   el.onclick=()=>requestLayer('city',action)
+ }
+ const select=locationPicker.onchange;
+ locationPicker.onchange=()=>requestLayer('city',select)
+}
+async function init(){
+ date.value=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ $('splash').style.backgroundImage='linear-gradient(180deg,#03151c22 0%,#07111ad9 89%),url("'+PHOTOS['09']+'")';
+ installTrips();
  const query=new URLSearchParams(location.search);
- const start=query.get('start')||'sands';
+ const start=query.get('start')||'room';
  locationPicker.value=start==='bridge'?'16':start==='door'?'17':'2';
  const light=query.get('light');
  const localSun=sunCalc.getTimes(new Date(date.value+'T12:00:00+08:00'),1.284,103.86,0,480);
  time.value=light==='night'?1260:light==='noon'?mins(localSun.solarNoon):
    light==='gold'?mins(localSun.sunset)-24:mins(localSun.dusk)-9;
- placeVisitor();
+ if(['room','queen','sail','swim'].includes(start)){
+   await loadHorizon();
+   await progress(start==='sail'?'Rigging the sailboat…':start==='swim'?'Preparing the pool…':'Opening the guest floor…');
+   if(!light)time.value=start==='sail'?1042:start==='swim'?960:910;
+   if(start==='swim')await loadHotel();
+   if(start!=='swim')visit(start==='sail'?'sail':'room',start==='queen')
+ }else{
+   await loadCity();placeVisitor()
+ }
  if(start==='waves')setWavesAtDawn();
  if((start==='pool'||start==='sea'||start==='length'||start==='water')&&!light)time.value=960;
  if(start==='fireworks'||start==='poolshow')time.value=1260;
@@ -830,24 +1032,15 @@ async function init(){
    if(!light)time.value=start==='swim'?960:939;
    closeVisit(start==='swim')
  }
- mirrors=installMirrors(scene,renderer,loaded['Marina-Bay-Sands'],water,sky,visitor);
- reflectVisitor=installVisitorReflection(scene,renderer,visitor);
- probe=glassProbe(scene,renderer,loaded['Apple-Marina-Bay-Sands'],water,sky,visitor);
- sky.position.copy(cam.position);
- $('status').textContent='Preparing light and reflections…';await paint();
- roofDetail();greenery(cam.position);
- if(cam.position.distanceToSquared(apple)<160000)probe(solarKey,performance.now(),wm.uniforms.day.value,true);
- await renderer.compileAsync(scene,cam);
- roofDetail();greenery(cam.position);merlion(0,wm.uniforms.day.value,nightLevel,cam);poolLight(cam,0,wm.uniforms.day.value,nightLevel,false,0);mirrors(cam,solarKey,wm.uniforms.day.value);reflectVisitor(cam,!overview,nightLevel,draw);showEpoch=last=performance.now();$('status').hidden=true;
- document.body.dataset.ready='yes';$('splash').remove();
  if(start==='fireworks'||start==='poolshow')show('fireworks');
  if(start==='merlionWalk')placeVisitor();
  if(start==='arrival'){locationPicker.value='30';placeVisitor()}
  if(start==='crossing'){locationPicker.value='26';placeVisitor()}
  if(start==='deck'){locationPicker.value='21';placeVisitor()}
+ loading=false;
  if(start==='orbit')$('circle').click();
  if(start==='hotel')$('hotel').click();
  if(start==='walk')$('stroll').click();
- requestAnimationFrame(frame)
+ present()
 }
-init().catch(e=>{$('status').textContent=e.message;console.error(e)});
+init().catch(failed);

@@ -1,5 +1,15 @@
 # Project handover
 
+## Guest rooms, sailing and swimwear v1.9.0
+
+Use main and the [entry links](README.md). The default is a first-person view facing the king room. Start with room, queen, sail or swim for the smaller map. The former landing view remains available with start=sands. Runtime interaction is in light.html and Singapore-Light-Study.html. The two static landmark GLBs and the original rig keep their previous scope.
+
+[Scene setup](preview/scene.js) loads the horizon and visitor for nearby activities, then the hotel for swimming and the remaining city for flight or street visits. The full city is also available directly. The offline edition embeds the data. The [packer](preview/pack.mjs) makes a reduced sky texture from photo 01 and uses [horizon.mjs](preview/horizon.mjs) to compress the actual geometry. [horizon.js](preview/horizon.js) reads it with DecompressionStream. The full scene reuses the same office buffers. The renderer no longer compiles every material before showing a view. Use the tour performance marks to compare equivalent routes in a new browser context. A cold start can still be slow and the first switch to a more detailed area pauses movement.
+
+[Guest floor](preview/guestfloor.js) transforms indoor movement, camera collision and the two doors to Tower 2. The exterior shell is hidden when inside. See [room sources](preview/SUITE.md), [swimwear](preview/SWIMSUIT.md) and [sailing](preview/SAILING.md). Doors and the corridor are illustrative, fittings are static and the bath is partial. The yacht uses a wave approximation and a shoreline buffer. Board and return are shortcuts. Distant views have fewer details. Use the existing rebuild steps below. After npm ci and cache preparation run python3 package_site.py. Run node preview/test_horizon.mjs for material attributes, geometry parity and world-space movement, plus test_suite.mjs, test_swimsuit.mjs and test_sailing.mjs under preview.
+
+Verify both routes from the corridor to the windows and back, time changes, camera switching, the change of clothes, steering and return to Apple, pool exit, flight, landing, the original 48 stops and the shows. Check the homepage at laptop and phone widths. Publish the six reviewed files with the verified site ZIP digest through pages.yml. Check the 145 website files against the archive. The portal and water interactions were checked with a local Chrome browser. Next, profile shader compilation on a physical phone, improve the distant shoreline and check room finishes against more licensed close-ups.
+
 ## Homepage v1.8.1
 
 The expanded action row overlapped the photograph caption at laptop widths. The caption now sits in the reserved space below the links. Check at 941, 1120, 1280 and 1440 pixels and at phone width. Only index.html changes in the published site. The v1.8.0 tour, shader bundle and assets are byte-identical. Keep its link version for browser caches. The release uses the same six download filenames.

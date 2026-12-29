@@ -50,7 +50,7 @@ const keys=[
 ];
 export function createSwimmer(scene,joints,frame,avatar,foot,cam,focus,tilt){
   const pool=scene.getObjectByName('SkyPark | infinity pool');
-  const lane=pool&&channel(pool);
+  let lane=pool&&channel(pool);
   const wake={swimmer:new T.Vector4(),hands:new T.Vector4(),stroke:new T.Vector4(0,0,0,0)};
   let cycle=0,effort=0,time=0;
   const q=new T.Quaternion(),parent=new T.Quaternion(),turn=new T.Quaternion();
@@ -67,6 +67,7 @@ export function createSwimmer(scene,joints,frame,avatar,foot,cam,focus,tilt){
   }
   return {
     wake,
+    register(pool){lane=channel(pool)},
     start(){
       if(!lane)throw Error('Load the SkyPark pool before swimming.');
       cycle=effort=time=0;

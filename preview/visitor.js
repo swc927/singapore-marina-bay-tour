@@ -1,5 +1,6 @@
 import {finishVisitor} from './visitorfinish.js';
 import * as T from 'three';
+import {swimWardrobe} from './swimsuit.js';
 import {createSwimmer} from './swimming.js';
 
 const V=(...a)=>new T.Vector3(...a);
@@ -27,6 +28,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
    if(m.normalMap)m.normalScale.setScalar(.83);
  });
  const finish=finishVisitor(gltf);
+ const dress=swimWardrobe(body.getObjectByName('Outfit_original'));
  // Remove the captured horizontal travel while retaining hip sway and lift.
  const mixer=new T.AnimationMixer(body);
  const clip=name=>T.AnimationClip.findByName(gltf.animations,name);
@@ -90,12 +92,12 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
  const focus=new T.PointLight(0xffe6cf,0,5,2);scene.add(focus);
  const swimmer=createSwimmer(scene,joints,frame,avatar,foot,cam,focus,tilt);
  let swimming=false;
- function stopSwim(){swimming=false;swimmer.wake.stroke.x=0}
+ function stopSwim(){if(swimming)dress(false);swimming=false;swimmer.wake.stroke.x=0}
  const API={
-   get swimming(){return swimming},swimWake:swimmer.wake,stopSwim,
+   get swimming(){return swimming},swimWake:swimmer.wake,registerPool:swimmer.register,stopSwim,
    swim(){
      facing=yaw=swimmer.start();pitch=-.335;zoom=3.18;
-     flying=landing=gesturing=first=false;swimming=true;
+     flying=landing=gesturing=first=false;dress(true);swimming=true;
      air=pace=boost=bank=fast=landFlex=0;
      wave.stop();velocity.setScalar(0)
    },

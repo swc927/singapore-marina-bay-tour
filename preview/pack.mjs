@@ -1,7 +1,12 @@
+import {bakeHorizon} from './horizon.mjs';
+import sharp from 'sharp';
 import {build} from 'esbuild';
 import fs from 'node:fs';
 const text=p=>fs.readFileSync(p,'utf8');
 const b64=p=>fs.readFileSync(p).toString('base64');
+const horizon=bakeHorizon();
+// A smaller mip level of the existing panorama for indoor and offshore use.
+const skyMip=(await sharp('.cache/01.jpg').resize(2048).jpeg({quality:88}).toBuffer()).toString('base64');
 const standalone=!process.argv.includes('--web-only');
 const modelNames=fs.readdirSync('models/built').filter(f=>f.endsWith('.glb'));
 if(modelNames.length!==9)throw new Error('Expected nine built models');
@@ -19,7 +24,7 @@ const credits=['three','suncalc'].map(name=>name+'\n'+text('node_modules/'+name+
 credits.push(text('preview/VISITOR-LICENSE.txt'));
 const [source]=(await build({entryPoints:['preview/scene.js'],write:false,bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'inline'})).outputFiles;
 function write(file,m,p){
- const js='const PHOTOS='+JSON.stringify(p)+';const MODELS='+JSON.stringify(m)+';const COPYRIGHT='+JSON.stringify(credits.join('\n\n'))+';'+source.text;
+ const js='const HORIZON='+JSON.stringify(horizon)+';const SKY_MIP='+JSON.stringify('data:image/jpeg;base64,'+skyMip)+';const PHOTOS='+JSON.stringify(p)+';const MODELS='+JSON.stringify(m)+';const COPYRIGHT='+JSON.stringify(credits.join('\n\n'))+';'+source.text;
  fs.writeFileSync(file,text('preview/index.html').replace('/*BUNDLE*/',()=>js.replace(/<\/script/gi,'<\\/script')));
  console.log(file,fs.statSync(file).size)
 }
