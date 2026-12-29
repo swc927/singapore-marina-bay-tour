@@ -133,7 +133,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      wave.reset().play();
    },
    update(dt,keys,night,guide=null){
-     if(guide?.aim&&first&&!swimming){
+     if(guide?.aim&&(first||guide.tracking)&&!swimming){
        yaw+=spin(yaw,guide.yaw)*(1-Math.exp(-dt*2.3));
        pitch=damp(pitch,guide.pitch,2.3,dt)
      }

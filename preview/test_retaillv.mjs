@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {Vector3} from 'three';
-import {createRetailLV} from './retaillv.js';
+import {createRetailLV,lvPath} from './retaillv.js';
 
 const shop=createRetailLV(),bridge=shop.spawn;
 const walk=(a,x,z)=>shop.move(a,new Vector3(x,a.y,z));
@@ -51,3 +51,40 @@ shop.group.traverse(o=>{
 });
 assert.ok(draws<42&&triangles>50000&&triangles<215000);
 console.log('Island Maison bridge, cases, stairs, gallery and return passed',draws,'meshes',triangles,'triangles')
+
+const linked=createRetailLV({connected:true});
+function trip(from,points){
+ const a=from.clone();
+ for(const coords of points){
+   const target=V(...coords),start=a.clone();
+   const frames=Math.max(1,Math.ceil(a.distanceTo(target)/.11));
+   for(let j=1;j<=frames;j++){
+     const q=new Vector3().lerpVectors(start,target,j/frames);
+     const next=linked.move(a,V(q.x,a.y,q.z));
+     assert.ok(next.distanceTo(a)<.125,'No discontinuous change in position');
+     a.copy(next)
+   }
+   close(a.distanceTo(target),0)
+ }
+ return a
+}
+const exit=trip(linked.spawn,lvPath.slice(1));
+assert.equal(linked.label(exit),'Island Maison · Bookstore');
+assert.equal(linked.nearExit(exit),false);
+trip(exit,lvPath.slice(0,-1).reverse().concat([[0,0,29]]));
+const belt=V(7.4,-5,13.175);
+assert.equal(linked.label(belt),'Island Maison · Travelator');
+for(const s of [-1,1]){
+ assert.ok(Math.abs(linked.move(belt,V(7.4+5*s,-5,13)).x-7.4)<1.3);
+ assert.ok(Math.abs(linked.camera(V(7.4,-3.8,13),V(7.4+4*s,-3.8,13)).x-7.4)<1.42)
+}
+const side=[[-4.34,-10,39],[-4.34,-10,42]];
+for(let i=1;i<=128;i++){
+ const a=Math.PI*i/64;
+ side.push([-5.92+1.58*Math.cos(a),-10+5*i/128,42+1.58*Math.sin(a)])
+}
+side.push([0,-5,42]);
+const salon=trip(V(0,-10,39),side);
+assert.equal(linked.label(salon),'Watches & jewellery');
+trip(salon,side.slice(0,-1).reverse().concat([[0,-10,39]]));
+console.log('Island Maison travelator, art passage, bookstore, spiral stair and B2 round trip passed')

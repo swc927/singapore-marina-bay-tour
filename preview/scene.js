@@ -562,7 +562,7 @@ function refresh(){
    $('compare').hidden=true
  }
  if(shopping()){
-   $('walk').textContent=['apple','lv','lobby','waterfront'].includes(district.destination)?'To mall':'Waterfront';
+   $('walk').textContent=stroll?'Stop walk':mallAction();
    $('walk').hidden=false;$('compare').hidden=true;
  }
  $('flight').title=cabin?'Fly outside Tower 2 (F)':'Take off or land (F)';
@@ -570,7 +570,7 @@ function refresh(){
  $('back').textContent=sail?'Slower':'Back';
  $('touch').classList.toggle('active',!overview);
  $('flight').classList.toggle('on',active);
- $('navhint').textContent=shopping()?'WASD walk · Drag to look · V camera · T transfer · Store guide for all levels':sail?'A / D steer · W / S speed · Drag to look · V camera · F fly':cabin?'WASD walk · Drag to look · V camera · Walk up to a door to open it':swimming?'WASD swim · Drag to turn · V waterline · F fly · Exit pool for deck':stroll?'Drag to look around · WASD to take control · V for visitor':circle?'Drag to stop · F to take control':overview?'Drag to orbit · Scroll to zoom · F to take off':
+ $('navhint').textContent=shopping()?(stroll?'Walking · WASD to take control · Drag to look · V camera':'WASD walk · Drag to look · V camera · Store guide for walking routes'):sail?'A / D steer · W / S speed · Drag to look · V camera · F fly':cabin?'WASD walk · Drag to look · V camera · Walk up to a door to open it':swimming?'WASD swim · Drag to turn · V waterline · F fly · Exit pool for deck':stroll?'Drag to look around · WASD to take control · V for visitor':circle?'Drag to stop · F to take control':overview?'Drag to orbit · Scroll to zoom · F to take off':
    (active?'WASD steer · E / Q rise and descend · Shift fast · F land':'WASD move · Drag to look · F fly · V camera · G wave');
 }
 function leaveSpecial(){
@@ -585,7 +585,7 @@ function visit(mode,second=false){
  overview=false;controls.enabled=false;
  if(isRetail(mode)){
    locationPicker.value=Object.hasOwn(routes,mode)?mode:'gallery';
-   district??=retailDistrict(scene,loaded);
+   district??=retailDistrict(scene,loaded,water);
    district.enter(visitor,mode);mark('shop');
    frameLayout();visitor.update(0,keys,nightLevel)
  }else if(mode==='room'){
@@ -601,7 +601,23 @@ function visit(mode,second=false){
  }
  refresh();applySolar();gate();document.body.classList.add('showing')
 }
-shoppingGuide(k=>visit(k),()=>{keys.clear();drag=null});
+function mallAction(){
+ const dest=district.next(visitor.foot);
+ return dest==='waterfront'?'Walk outside':dest==='arcade'?'Walk to L1':dest?'Walk to mall':'Enter mall'
+}
+function guideTo(key){
+ if(!district.next(visitor.foot))return visit('gallery');
+ keys.clear();
+ stroll=district.guide(visitor.foot,key);
+ refresh();
+ if(!stroll)notify('Step into the centre aisle to start the walk')
+}
+function toggleWalk(){
+ if(stroll){stroll=null;refresh();return}
+ guideTo(district.next(visitor.foot))
+}
+shoppingGuide(k=>visit(k),()=>{keys.clear();drag=null;if(stroll){stroll=null;refresh()}},
+ ()=>shopping()&&district.destination!=='lobby',guideTo);
 function ashore(){locationPicker.value='2';placeVisitor()}
 $('room').onclick=()=>{
  if(!indoors())return visit('room');
@@ -632,7 +648,10 @@ function placeVisitor(air=false){
 }
 function gate(){
  let label='';
- if(shopping())label=district.name(visitor.foot);
+ if(shopping()){
+   label=district.name(visitor.foot);
+   if(!stroll&&$('walk').textContent!==mallAction())$('walk').textContent=mallAction()
+ }
  if(aboard())label='Singapore Strait  ·  '+boat.status;
  if(indoors()){
    const name=accommodation.name(visitor.foot);
@@ -796,7 +815,7 @@ locationPicker.onchange=()=>{
 };
 $('reset').onclick=()=>shopping()?visit(district.destination):indoors()?visit('room',roomTwo):aboard()?visit('sail'):visitor?.swimming?closeVisit(true):overview?jump():placeVisitor(false);
 $('flight').onclick=takeOff;
-$('walk').onclick=()=>shopping()?visit(['apple','lv','lobby','waterfront'].includes(district.destination)?'gallery':'waterfront'):indoors()?visit('room',!roomTwo):aboard()?ashore():overview?placeVisitor():jump();
+$('walk').onclick=()=>shopping()?toggleWalk():indoors()?visit('room',!roomTwo):aboard()?ashore():overview?placeVisitor():jump();
 $('view').onclick=()=>{if(aboard())boat.toggleView();else visitor.switchView();refresh()};
 $('hide').onclick=()=>{document.body.classList.add('clean');$('restore').hidden=false};
 $('restore').onclick=()=>{document.body.classList.remove('clean');$('restore').hidden=true};
@@ -856,8 +875,11 @@ function frame(now){
   if(shopping())district.update(dt,visitor.foot,nightLevel);
   if(indoors())accommodation.update(dt,visitor.foot,nightLevel);
   if(stroll&&['KeyW','KeyA','KeyS','KeyD'].some(key=>keys.has(key))){stroll=null;refresh()}
-  const guidance=stroll?.steer(visitor.foot);
-  if(stroll&&!guidance){stroll=null;refresh();notify('End of the 100 m walk')}
+  const guidance=stroll?.steer(visitor.foot,dt);
+  if(stroll&&!guidance){
+    const msg=stroll.blocked?'Path blocked · Move into the aisle':stroll.shopping?'Arrived · '+district.name(visitor.foot):'End of the 100 m walk';
+    stroll=null;refresh();notify(msg)
+  }
   visitor.update(dt,keys,nightLevel,guidance);
   if(lastFlight!==visitor.flying||visitor.landing!==($('flight').textContent==='Cancel landing'))refresh();
   followShadow()
@@ -1030,7 +1052,8 @@ async function init(){
  $('splash').style.backgroundImage='linear-gradient(180deg,#03151c22 0%,#07111ad9 89%),url("'+PHOTOS['09']+'")';
  installTrips();
  const query=new URLSearchParams(location.search);
- const start=query.get('start')||'room';
+ const requested=query.get('start')||'room';
+ const start=requested==='Apple Marina Bay Sands'?'apple':requested==='Louis Vuitton Island Maison'?'lv':requested;
  locationPicker.value=start==='bridge'?'16':start==='door'?'17':'2';
  const light=query.get('light');
  const localSun=sunCalc.getTimes(new Date(date.value+'T12:00:00+08:00'),1.284,103.86,0,480);

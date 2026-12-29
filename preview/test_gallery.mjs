@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import {retailPlan,createGallery} from './gallery.js';
+import {retailPlan,createGallery,bridges} from './gallery.js';
 import data from './retailguide.json' with {type:'json'};
 const V=(...a)=>new T.Vector3(...a);
 const plan=retailPlan(data);
-assert.equal(plan.size,43);assert.equal(data.length,245);
+assert.equal(plan.size,243);assert.equal(data.length,245);
 assert.equal(new Set(data.map(d=>d.name)).size,245);
 assert.equal(data.filter(r=>r.outside).length,9);
 for(const record of data){
@@ -25,13 +25,14 @@ g.group.traverse(obj=>{
 assert(tris<2000000);
 for(const [name,site] of plan){
  const here=g.entrance(name).position;
- const shop=g.move(here,here.clone().add(V(7,0,0)));
- assert.ok(shop.x>site.x+1.2,name+' door');
+ const dx=site.dir;
+ const shop=g.move(here,here.clone().add(V(dx*4.5,0,0)));
+ assert.ok((shop.x-site.x)*dx>2.7,name+' door');
  assert.ok(g.label(shop).startsWith(name));
  assert(g.move(shop,here).distanceTo(here)<1e-4);
- const facade=here.clone().add(V(0,0,1.9));
- assert(g.move(facade,facade.clone().add(V(7,0,0))).x<site.x,name+' glass');
- assert(g.move(shop,shop.clone().add(V(16,0,0))).x<site.x+7,name+' back wall');
+ const facade=here.clone().add(V(0,0,3.1));
+ assert((g.move(facade,facade.clone().add(V(dx*7,0,0))).x-site.x)*dx<0,name+' glass');
+ assert((g.move(shop,shop.clone().add(V(dx*16,0,0))).x-site.x)*dx<7,name+' back wall');
  g.update(.016,shop,.9)
 }
 const first=g.entrance().position;
@@ -47,6 +48,11 @@ for(const d of [1,-1]){
 }
 for(const y of [0,-5,-10]){
  assert(g.move(V(10,y,0),V(25,y,0)).x<12.6);
- assert(g.move(V(10,y,37),V(23,y,37)).x>22.9)
+ for(const z of bridges)assert(g.move(V(10,y,z),V(23,y,z)).x>22.9)
 }
-console.log('PASS directory, 43 shop thresholds, two escalators, six bridges, collision checks, triangles',tris);
+for(const [floor,landing] of [[-10,-7.5],[0,5]]){
+ const start=V(23,floor,5),end=V(40,landing,5);
+ const foot=g.move(start,end);assert(foot.distanceTo(end)<.01);
+ assert(g.move(foot,start).distanceTo(start)<.01)
+}
+console.log('PASS 243 doors, thresholds and back walls, four stair runs, 24 bridges, triangles',tris);

@@ -1,10 +1,12 @@
 # Finding shops at Marina Bay Sands
 
-The finder lists **245 names**, including shops, restaurants, cafés and services. Each record in [retailguide.json](retailguide.json) has a display name, one or more unit numbers, a broad browsing category, a link to Marina Bay Sands and a waterfront flag. Some boutiques share a unit or occupy more than one level. The count is by name. It does not measure the number of storefronts or 3D interiors.
+The finder lists **245 names**, including shops, restaurants, cafés and services. Each record in [retailguide.json](retailguide.json) has a display name, one or more unit numbers, a broad browsing category, a link to Marina Bay Sands and a waterfront flag. Some boutiques share a unit or occupy more than one level. The count is by name. All 245 have a destination in the walkthrough. This is a directory snapshot and may omit current tenants. A destination can represent a kiosk, service, restaurant or multi-level boutique.
+
+The [interactive index](https://swc927.github.io/singapore-marina-bay-tour/walks.html) separates venue photographs (230), product-only references (2) and descriptions (13). A shop photograph may be an older exterior view. Open the source before relying on any detail. The [walking instructions](GALLERY.md) cover both pavilion passages and the five represented levels.
 
 ## How to read the locations
 
-**01** is Bay Level, **B1** is Galleria Level, **B2** is Canal Level and **B2M** is a separate mezzanine. The [MBS illustrated floor plan](https://www.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/sands-lifestyle/SandsLifeStyle_KioskMap.pdf) shows the two pavilions, Event Plaza, Rain Oculus and surrounding unit numbers. The plan predates several tenant changes. Unit numbers indicate a published location, and do not establish the precise dimensions, appearance or current doorway of a shop. For directions on site, use the [MBS map in the resort app](https://www.marinabaysands.com/mobile-app.html).
+**02** is Level 2, **01** is Bay Level, **B1** is Galleria Level, **B2** is Canal Level and **B2M** is a separate mezzanine. The [MBS illustrated floor plan](https://www.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/sands-lifestyle/SandsLifeStyle_KioskMap.pdf) shows the two pavilions, Event Plaza, Rain Oculus and surrounding unit numbers. The plan predates several tenant changes. Unit numbers indicate a published location, and do not establish the precise dimensions, appearance or current doorway of a shop. For directions on site, use the [MBS map in the resort app](https://www.marinabaysands.com/mobile-app.html).
 
 **Waterfront** identifies two pavilions and seven dining venues where published evidence supports a waterside location. Some also have indoor entrances. A missing flag means this guide does not establish waterfront access for that place.
 

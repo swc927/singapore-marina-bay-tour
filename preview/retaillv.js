@@ -1,3 +1,5 @@
+import {passage} from './lvpassage.js';
+export {lvPath} from './lvpassage.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -71,7 +73,7 @@ function map(style){
  return t
 }
 
-export function createRetailLV(){
+export function createRetailLV({connected=false}={}){
  const group=new T.Group(),night={value:0},panes=[],solids=[],batches=new Map();
  group.name='Island Maison · bridge, leather goods and travel mezzanine';
  const shapes={
@@ -171,8 +173,11 @@ export function createRetailLV(){
  b(0,3.37,17.549,3.86,.60,.012,0xffffff,'letters');
  b(0,2.988,17.4,3.57,.016,.032,chalk,'lamp');
  b(0,.006,16.06,3.55,.012,1.78,coffee);
- b(0,-.28,0,28,.56,34,0xbb6d42,'parquet');
- b(0,-3.43,0,27.9,6.21,33.9,0x584f49,'alloy');
+ const tunnel=connected?passage({at,b,soft,bar,glass,rail,block,shade,group,solid}):null;
+ if(!connected){
+   b(0,-.28,0,28,.56,34,0xbb6d42,'parquet');
+   b(0,-3.43,0,27.9,6.21,33.9,0x584f49,'alloy')
+ }
  // Splayed walls, interrupted bands of suspended shade cloth and inset mullions.
  for(const s of [-1,1]){
    at(14*s,0,0,s*half,()=>{
@@ -360,9 +365,9 @@ export function createRetailLV(){
    at(11.81*s,0,7,-half*s,()=>wall(5,'bags'));
    at(11.81*s,0,-7.18,-half*s,()=>wall(5,'coats'));
    at(3.903*s,0,10.08,0,()=>showcase(s+4));
-   at(7.67*s,0,6.59,-s*half,()=>showcase(s+6));
-   at(5.61*s,0,5.06,0,()=>showcase(s+3));
-   at(7.99*s,0,-3.15,-s*half,()=>showcase(s+9));
+   if(!connected||s<0)at(7.67*s,0,6.59,-s*half,()=>showcase(s+6));
+   if(!connected||s<0)at(5.61*s,0,5.06,0,()=>showcase(s+3));
+   if(!connected||s<0)at(7.99*s,0,-3.15,-s*half,()=>showcase(s+9));
    at(4.38*s,0,-10.69,0,()=>showcase(s+5));
    at(6.66*s,upper,-15.2,0,()=>wall(3,'travel'));
    at(5.7*s,upper,-11.47,0,()=>{
@@ -384,8 +389,8 @@ export function createRetailLV(){
      shade(s*11.8,.004,5.5*k-11,3,8);
      if(s===1)shade(5.27*(k-2),.001,-13,2.98,3.1)
    }
-   b(5.76*s,.008,8.17,7.51,.011,8.8,0x815436,'veneer');
-   for(const r of [-1,1])b(5.76*s,.014,8.17+r*4.21,7.38,.004,.045,ivory)
+   if(!connected||s<0)b(5.76*s,.008,8.17,7.51,.011,8.8,0x815436,'veneer');
+   if(!connected||s<0)for(const r of [-1,1])b(5.76*s,.014,8.17+r*4.21,7.38,.004,.045,ivory)
  }
  // Glass-topped counter, warm upholstery and leather stools facing the staircase.
  at(4.55,0,-.21,-half,()=>{
@@ -449,7 +454,7 @@ export function createRetailLV(){
  // Two walkable slabs share a single ramp surface on the stair. Guard the
  // upper edges in both directions, even if a visitor approaches diagonally.
  function inside(x,z,r){
-   if(z>28.95-r||z< -16.8+r||Math.abs(x)>13.1-r)return false;
+   if(z>(connected?29.12:28.95-r)||z< -16.8+r||Math.abs(x)>13.1-r)return false;
    if(z>17-r&&Math.abs(x)>2.38-r)return false;
    if(Math.abs(z-17)<.447+r&&Math.abs(x)>1.69-r)return false;
    return true
@@ -461,6 +466,7 @@ export function createRetailLV(){
    return false
  }
  function step(p,x,z){
+   if(tunnel?.handle(p,x,z))return;
    const r=.244;
    if(!inside(x,z,r))return;
    const gap=Math.abs(x-stair),aisle=gap<1.52-r;
@@ -486,7 +492,9 @@ export function createRetailLV(){
    for(let i=1;i<=n;i++){
      test.lerpVectors(a,b,i/n);
      const {x,y,z}=test;
-     if(!inside(x,z,.101)||solid(x,y,z,.12,.11)||y<.14)break;
+     const below=tunnel?.cameraClear(x,y,z);
+     if(below===false)break;
+     if(below!==true&&(!inside(x,z,.101)||solid(x,y,z,.12,.11)||y<.14))break;
      if(z<=landing&&Math.abs(x)<12.5&&y>upper-.59&&y<upper+.12)break;
      if(Math.abs(x-stair)<1.65&&z>landing&&z<foot&&y<height(z)+.14)break;
      p.copy(test)
@@ -503,11 +511,12 @@ export function createRetailLV(){
      }
    },
    label(p){
+     const lower=tunnel?.label(p);if(lower)return lower;
      if(p.y>=upper-.01)return 'Travel Room';
      if(p.y>.01)return 'Mezzanine stairs';
      if(p.z>17)return 'Island Maison bridge';
      return 'Leather goods'
    },
-   nearExit:p=>p.z>19
+   nearExit:p=>p.y===0&&p.z>19
  }
 }

@@ -1,19 +1,25 @@
 import {createRetailLobby} from './retaillobby.js';
 import * as T from 'three';
-import {createRetailApple} from './retailapple.js';
-import {createRetailLV} from './retaillv.js';
-import {retailPlan,createGallery} from './gallery.js';
+import {createShoppes,followRoute} from './mallwalk.js';
+import {retailPlan} from './gallery.js';
+import {evidence} from './merchandise.js';
 import list from './retailguide.json' with {type:'json'};
 
 const plan=retailPlan(list);
-export const routes={lobby:'Hotel lobby',gallery:'Mall entrance',waterfront:'Bayfront promenade',arcade:'L1 · The Shoppes',galleria:'B1 · Galleria',canal:'B2 · Canal',apple:'Apple Marina Bay Sands',lv:'Louis Vuitton'};
+const study=r=>evidence(r)??(r.name==='Apple Marina Bay Sands'?
+ {kind:'photo',note:'Glass dome and the Avenue · Approximate displays',url:'https://www.apple.com/sg/retail/marinabaysands/'}:
+ r.name==='Louis Vuitton Island Maison'?{kind:'photo',note:'Island Maison · Opening layout study',url:'https://www.wallpaper.com/fashion/louis-vuitton-island-singapore'}:null);
+export const routes={lobby:'Hotel lobby',gallery:'Mall entrance',waterfront:'Bayfront promenade',arcade:'L1 · The Shoppes',galleria:'B1 · Galleria',canal:'B2 · Canal',mezzanine:'B2M',upper:'L2',apple:'Apple Marina Bay Sands',lv:'Louis Vuitton'};
 const V=(...a)=>new T.Vector3(...a);
 const destinations=new Map([['Apple Marina Bay Sands','apple'],['Louis Vuitton Island Maison','lv'],...[...plan.keys()].map(n=>[n,n])]);
 export const isRetail=key=>Object.hasOwn(routes,key)||plan.has(key);
-export function retailDistrict(scene,loaded){
+export function retailDistrict(scene,loaded,water){
  const zones={},restore=new Map();
- let section,zone,local,world;
+ let section,zone,local,world,sea;
  function exit(){
+   if(sea){
+     water.visible=sea.visible;water.position.y=sea.height;sea=null
+   }
    if(zone)zone.group.visible=false;
    for(const [o,v] of restore)o.visible=v;
    restore.clear();zone=null
@@ -25,36 +31,34 @@ export function retailDistrict(scene,loaded){
   enter(visitor,key){
     exit();
     section=key;
-    const dome=key==='apple',island=key==='lv',lobby=key==='lobby';
-    const name=dome||island||lobby?key:'gallery';
+    const lobby=key==='lobby';
+    const name=lobby?key:'gallery';
     if(!zones[name]){
-      const z=lobby?createRetailLobby():dome?createRetailApple():island?createRetailLV():createGallery(plan);
+      const z=lobby?createRetailLobby():createShoppes(plan);
       const g=z.group;
       scene.add(g);
-      // Only the pavilion scenes are in direct registration. The stacked
-      // cutaway sits above terrain so the basement cannot flood with bay water.
+      // The connected district is a cutaway above the terrain. Its
+      // basements must clear the city water plane and exterior paths.
       if(lobby){g.position.set(21.87,1.76,157.28);g.rotation.y=-.592}
-      else if(dome){g.position.set(-270.295,4.5,74.041);g.rotation.y=Math.atan2(-.837,.548)}
-      else if(island){g.position.set(-158.476,6.21,-125.945);g.rotation.y=2.66}
       else {g.position.set(-165,16.9,12);g.rotation.y=-.604}
       g.updateMatrixWorld(true);zones[name]=z
     }
     zone=zones[name];zone.group.visible=true;
     function hide(o){if(o&&!restore.has(o)){restore.set(o,o.visible);o.visible=false}}
-    if(dome)hide(loaded['Apple-Marina-Bay-Sands']);
-    if(island)hide(loaded['North-Crystal-Pavilion']);
     if(lobby){
       hide(loaded['Marina-Bay-Sands']);
       scene.traverse(o=>{if(o.userData.hotelBackdrop||o.name==='Marina Bay Sands podium')hide(o)})
     }
-    if(!dome&&!island&&!lobby){
+    else{
+      hide(loaded['Apple-Marina-Bay-Sands']);hide(loaded['North-Crystal-Pavilion']);
+      if(water)sea={visible:water.visible,height:water.position.y};
       hide(loaded.Shoppes);
       scene.traverse(o=>{if(/^Shoppes_|^Marina Bay Sands podium/.test(o.name))hide(o)})
     }
     const inv=zone.group.matrixWorld.clone().invert(),fwd=zone.group.matrixWorld.clone();
     local=p=>p.applyMatrix4(inv);world=p=>p.applyMatrix4(fwd);
     const {position,yaw}=zone.entrance?zone.entrance(key):{position:zone.spawn,yaw:zone.yaw};
-    visitor.place(worldPoint(position),yaw+zone.group.rotation.y,false,lobby?.04:dome?.055:island?.025:key==='canal'?.025:.007);
+    visitor.place(worldPoint(position),yaw+zone.group.rotation.y,false,lobby?.04:key==='apple'?.055:.013);
     visitor.switchView()
   },
   exit,
@@ -63,22 +67,28 @@ export function retailDistrict(scene,loaded){
     return true
   },
   camera(a,b){return b.copy(worldPoint(zone.camera(localPoint(a),localPoint(b))))},
-  update(dt,foot,night){zone.update(dt,localPoint(foot),night)},
+  update(dt,foot,night){
+    const q=localPoint(foot);
+    if(sea){
+      // The bay belongs outside. As soon as the passage is enclosed,
+      // skip the expensive sea mirror, including its nested floor passes.
+      water.visible=sea.visible&&q.y> -1.1&&q.x<15;
+      water.position.y=12.4
+    }
+    zone.update(dt,q,night)
+  },
   name(foot){return zone.label(localPoint(foot))},
   link(foot){
     const q=localPoint(foot);
     if(zone.nearLift?.(q))return {label:'Guest floor',destination:'room'};
     if(zone.nearExit?.(q)&&section==='lobby')return {label:'The Shoppes',destination:'gallery'};
-    if(zone.nearMall?.(q))return {label:'B2 · Canal',destination:'canal'};
-    if(zone.nearExit?.(q))return {label:'Waterfront',destination:'waterfront'};
-    if(zone.entrance){
-      if(q.x<0&&q.z>15)return {label:'Apple',destination:'apple'};
-      if(q.x<0&&q.z< -15)return {label:'Louis Vuitton',destination:'lv'};
-      if(q.x< -10&&Math.abs(q.z)<3)return {label:'The Shoppes',destination:'gallery'};
-      if(q.y< -7&&q.x<5)return {label:q.z>0?'Apple':'Louis Vuitton',destination:q.z>0?'apple':'lv'};
-      if(q.x>8.5&&q.x<12&&Math.abs(q.z)<2.5&&q.y>-.2)return {label:'Hotel lobby',destination:'lobby'}
-    }
+    if(zone.entrance&&q.x>8.5&&q.x<12&&Math.abs(q.z)<2.5&&q.y>-.2)return {label:'Hotel lobby',destination:'lobby'};
     return null
+  },
+  next(foot){return zone.mainExit?.(localPoint(foot))},
+  guide(foot,key){
+    const points=zone.directions?.(localPoint(foot),key);
+    return points&&followRoute(points.map(worldPoint))
   }
  }
 }
@@ -91,10 +101,13 @@ export function onQuay(p){
  return null
 }
 
-export function shoppingGuide(open,stop){
+export function shoppingGuide(open,stop,walking,walk){
  const $=k=>document.getElementById(k),dialog=$('directory'),field=$('retailSearch'),area=$('retailList');
  const create=(el,text)=>{const item=document.createElement(el);item.textContent=text;return item};
- function go(key){dialog.close();open(key)}
+ function go(key,start=false){
+   dialog.close();
+   if(!start&&walking()&&key!=='lobby')walk(key);else open(key)
+ }
  function link(text,url){
    const a=create('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a
  }
@@ -104,23 +117,34 @@ export function shoppingGuide(open,stop){
  }
  function populate(){
    const sought=field.value.trim().toLowerCase(),filter=$('retailFilter').value;
-   const visible=list.filter(r=>(!sought||(r.name+' '+r.unit+' '+r.category).toLowerCase().includes(sought))&&
-     (filter==='all'||filter==='walk'&&destinations.has(r.name)||filter==='outside'&&r.outside||r.unit.includes('#'+filter+'-')));
+   const visible=list.filter(r=>(!sought||(r.name+' '+r.unit+' '+r.category+(r.name==='Louis Vuitton Island Maison'?' LV':'')).toLowerCase().includes(sought))&&
+     (filter==='all'||study(r)?.kind===filter||filter==='outside'&&r.outside||r.unit.includes('#'+filter+'-')));
    $('shopsCount').textContent=visible.length+' of '+list.length+' listings';
    area.replaceChildren();
    for(const r of visible){
      const row=document.createElement('div'),title=document.createElement('div');
      title.append(create('strong',r.name),create('small',r.unit+' · '+r.category+(r.outside?' · Waterfront':'')));
-     row.append(title);
-     if(destinations.has(r.name)){
-       const button=create('button','Walk in');button.onclick=()=>go(destinations.get(r.name));row.append(button)
+     const ref=study(r);
+     const detail=create('small',ref?ref.note:'Illustrative layout and displays');
+     if(ref){
+       detail.append(' ',link(({photo:'Photo',product:'Product',text:'Details'})[ref.kind]+' ↗',ref.url));
+       if(ref.video)detail.append(' ',link('Tour ↗',ref.video))
      }
-     row.append(link(r.url.includes('store-directory')?'Directory ↗':'MBS ↗',r.url));area.append(row)
+     title.append(detail);row.append(title);
+     if(destinations.has(r.name)){
+       const key=destinations.get(r.name);
+       if(walking()){
+         const button=create('button','Walk here');button.onclick=()=>go(key);row.append(button)
+       }
+       const start=create('button','Start here');start.className='restart';start.onclick=()=>go(key,true);row.append(start)
+     }
+     if(ref?.url!==r.url)row.append(link(r.url.includes('store-directory')?'Directory ↗':'MBS ↗',r.url));
+     area.append(row)
    }
    if(!visible.length)area.append(create('p','No matches. Try a different name, floor or unit.'));
    area.scrollTop=0
  }
  field.oninput=populate;$('retailFilter').onchange=populate;
- $('retail').onclick=()=>{stop();populate();dialog.showModal()};
+ $('retail').onclick=()=>{stop();$('tripNote').textContent=walking()?'Walk here follows the route on foot. Start here moves you to the door.':'Choose a starting point. You can walk to other shops from inside.';populate();dialog.showModal()};
  $('resetSearch').onclick=()=>{field.value='';$('retailFilter').value='all';populate();field.focus()}
 }

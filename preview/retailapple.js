@@ -1,6 +1,8 @@
 // Metres from the centre of the glass pavilion at shop floor level.
 // See RETAILAPPLE.md for photo references and approximated details.
 import * as T from 'three';
+import {avenue,avenueWalk} from './applepassage.js';
+export {applePath} from './applepassage.js';
 
 const {PI,cos,sin,hypot,abs}=Math,TAU=2*PI;
 const vec=(x,y,z)=>new T.Vector3(x,y,z);
@@ -30,7 +32,7 @@ function art(ctx,w,h){
  }
 }
 
-export function createRetailApple(){
+export function createRetailApple({connected=false}={}){
  const group=new T.Group();group.name='Apple Marina Bay Sands · dome level';
  const solids=[],fittings=[],doors=[],lighting=[],shadows=[],nightMix={value:0};
  let seed=279,opening=0;
@@ -167,30 +169,33 @@ export function createRetailApple(){
  }
 
  // Paired escalators. The well is a real opening with separate treads.
- block(0,.975,3.46,6.7,1.15);
- b(steel,0,.001,-2.52,3.48,.007,.60,chrome);
- b(plain,0,-3.67,1,3.55,.05,6.82,ink);
- for(const s of [-1,1]){
-   b(plain,s*1.74,-1.83,1,.095,3.66,6.78,stone);
-   b(glass,s*1.724,.51,.99,.025,1.03,6.67,white);
-   b(steel,s*1.726,1.029,.99,.028,.025,6.68,chrome);
-   for(let i=0;i<23;i++){
-     const y=-.155*i-.09,z=-2.234+i*.288;
-     b(steel,s*.817,y,z,1.195,.173,.288,0x808488);
-     b(plain,s*.817,y+.089,z+.125,1.135,.007,.013,0xe3c47e)
+ if(connected)avenue({b,place,span,glass,steel,led,screen,flat,paint});
+ else{
+   block(0,.975,3.46,6.7,1.15);
+   b(steel,0,.001,-2.52,3.48,.007,.60,chrome);
+   b(plain,0,-3.67,1,3.55,.05,6.82,ink);
+   for(const s of [-1,1]){
+     b(plain,s*1.74,-1.83,1,.095,3.66,6.78,stone);
+     b(glass,s*1.724,.51,.99,.025,1.03,6.67,white);
+     b(steel,s*1.726,1.029,.99,.028,.025,6.68,chrome);
+     for(let i=0;i<23;i++){
+       const y=-.155*i-.09,z=-2.234+i*.288;
+       b(steel,s*.817,y,z,1.195,.173,.288,0x808488);
+       b(plain,s*.817,y+.089,z+.125,1.135,.007,.013,0xe3c47e)
+     }
+     for(const x of [s*.143,s*1.496]){
+       span(vec(x,.01,-2.27),vec(x,-3.51,4.18),.165,.26,steel,chrome);
+       span(vec(x,.54,-2.27),vec(x,-2.97,4.18),.044,1.05,glass,0xe0f8fa);
+       span(vec(x,1.038,-2.27),vec(x,-2.47,4.18),.083,.076,plain,ink);
+       const loop=new T.TorusGeometry(.466,.04,7,18,PI);
+       loop.rotateZ(-PI*.5);loop.rotateY(PI*.5);
+       place(loop,plain,x,.576,-2.27,1,1,1,ink)
+     }
    }
-   for(const x of [s*.143,s*1.496]){
-     span(vec(x,.01,-2.27),vec(x,-3.51,4.18),.165,.26,steel,chrome);
-     span(vec(x,.54,-2.27),vec(x,-2.97,4.18),.044,1.05,glass,0xe0f8fa);
-     span(vec(x,1.038,-2.27),vec(x,-2.47,4.18),.083,.076,plain,ink);
-     const loop=new T.TorusGeometry(.466,.04,7,18,PI);
-     loop.rotateZ(-PI*.5);loop.rotateY(PI*.5);
-     place(loop,plain,x,.576,-2.27,1,1,1,ink)
-   }
+   b(glass,0,.512,4.34,3.46,1.026,.032);b(steel,0,1.022,4.34,3.46,.03,.044,chrome);
+   b(plain,0,-1.83,4.35,3.48,3.68,.065,stone);
+   b(plain,0,-1.83,-2.40,3.48,3.65,.055,ink);
  }
- b(glass,0,.512,4.34,3.46,1.026,.032);b(steel,0,1.022,4.34,3.46,.03,.044,chrome);
- b(plain,0,-1.83,4.35,3.48,3.68,.065,stone);
- b(plain,0,-1.83,-2.40,3.48,3.65,.055,ink);
  const mirror=standard({metalness:.94,roughness:.047,color:0xe4e8ea,envMapIntensity:1.09},0);
  // The outdoor environment is shared with the dome. Add an analytic
  // reflection of its bright interior bands to the lift and video wall.
@@ -404,8 +409,12 @@ export function createRetailApple(){
  // Sweep the visitor in small steps so that a low frame rate cannot
  // carry them through a bench, through glass or into the escalator well.
  function clear(x,z,r,h){
-   if(z>14.49&&abs(x)<1.81-r){if(z>23.53-r||h>2.86&&z<16.4)return false}
+   if(z>14.49&&abs(x)<1.81-r){if(z>23.53-(connected?0:r)+1e-8||h>2.86&&z<16.4)return false}
    else if(hypot(x,z)>14.77-r)return false;
+   if(connected&&h<1.16&&abs(x)<1.745+r&&z<4.34+r&&z> -2.38-r){
+     const onLane=abs(abs(x)-.817)<.603-r;
+     if(!(onLane&&z<=-2.28+1e-6))return false
+   }
    for(const item of solids){
      if(h>item.h+.08)continue;
      const dx=x-item.x,dz=z-item.z;
@@ -431,8 +440,11 @@ export function createRetailApple(){
    }
    return p
  }
- const nearMall=p=>p.z< -2.41&&p.z> -3.67&&abs(p.x)<2.14;
+ const lane=connected?avenueWalk(clear):null;
+ const nearMall=p=>p.y>=-.01&&p.z< -2.41&&p.z> -3.67&&abs(p.x)<2.14;
  function label(p){
+   const level=lane?.label(p);
+   if(level)return level;
    if(p.z>14.75)return 'Apple · Boardwalk';
    if(nearMall(p))return 'Apple · Escalators to The Shoppes';
    if(p.z< -3.1&&abs(p.x)<4.7)return 'Apple · Forum';
@@ -441,11 +453,11 @@ export function createRetailApple(){
    return 'Apple · Dome level'
  }
  return {
-   group,spawn:vec(0,0,19.4),yaw:PI,move,camera,label,nearMall,
-   nearExit:p=>p.z>16.6,
+   group,spawn:vec(0,0,19.4),yaw:PI,move:lane?.move??move,camera:lane?.camera??camera,label,nearMall,
+   nearExit:p=>p.y>=-.01&&p.z>16.6,
    update(dt,foot,night){
      nightMix.value=night;
-     opening=T.MathUtils.damp(opening,abs(foot.z-16.3)<2.96&&abs(foot.x)<3.6?1:0,6.5,dt);
+     opening=T.MathUtils.damp(opening,foot.y>=-.01&&abs(foot.z-16.3)<2.96&&abs(foot.x)<3.6?1:0,6.5,dt);
      for(const {leaf,sign} of doors)leaf.position.x=1.848*sign*opening;
      for(const [m,k] of lighting)m.emissiveIntensity=.055+night*k;
      glass.opacity=.165-night*.073

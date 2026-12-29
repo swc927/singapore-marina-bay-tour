@@ -7,7 +7,8 @@ const scene=new T.Scene(),loaded={};
 for(const name of ['North-Crystal-Pavilion','Apple-Marina-Bay-Sands','Marina-Bay-Sands','Shoppes']){
  loaded[name]=new T.Group();scene.add(loaded[name])
 }
-const district=retailDistrict(scene,loaded);
+const sea=new T.Group();
+const district=retailDistrict(scene,loaded,sea);
 const visitor={place(v,yaw){this.foot=v;this.yaw=yaw},switchView(){}};
 const step=(forward,right=0)=>{
  const {foot,yaw}=visitor;
@@ -35,7 +36,8 @@ for(const key of Object.keys(routes)){
  }else if(key==='apple'){
    assert(!loaded['Apple-Marina-Bay-Sands'].visible);
    step(13.4);step(0,-3);step(9.1);step(0,3);
-   assert.equal(district.link(visitor.foot)?.destination,'canal')
+   assert.equal(district.link(visitor.foot),null);
+   assert.match(district.name(visitor.foot),/Escalators/)
  }else if(key==='lv'){
    assert(!loaded['North-Crystal-Pavilion'].visible);
    step(16.8);step(0,-3.5);step(13);
@@ -54,4 +56,29 @@ for(const key of Object.keys(routes)){
 assert(!isRetail('toString'));
 assert.equal(onQuay(V(-284,4.5,83)).destination,'apple');
 assert.equal(onQuay(V(9,2,180)).destination,'lobby');
-console.log('PASS 8 indoor and waterfront routes, world-space crossings, guest lift, Apple landing and upper LV gallery');
+// Sample the real visitor's velocity smoothing and world/local transforms.
+// There must be no placement or jump at a waterline or underground seam.
+for(const key of ['apple','lv']){
+ for(const dt of [.016,.05]){
+   district.enter(visitor,key);
+   const foot=visitor.foot,top=foot.y,velocity=V();
+   const guide=district.guide(foot,district.next(foot));
+   assert(guide);
+   for(let i=0;i<5000;i++){
+     const instruction=guide.steer(foot,dt);
+     if(!instruction)break;
+     const before=foot.clone();
+     velocity.lerp(instruction.velocity,1-Math.exp(-16*dt));
+     district.move(foot,velocity.clone().multiplyScalar(dt));
+     assert(foot.distanceTo(before)<=dt*4.25);
+     assert.equal(district.link(foot),null);
+     assert.equal(visitor.foot,foot)
+   }
+   assert(!guide.blocked);
+   assert(Math.abs(top-foot.y-10)<.01);
+   assert.match(district.name(foot),/Canal/);
+   district.update(dt,foot,.5);assert(!sea.visible);
+   district.exit();assert(sea.visible);assert.equal(sea.position.y,0)
+ }
+}
+console.log('PASS ten entrances, world-space crossings, guest lift and pavilion-to-mall walks at two frame rates');

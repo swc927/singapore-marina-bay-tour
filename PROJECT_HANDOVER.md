@@ -1,6 +1,22 @@
 # Project handover
 
-## Waterfront and hotel interiors v1.10.0
+## Connected pavilion routes v1.11.0
+
+Start with [Apple](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.11.0&start=apple), [Louis Vuitton](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.11.0&start=lv) or the [reference index](https://swc927.github.io/singapore-marina-bay-tour/walks.html). The [walkthrough](preview/GALLERY.md) describes manual and guided movement. **Walk here** follows the navigation graph. **Start here** and the location menu intentionally restart a visit. The lobby, guest floor and flights remain separate.
+
+### Architecture and data
+
+- [mallwalk.js](preview/mallwalk.js) transforms the pavilions into the gallery frame. Collision is sampled every 7.5 cm or less. A shared graph connects the two passages, two bridges, five shopping levels and every shop. Its controller supplies velocity, yaw and pitch to the visitor. It never places the visitor at a crossing. Manual movement cancels guidance. Dragging releases the camera.
+- [retail.js](preview/retail.js) handles placement, the directory, water visibility and restoration of the exterior models. [gallery.js](preview/gallery.js) creates the architectural shell, glazed doors and railings. It builds merchandise and signage near the current 40 m section. [galleryfinish.js](preview/galleryfinish.js) batches instanced geometry and renders the canal and polished stone reflections. [merchandise.js](preview/merchandise.js) defines the per-business evidence and 23 display families. [walkguide.mjs](preview/walkguide.mjs) writes a standalone reference index into the site stage.
+- The directory covers 245 businesses including seven waterfront restaurants and the two pavilions. Its 230 venue references include older views and frontages. Two links show products only. Thirteen are descriptions. Store placement, product models, upper bridges, escalator slopes and kiosks are approximate. The canal occupies the southern portion. The cutaway sits above exterior terrain and adjusts the bay plane while active. Use the resort map for real directions.
+
+### Build, verification and next steps
+
+Restore assets via [the rebuild guide](models/REBUILD.md). Run `node preview/test_mallwalk.mjs`, `node preview/test_merchandise.mjs`, `node preview/test_retail.mjs` and `python3 package_site.py`. The package runs all four and the wider regression suite. Verification covers 245 round trips, guidance across levels and both pavilion passages, room clearances, material and source counts, plus interactive Chrome walks through both passages and into Zara. Check the guide counts on mobile and desktop, including the 245 distinct launch targets. The 89-second video is an in-engine preview captured before the final palette, soffit and reflection adjustments. It shortens capture stalls and cuts between routes.
+
+Start-up remains hardware dependent. Two local Chrome tests of Apple after deferring distant merchandise took about 127 and 162 seconds to reach the interactive state. Loading and shader compilation still dominate. Next, split the skyline and Apple launch assets further, check the remaining text and product-only venues against dated photos, and use permission-cleared surveys for accurate room envelopes, displays and product shapes. Preserve original credits and retain the earlier release for historical comparison.
+
+## Historical release v1.10.0 · Waterfront and hotel interiors
 
 Use main and the links in [README](README.md). [The Shoppes](preview/GALLERY.md) covers the three-level walkthrough and the scope of the cutaway. The phone and keyboard share the same controls. From **Shoppes**, **Store guide** or the location picker, choose the Tower 1 lobby, one of the two separate pavilions, an entrance, Bay Level, Galleria or the canal. Guest lifts, tunnels and the transitions to the two pavilions are instant. The guest floor is still the default.
 
@@ -100,7 +116,7 @@ Prioritise additional licensed overlapping street and aerial views, surveyed ent
 
 ## Runtime
 
-The [public site](https://swc927.github.io/singapore-marina-bay-tour/) serves three static pages. The landing page separates supplied photographs from simulated views. The guide uses an equirectangular panorama, searchable source photos, geographic anchors and the full prompt. The scene uses Three.js with a reflected camera and animated water distortion. SunCalc supplies degrees from north and solar elevation for UTC+8. Emission, exposure, colour and haze are artistic approximations. The map and 3D model translations are documented in MAP-LICENCE.md and models/PLACEMENT.tsv.
+The [public site](https://swc927.github.io/singapore-marina-bay-tour/) serves four static pages including the shop reference index. The landing page separates supplied photographs from simulated views. The guide uses an equirectangular panorama, searchable source photos, geographic anchors and the full prompt. The scene uses Three.js with a reflected camera and animated water distortion. SunCalc supplies degrees from north and solar elevation for UTC+8. Emission, exposure, colour and haze are artistic approximations. The map and 3D model translations are documented in MAP-LICENCE.md and models/PLACEMENT.tsv.
 
 The terrain module shares the façade building list with the renderer. It indexes static triangles, mapped footprints, water edges, both elevated decks and the Apple waterfront. Four optional two-way instant transfers reach existing deck or ground positions. Run `node preview/test_terrain.mjs` with the nine GLBs to check 18 existing starts and the rooftop, 1,080 initial walking steps, continuous waterfront routes, deck heights, all four return trips and refusal to land in the bay. Run `node preview/test_visitor.mjs` for rig, motion, first-person switching and landing. The camera and animation code remain in the browser bundle. The GLB can be imported separately with WebP support.
 
@@ -111,10 +127,10 @@ The independent silent studies in preview/spectra.js and preview/rhapsody.js use
 Use the README build from a clean checkout. The guide generator verifies the numbered images. The Blender runner checks each pair before replacing the selected outputs. The packager bundles the local scene, creates a separate lightweight HTML entry point for hosted assets and tests each ZIP. Inspect the exact staged diff and scan the binaries for local paths and credentials before release.
 
 1. In Chrome check the home links, photo 01, 71 gallery entries, 53 research entries, 33 locations, credit details and the prompt text. Check all three light effects, pause, dated sunrise and sunset, the 24-hour slider, third-person walking, the first-person switch, photo comparison, flight, reset and return to overview. Verify viewport fit on a narrow screen. Expect a slower first load on software graphics.
-2. Publish the reviewed commit on main. Create a new versioned GitHub Release containing only the six named deliverables from dist. These are Singapore-Game-Prompt.txt, Singapore-Models.zip, Singapore-Reference-Pack.zip, Singapore-Site.zip, Singapore-Photo-Guide.html and Singapore-Light-Study.html. Keep all author credits, licences and source links. Each public download should match the local SHA256 digest.
-3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.6.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
-4. Inspect the workflow result and check all three public pages and release links in a fresh browser context. To revert, dispatch the workflow with the previous release and that release’s checksum. Homepage download links follow the latest GitHub Release.
+2. Publish the reviewed commit on main. Create a new versioned GitHub Release containing the six named deliverables from dist and the two checked walk supplements. These are Singapore-Game-Prompt.txt, Singapore-Models.zip, Singapore-Reference-Pack.zip, Singapore-Site.zip, Singapore-Photo-Guide.html and Singapore-Light-Study.html. For v1.11.0 attach dist/site/walks.html as Walking-The-Shoppes.html and the reviewed silent preview as Walking-The-Shoppes.mp4. Keep all author credits, licences and source links. Each public download should match the local SHA256 digest.
+3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.11.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
+4. Inspect the workflow result and check all four public pages and release links in a fresh browser context. To revert, dispatch the workflow with the previous release and that release’s checksum. Homepage download links follow the latest GitHub Release.
 
 ```sh
-gh workflow run pages.yml --ref main -f tag=v1.6.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
+gh workflow run pages.yml --ref main -f tag=v1.11.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
 ```

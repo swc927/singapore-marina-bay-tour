@@ -96,7 +96,7 @@ void main(){
  grad=vec3(e.yz/shape,e.w);
  zone=vec4(openWater,shore.g,wall.y,wall.z);
  ridge=vec3(wall.w,e.x,wall.x);
- wPos=vec3(p.x,height,p.y);
+ wPos=vec3(p.x,height+modelMatrix[3].y,p.y);
  vUv=textureMatrix*vec4(p.x,-p.y,-height,1.);
  gl_Position=projectionMatrix*viewMatrix*vec4(wPos,1.);
 }`;

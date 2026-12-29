@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert';
 import {Vector3} from 'three';
-import {createRetailApple} from './retailapple.js';
+import {createRetailApple,applePath} from './retailapple.js';
 
 const store=createRetailApple(),v=(x,z,y=0)=>new Vector3(x,y,z);
 let triangles=0,meshes=0;
@@ -53,3 +53,37 @@ for(const sign of [-1,1]){
 assert(store.camera(v(0,19,1.2),v(10,19,1.3)).x<1.8);
 assert(store.move(inside,v(0,25)).z<23.54);
 console.log('Apple · entrance, aisles, escalators, Forum, glass and camera passed',{triangles,meshes});
+
+const connected=createRetailApple({connected:true});
+const bridge=v(0,23.53);
+for(const sign of [1,-1]){
+ const path=applePath.map(([x,y,z])=>v(x===-3?x:x*sign,z,y));
+ // Both lanes use the same approach on the side opposite the lift.
+ let p=connected.move(connected.spawn,bridge);
+ assert(p.distanceTo(bridge)<1e-6);
+ for(const q of [...path,...path.slice().reverse(),bridge]){
+   const target=q.clone(),distance=q.distanceTo(p);
+   const n=Math.max(1,Math.ceil(distance/.135));
+   const delta=q.clone().sub(p).divideScalar(n);
+   for(let j=0;j<n;j++){
+     const d=connected.move(p,p.clone().add(delta));
+     assert(d.distanceTo(p)<=.136,'no jumps');
+     p=d
+   }
+   assert(p.distanceTo(target)<1e-6,'route blocked at '+p.toArray()+' en route to '+target.toArray())
+ }
+}
+const descent=connected.move(v(.817,-3.1),v(.817,6));
+assert.match(connected.label(descent),/Escalators/);
+assert(descent.y< -4);
+assert(connected.move(descent,v(-2,6)).x>0,'centre handrail');
+assert(connected.move(descent,v(2,6)).x<1.46,'outer handrail');
+assert(connected.move(v(-3,1),v(0,1)).x< -1.7,'upper balustrade');
+assert(connected.move(v(0,20,-10),v(0,61,-10)).z<22,'product table');
+assert(!connected.nearExit(v(0,19,-10)));
+assert.match(connected.label(v(1.45,24,-10)),/Mac/);
+assert.match(connected.label(v(-2.88,24,-10)),/Accessories/);
+assert(connected.camera(v(1.5,24,-8.4),v(5,24,-8.4)).x<3.34,'Avenue wall');
+assert(connected.camera(v(1.5,24,-8.4),v(1.5,24,-4)).y< -6.7,'Avenue ceiling');
+assert(connected.move(v(0,59,-10),v(0,70,-10)).z<=61.000001);
+console.log('Apple · continuous walk from bridge to B2 and back on both lanes, level separation, camera and displays passed');

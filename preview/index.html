@@ -192,6 +192,14 @@ body.lodging #experiences :is(#ocean,#stroll,#circle,#waves,#wind,#pool){display
 #retailList>div>div{flex:1;font-size:14px}
 #retailList button{color:#153028;background:#a7ecd9}
 #retailList a{white-space:nowrap}
+#retailList small{margin-top:4px;line-height:1.35}
+#retailList .restart{background:transparent;border:1px solid #adc8c783;color:#cee7e4}
+#retailList button{flex-shrink:0}
+@media(max-width:570px){
+ #retailList>div{flex-wrap:wrap}
+ #retailList>div>div{flex:1 1 100%}
+ #retailList>div>a{margin-left:auto}
+}
 body.shopping #experiences :is(#ocean,#stroll,#circle,#waves,#hotel,#wind,#pool,#mirror,#sequence,[data-show]),body.fireworks #retail{display:none}
 body.shopping #touch .steer{display:block}
 body.shopping #route{max-width:min(460px,83vw)}
@@ -232,9 +240,9 @@ body.shopping #route{max-width:min(460px,83vw)}
 <dialog id="directory" aria-labelledby="shopTitle">
 <div class="strip"><div><small>Marina Bay Sands · Singapore</small><h2 id="shopTitle">The Shoppes</h2></div><form method="dialog"><button autofocus>Close</button></form></div>
 <div id="retailRoutes"></div>
-<p>Walk into Apple and Louis Vuitton, or explore 43 sample interiors across three levels. The layout is compressed. Use the <a href="https://www.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/sands-lifestyle/SandsLifeStyle_KioskMap.pdf" target="_blank" rel="noopener">MBS floor plan ↗</a> for real directions.</p>
-<div id="referenceLinks">Photo references &nbsp; <a href="https://www.tatlerasia.com/lifestyle/travel/hotel-review-marina-bay-sands-singapore-new-look" target="_blank" rel="noopener">Rooms ↗</a> &nbsp; <a href="https://www.apple.com/sg/retail/marinabaysands/" target="_blank" rel="noopener">Apple ↗</a> &nbsp; <a href="https://eventscape.com/portfolio/louis-vuitton/" target="_blank" rel="noopener">LV ↗</a> &nbsp; <a href="https://www.safdiearchitects.com/projects/marina-bay-sands-public-realm-and-retail-galleria" target="_blank" rel="noopener">Mall ↗</a></div>
-<div id="finder"><input type="search" id="retailSearch" placeholder="Shop, category or unit" aria-label="Search shops"><select id="retailFilter" aria-label="Choose shops"><option value="all">All listings</option><option value="walk">Walkable in 3D</option><option value="outside">Waterfront</option><option value="01">L1</option><option value="B1">B1</option><option value="B2">B2</option></select><button id="resetSearch">Clear</button></div>
+<p><span id="tripNote"></span> Layouts and products are approximate. See the <a href="https://www.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/sands-lifestyle/SandsLifeStyle_KioskMap.pdf" target="_blank" rel="noopener">MBS floor plan ↗</a> for real directions.</p>
+<div id="referenceLinks">Photo references &nbsp; <a href="https://www.tatlerasia.com/lifestyle/travel/hotel-review-marina-bay-sands-singapore-new-look" target="_blank" rel="noopener">Rooms ↗</a> &nbsp; <a href="https://www.apple.com/sg/retail/marinabaysands/" target="_blank" rel="noopener">Apple ↗</a> &nbsp; <a href="https://eventscape.com/portfolio/louis-vuitton/" target="_blank" rel="noopener">LV ↗</a> &nbsp; <a href="https://www.safdiearchitects.com/projects/marina-bay-sands-public-realm-and-retail-galleria" target="_blank" rel="noopener">Mall ↗</a> &nbsp; <a href="https://www.youtube.com/watch?v=ryqtOxpgwQQ&amp;t=405s" target="_blank" rel="noopener">Day walk ↗</a> &nbsp; <a href="https://www.youtube.com/watch?v=EattBXhtNz4&amp;t=1742s" target="_blank" rel="noopener">Evening ↗</a></div>
+<div id="finder"><input type="search" id="retailSearch" placeholder="Shop, category or unit" aria-label="Search shops"><select id="retailFilter" aria-label="Choose shops"><option value="all">All listings</option><option value="photo">Venue photos</option><option value="product">Product only</option><option value="text">Description only</option><option value="outside">Waterfront</option><option value="01">L1</option><option value="B1">B1</option><option value="B2">B2</option><option value="B2M">B2M</option><option value="02">L2</option></select><button id="resetSearch">Clear</button></div>
 <output id="shopsCount" aria-live="polite"></output><div id="retailList"></div>
 </dialog>
 <dialog id="reference">
