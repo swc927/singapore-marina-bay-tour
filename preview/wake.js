@@ -2,9 +2,9 @@
 // disturbed water along that path instead of rotating old foam with the helm.
 import * as T from 'three';
 
-const {sin,cos,PI}=Math;
+const {sin,cos}=Math;
 const clamp=T.MathUtils.clamp;
-export function createWake(root,surface){
+export function createWake(root,surface,water){
  const rows=120,cols=20,step=.34,life=8;
  const strip=new T.PlaneGeometry(1,1,cols,rows);
  const p=strip.attributes.position;
@@ -45,17 +45,25 @@ export function createWake(root,surface){
        float eddy=noise(uv);
        float grain=noise(uv*4.1+eddy*3.2-clock*.32);
        float lace=noise(uv*12.7-grain*1.5+clock*.47);
-       float ridge=x-(.24*min(d,3.7)+.095*d)+(.5-eddy)*(.2+.11*d);
-       float bow=exp(-abs(ridge)*5./(.8+.19*d))*(1.-smoothstep(4.,19.,d));
-       float twirl=.5+.5*sin(d*2.6-x*4.4+eddy*6.+grain*1.7);
-       float stern=smoothstep(6.8,8.7,d)*(1.-smoothstep(.35,1.8+.105*d,x));
-       float fringe=exp(-abs(x-.205*d)*1.47)*smoothstep(5.,11.,d)*twirl;
-       float body=clamp(bow*1.6+stern*(.44+.6*twirl)+fringe*.72,0.,1.);
-       float mixin=.33*eddy+.37*grain+.3*lace;
-       float froth=smoothstep(.34,.77,mixin+.27*body-.17)*body;
-       float opacity=(.18*body+.84*froth)*trail.z*smoothstep(.2,1.4,d);
-       vec3 tint=mix(vec3(.071,.43,.47),vec3(1.35,1.59,1.57),smoothstep(.12,.78,froth));
-       tint*=mix(vec3(1.),vec3(.069,.112,.18),dusk);
+       float beam=.1+1.12*smoothstep(-.46,3.04,d)-.19*smoothstep(4.34,7.54,d);
+       float angle=max(0.,d-4.54);
+       float ridge=x-beam-.17*angle-.08+(.5-eddy)*(.13+.063*angle);
+       float bow=exp(-abs(ridge)*5.8/(.84+.097*d))*(1.-smoothstep(6.1,26.,d));
+       // Twin rudder swirls spread from separate shoulders. Leave darker
+       // lanes in the churn so that the underlying reflections survive.
+       float downstream=max(0.,d-7.5);
+       float spots=sin(d*1.95-x*3.6+eddy*5.+grain*1.53);
+       float turn=.76+.031*downstream+.18*spots;
+       float vortices=exp(-abs(x-turn)*2.8/(1.+.1*downstream));
+       float stern=smoothstep(7.1,8.2,d)*(1.-smoothstep(.32,1.45+.067*downstream,x));
+       float edge=exp(-abs(x-.249*d)*1.87)*smoothstep(5.,11.,d);
+       float body=clamp(bow*1.18+stern*(.18+.13*spots+.78*vortices)+edge*.37,0.,1.);
+       float bubbly=.29*eddy+.39*grain+.32*lace;
+       float froth=smoothstep(.4,.79,bubbly+.27*body-.12)*body;
+       float torn=1.-smoothstep(.038,.14,abs(grain-.49));
+       float opacity=(.16*body+.82*froth+.14*body*torn)*trail.z*smoothstep(.18,1.34,d);
+       vec3 tint=mix(vec3(.068,.285,.299),vec3(1.23,1.34,1.42),smoothstep(.046,.64,froth));
+       tint*=mix(vec3(1.),vec3(.046,.066,.104),dusk);
        gl_FragColor=vec4(tint,opacity);
        #include <tonemapping_fragment>
        #include <colorspace_fragment>
@@ -65,32 +73,42 @@ export function createWake(root,surface){
  ribbon.frustumCulled=false;ribbon.renderOrder=2;
  ribbon.name='Keel track and bow waves';root.add(ribbon);
  // Finite, deterministic arcs of spray, emitted at the two bow shoulders.
- const count=236,points=new T.BufferGeometry();
+ const count=432,points=new T.BufferGeometry();
  const xyz=new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage);
  const size=new T.BufferAttribute(new Float32Array(count),1);
+ const alpha=new T.BufferAttribute(new Float32Array(count),1).setUsage(T.DynamicDrawUsage);
+ const drop=new Float32Array(count*6);
+ const born=new Float64Array(count);
+ points.setAttribute('fade',alpha);
  points.setAttribute('position',xyz);points.setAttribute('radius',size);
  for(let i=0;i<count;i++)size.setX(i,.008+.038*((i*37%101)/101)**2);
  const spray=new T.Points(points,new T.ShaderMaterial({
    uniforms,transparent:true,depthWrite:false,
    vertexShader:`
-     attribute float radius;
+     attribute float radius,fade;
+     varying float density;
      void main(){
        vec4 p=viewMatrix*vec4(position,1.);
        gl_Position=projectionMatrix*p;
-       gl_PointSize=clamp(830.*radius/max(.1,-p.z),.85,6.);
+       gl_PointSize=clamp(760.*radius/max(.1,-p.z),.78,6.);
+       density=fade;
      }`,
    fragmentShader:`
      uniform float dusk;
+     varying float density;
      void main(){
        float a=1.-smoothstep(.05,.5,length(gl_PointCoord-.5));
-       gl_FragColor=vec4(vec3(1.42,1.67,1.71)*(1.-.92*dusk),a*.76);
+       gl_FragColor=vec4(vec3(1.42,1.67,1.71)*(1.-.92*dusk),a*density);
        #include <tonemapping_fragment>
        #include <colorspace_fragment>
      }`
  }));
  spray.name='Bow spray';spray.frustumCulled=false;spray.renderOrder=3;root.add(spray);
  const log=[];
- function reset(){log.length=0}
+ function reset(){
+   log.length=0;born.fill(-1);
+   if(water?.drive)water.drive.value=-1
+ }
  function update(boat,speed,night,t){
    const x=boat.position.x,z=boat.position.z,a=boat.rotation.y;
    const tip={x,z,c:cos(a),s:sin(a),speed,t};
@@ -106,34 +124,56 @@ export function createWake(root,surface){
    }
    uniforms.clock.value=t;uniforms.dusk.value=night;
    const thrust=clamp(speed/7.3,0,1);
+   if(water?.hull)water.hull.value.set(x,z,tip.c,tip.s);
+   if(water?.drive)water.drive.value=thrust;
    spray.visible=speed>1.2;
    if(spray.visible){
      for(let i=0;i<count;i++){
-       const phase=(t*(1.83+i%13*.077)+i*.618034)%1,seed=(i*29%97)/97;
-       const dx=(i%2?1:-1)*(.59+.45*seed+phase*thrust*(.56+seed));
-       const dz=-2.36+seed*2.26+phase*speed*.35;
-       const xx=x+tip.c*dx+tip.s*dz,zz=z-tip.s*dx+tip.c*dz;
-       xyz.setXYZ(i,xx,surface(xx,zz,t,true)+thrust*(.07+phase*(1-phase)*(1.1+seed))-.07,zz)
+       // Store a world-space launch, velocity and epoch. Existing droplets
+       // continue ballistically instead of rotating away as the boat turns.
+       const j=i*6,seed=(i*29%97)/97,side=i%2?1:-1;
+       const duration=.142+.358*seed;
+       const cycle=Math.floor(t/duration+i*.618034);
+       const start=(cycle-i*.618034)*duration,age=t-start;
+       if(born[i]!==start){
+         const spraySeed=(i*47+cycle*31)%127/127;
+         const dz=-2.92+spraySeed*1.88;
+         const dx=side*(.29+.82*spraySeed+.08*seed);
+         const ox=x+tip.c*dx+tip.s*dz,oz=z-tip.s*dx+tip.c*dz;
+         const lateral=side*thrust*(.58+seed*1.61);
+         const advance=speed*(.48+.28*spraySeed);
+         drop[j]=ox+tip.s*speed*age;drop[j+1]=surface(ox,oz,t,true)+.048;
+         drop[j+2]=oz+tip.c*speed*age;
+         drop[j+3]=tip.c*lateral-tip.s*advance;
+         drop[j+4]=4.905*duration*(.52+.48*thrust);
+         drop[j+5]=-tip.s*lateral-tip.c*advance;
+         born[i]=start
+       }
+       const f=age/duration;
+       alpha.setX(i,thrust*.73*(1-f*f));
+       xyz.setXYZ(i,drop[j]+age*drop[j+3],drop[j+1]+age*(drop[j+4]-4.905*age),drop[j+2]+age*drop[j+5])
      }
-     xyz.needsUpdate=true
+     xyz.needsUpdate=alpha.needsUpdate=true
    }
    for(let i=0;i<=rows;i++){
      // First eight metres follow the hull. Older stations stay in the sea.
      const d=i*step,back=Math.max(0,d-7.5),num=Math.max(0,(back-dist)/step);
      const j=Math.floor(num),u=num-j;
-     const A=back<dist?tip:log[j],B=back<dist?log[0]:log[j+1];
-     const v=back<dist?back/dist:u;
+     const A=back<=dist?tip:log[j],B=back<=dist?log[0]:log[j+1];
+     const v=back===0?0:back<=dist?back/dist:u;
      const c=A.c+(B.c-A.c)*v,s=A.s+(B.s-A.s)*v;
      const cx=A.x+(B.x-A.x)*v+s*(Math.min(7.5,d)-3.54);
      const cz=A.z+(B.z-A.z)*v+c*(Math.min(7.5,d)-3.54);
      const age=t-(A.t+(B.t-A.t)*v);
      const energy=back===0?speed:A.speed+(B.speed-A.speed)*v;
      const alpha=clamp(energy/5,0,1)*(1-clamp(age/life,0,1))**1.25*(1-i/rows)**.65;
+     const beam=.1+1.12*T.MathUtils.smoothstep(d,-.46,3.04)-.19*T.MathUtils.smoothstep(d,4.34,7.54);
+     const ridge=beam+.17*Math.max(0,d-4.54)+.08;
      for(let k=0;k<=cols;k++){
-       const id=i*(cols+1)+k,dx=(k*2/cols-1)*(.8+.35*d);
+       const id=i*(cols+1)+k,dx=(k*2/cols-1)*(.65+.13*d+ridge);
        const xx=cx+c*dx,zz=cz-s*dx;
-       const peak=.04*alpha*cos(PI*Math.min(1,Math.abs(Math.abs(dx)-.29*d)));
-       p.setXYZ(id,xx,surface(xx,zz,t,true)+.036+Math.max(0,peak),zz);
+       const peak=.06*alpha*Math.exp(-4*Math.abs(Math.abs(dx)-ridge));
+       p.setXYZ(id,xx,surface(xx,zz,t,true)+.023+peak,zz);
        track.setXYZ(id,dx,d,k&&k<cols?alpha:0)
      }
    }

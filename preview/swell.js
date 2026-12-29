@@ -43,6 +43,38 @@ vec4 breaker(vec2 q){
              amp*curve,amp*face,amp*(r-width));
 }`;
 
+// Direction, angular wavenumber, amplitude and phase. A spread of periods
+// breaks up repeating ridges. Two slight cross trains lift opposite quarters
+// of the hull at different times. These are artistic conditions in metres.
+const seaBands=[
+ [-.963,.27,.271,.121,.6],[-.83,-.558,.518,.083,2.6],
+ [.45,.893,.815,.056,4.1],[-.999,-.045,1.129,.044,1.7],
+ [-.648,.762,.417,.062,3.5],[-.37,-.929,.672,.041,.42],
+ [-.917,-.399,1.413,.026,2.87],[-.591,.807,1.62,.023,5.37]
+];
+const nearBands=[[-.74,.673,1.815,.037,1.2],[.54,.842,2.803,.017,.4],[-.964,-.266,4.612,.012,1.84]];
+// Derive GPU calls and CPU samples from the same physical parameters. Bow,
+// stern and beam contacts average the larger waves. Foam follows all scales.
+function sampler(bands){
+ const waves=bands.map(([u,v,k,h,p])=>[u*k,v*k,Math.sqrt(9.81*k),h,p]);
+ return (x,z,t)=>{
+   let height=0;
+   for(let i=0;i<waves.length;i++){
+     const w=waves[i];
+     height+=w[3]*Math.sin(w[0]*x+w[1]*z-w[2]*t+w[4])
+   }
+   return height
+ }
+}
+const longHeight=sampler(seaBands),shortHeight=sampler(nearBands);
+export function swellAt(x,z,t,foam=false){
+ return longHeight(x,z,t)+(foam?1.34*shortHeight(x,z,t):0)
+}
+function emit(bands,target){
+ return bands.map(([a,b,k,h,p])=>
+   'train('+target+',p,vec2('+a+','+b+'),'+k+','+h+','+p+');').join('\n')
+}
+
 export const waveVertex=passageGLSL+`
 uniform mat4 textureMatrix;
 uniform sampler2D coast;
@@ -68,15 +100,17 @@ void main(){
  vec4 e=vec4(0.);
 
  if(dist<1660.){
-   train(e,p,vec2(-.96,.28),.323,.285,.6);
-   train(e,p,vec2(-.83,-.558),.517,.164,2.6);
-   train(e,p,vec2(.45,.893),.815,.082,4.1);
-   train(e,p,vec2(-.999,-.045),1.129,.057,1.7);
+   if(passage>.001){
+     train(e,p,vec2(-.96,.28),.323,.285,.6);
+     train(e,p,vec2(-.83,-.558),.517,.164,2.6);
+     train(e,p,vec2(.45,.893),.815,.082,4.1);
+     train(e,p,vec2(-.999,-.045),1.129,.057,1.7);
+   }else if(openWater>.0){
+     ${emit(seaBands,'e')}
+   }
    e*=sea;
    vec4 local=vec4(0.);
-   train(local,p,vec2(-.74,.673),1.815,.037,1.2);
-   train(local,p,vec2(.54,.842),2.803,.017,.4);
-   train(local,p,vec2(-.964,-.266),4.612,.012,1.84);
+   ${emit(nearBands,'local')}
    e+=local*fade*(.32+1.02*openWater);
  }
  vec4 wall=vec4(0.);

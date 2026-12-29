@@ -2,6 +2,9 @@
 // See SAILING.md for reference, dimensions, assisted helm and limits.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {swellAt} from './swell.js';
+import {reacher} from './reacher.js';
+export {swellAt};
 import {createWake} from './wake.js';
 import {coastMask} from './seacoast.js';
 
@@ -34,6 +37,24 @@ function yacht(parent){
  const boat=new T.Group();parent.add(boat);
  boat.name='Singapore Strait | day sailer';
  const paint=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.48});
+ // Local deck coordinates lock the grain, cockpit shading and spray rail
+ // to the hull through turns. The clear finish catches grazing skylight.
+ paint.onBeforeCompile=s=>{
+   s.vertexShader='varying vec3 deckP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndeckP=position;');
+   s.fragmentShader='varying vec3 deckP;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec3 p=deckP;
+     float wood=smoothstep(.12,.2,diffuseColor.r-diffuseColor.g)*step(diffuseColor.g,diffuseColor.r*.8);
+     float g=p.x*850.+sin(36.*p.x+p.z*3.)*1.9+2.2*sin(8.*p.z);
+     float grain=(.051*sin(g)+.042*sin(g*.42)+.035*cos(g*.123))*(1.-smoothstep(1.,4.,fwidth(g)));
+     float well=smoothstep(.91,1.06,p.z)*(1.-smoothstep(.72,.75,abs(p.x)))*(1.-smoothstep(.52,.7,p.y));
+     diffuseColor.rgb*=1.+wood*grain-well*(.19+.51*exp(-32.*abs(abs(p.x)-.73))+.37*exp(-7.*abs(p.z-.93)));
+   `).replace('#include <opaque_fragment>',`
+     float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),4.);
+     outgoingLight+=vec3(.13,.185,.215)*rim*min(1.,length(outgoingLight)*2.5);
+     #include <opaque_fragment>
+   `);
+ };
  const parts=[];
  function piece(geometry,color){
    const g=geometry.index?geometry.toNonIndexed():geometry;
@@ -63,8 +84,8 @@ function yacht(parent){
  const half=u=>.019+1.25*(1-(1-u)**2.23)-.24*u**7;
  const rim=u=>.83+.19*(1-u)**3-.095*u;
  const profile=[[0,-.53,navy],[.43,-.46,navy],[.81,-.19,navy],[.872,.042,navy],
-   [.892,.094,0xec844f],[.9,.119,ivory],[.922,.153,ivory],[.924,.16,0x093b4a],
-   [.971,.39,0x0c4253],[.988,.54,0x124c60],[.989,.548,0xd9b170],[.991,.565,0xd9b170],
+   [.892,.094,0xbe3828],[.904,.128,0xd13e24],[.906,.143,ivory],[.927,.225,0x9fbfbe],
+   [.971,.39,0xe2e9e3],[.988,.54,ivory],[.989,.548,0x52697b],[.991,.565,0x52697b],
    [.992,.571,ivory],[1,-1,ivory]];
  for(const side of [-1,1]){
    piece(grid(45,profile.length-1,(u,v,i,k)=>{
@@ -122,7 +143,17 @@ function yacht(parent){
    rod([side*.83,6.86,-.76],[0,11.8,-.76],.008,steel);
    rod([side*1.18,.82,.18],[0,6.86,-.76],.008,steel);
    for(const x0 of [.12,.18,.24])rod([side*x0,1.19,-.76],[side*.6,1.19,.84],.013,x0===.12?0xbe4a37:carbon);
-   block([side*.746,1.032,-.034],.056,.162,1.52,navy);
+   // Bonded dark acrylic with polished trim and pane breaks.
+   for(let k=0;k<3;k++){
+     const z=-.63+.53*k;
+     block([side*.742,1.029,z],.04,.179,.524,carbon);
+     block([side*.76,1.047,z],.014,.12,.49,0x284c5b);
+     block([side*.769,1.105,z],.006,.006,.49,0x96b3b9)
+   }
+   rod([side*.95,.851,1.31],[side*1.081,.88,2.47],.009,0x305e65);
+   rod([side*1.081,.88,2.47],[side*.78,.915,2.72],.009,0x305e65);
+   for(let i=0;i<4;i++)rod([side*.78,.855+i*.016,1.34],[side*.78,.869+i*.016,1.34],.087,i%2?0xd6b590:0xe4ded3);
+   for(let i=0;i<6;i++)block([side*.537-.084+i*.031,1.022,.967],.017,.012+.039*(i%3),.005,navy);
    rod([side*.546,1.178,-.84],[side*.546,1.246,-.84],.017,steel);
    rod([side*.546,1.178,.36],[side*.546,1.246,.36],.017,steel);
    rod([side*.546,1.246,-.84],[side*.546,1.246,.36],.017,steel);
@@ -132,7 +163,12 @@ function yacht(parent){
  // Recessed cockpit, coach house, companionway, tiller and furling gear.
  block([0,.447,2.48],1.51,.12,2.99,0x563622);
  for(let i=-9;i<=9;i++)block([.077*i,.51,2.48],.074,.024,2.99,i%3?0xb58460:teak);
- block([0,.85,-.246],1.46,.59,2.3,ivory);
+ piece(grid(14,4,(u,v,i,j)=>{
+   const x=u*2-1;
+   const edge=[.83,.815,.782,.727,.672][j];
+   return [edge*x,[.78,.92,1.035,1.139,1.166][j],-.25-1.22+.22*x*x+.11*v,ivory]
+ }));
+ block([0,.85,-.185],1.46,.59,2.18,ivory);
  block([0,1.15,-.22],1.34,.052,2.26,ivory);
  block([0,1.187,.28],.72,.061,.89,carbon);
  block([0,.879,.91],.776,.516,.074,navy);
@@ -141,7 +177,8 @@ function yacht(parent){
  block([0,-.984,0],.122,1.16,.62,carbon);
  rod([0,1,-.76],[0,12.2,-.76],.06,carbon);
  rod([0,11.08,-.76],[0,1.04,-3.96],.012,steel);
- rod([0,1.04,-3.95],[0,1.04,-4.42],.032,carbon);
+ rod([0,1.04,-3.95],[0,1.06,-5.08],.039,carbon);
+ rod([0,1.06,-5.08],[0,.56,-3.97],.012,steel);
  // Mainsheet traveller, coiled sheets and companionway instruments.
  block([0,.575,3.63],1.42,.055,.081,carbon);
  for(const side of [-1,1]){
@@ -178,7 +215,21 @@ function yacht(parent){
    batch(r)
  }
  const tiller=new T.Group();boat.add(tiller);tiller.position.set(0,.8,3.68);
- rod([0,0,0],[0,.34,-.97],.036,teak);rod([0,.34,-.97],[.33,.46,-1.22],.024,carbon);batch(tiller);
+ rod([0,0,0],[0,.34,-.97],.036,teak);batch(tiller);
+ const hinge=mesh(boat,new T.CylinderGeometry(.017,.017,1,10),new T.MeshStandardMaterial({color:steel}));
+ const handle=mesh(boat,new T.CylinderGeometry(.019,.019,.215,12),new T.MeshStandardMaterial({color:carbon}));
+ handle.name='Tiller extension';handle.castShadow=hinge.castShadow=true;
+ const pivot=V(),delta=V(),grip=V();
+ function steer(turn){
+   tiller.rotation.y=turn*.16;
+   pivot.set(0,.34,-.97).applyQuaternion(tiller.quaternion).add(tiller.position);
+   grip.set(.21-.085*turn,1.515,2.66-.021*turn);
+   handle.position.copy(grip);handle.position.y-=.026;
+   delta.copy(grip).sub(pivot);delta.y-=.131;
+   hinge.position.copy(pivot).addScaledVector(delta,.5);
+   hinge.scale.y=delta.length();hinge.quaternion.setFromUnitVectors(up,delta.normalize());
+   return grip.applyQuaternion(boat.quaternion).add(boat.position)
+ }
 
  const lamp=new T.MeshBasicMaterial({color:0xffddb2});
  const lens=mesh(boat,new T.SphereGeometry(.055,10,8),lamp);lens.position.set(0,12.18,-.76);
@@ -234,7 +285,11 @@ function yacht(parent){
    rig.userData.fill=(pressure,t,night)=>{
      for(let i=0;i<v.count;i++){
        const y=rest[i*3+1],z=rest[i*3+2],x=rest[i*3];
-       v.setX(i,x*(pressure+.035*sin(4.4*t-3.2*y+2.4*z)+.016*sin(7.2*t+y*5.2)));
+       const h=(y-lower)/height;
+       const chord=z-(jib?3.09*h:0)-.02;
+       const bend=x*(pressure+.035*sin(4.4*t-3.2*y+2.4*z)+.016*sin(7.2*t+y*5.2));
+       const twist=-pressure*h*(.135+.03*sin(t*1.4+h*2));
+       v.setXYZ(i,bend+chord*sin(twist),y,z+chord*(cos(twist)-1));
      }
      v.needsUpdate=true;cloth.computeVertexNormals();
      fabric.emissive.setRGB(.024*night,.033*night,.048*night)
@@ -264,16 +319,7 @@ function yacht(parent){
    }
    ends.needsUpdate=true
  }
- return {boat,main,jib,tiller,lamp,rudders,sheets}
-}
-
-// Long-wave component of the same train used in swell.js. Average bow
-// and stern samples for pitch. Short ripples influence foam, not the rig.
-export function swellAt(x,z,t,foam=false){
- const train=(a,b,k,h,p)=>h*sin(k*(a*x+b*z)-Math.sqrt(9.81*k)*t+p);
- return train(-.96,.28,.323,.285,.6)+train(-.83,-.558,.517,.164,2.6)
-   +train(.45,.893,.815,.082,4.1)+train(-.999,-.045,1.129,.057,1.7)
-   +(foam?1.34*(train(-.74,.673,1.815,.037,1.2)+train(.54,.842,2.803,.017,.4)+train(-.964,-.266,4.612,.012,1.84)):0)
+ return {boat,main,jib,steer,lamp,rudders,sheets,kite:reacher(boat)}
 }
 
 export function createSailing(scene,cam,visitor){
@@ -281,7 +327,7 @@ export function createSailing(scene,cam,visitor){
  const water=scene.children.find(o=>o.material?.uniforms?.coast);
  let map=water?.material.uniforms.coast.value.image;
  const root=new T.Group();scene.add(root);root.visible=false;
- let rig,wake,first,blocked,bearing,speed,trim,turn,pan,pitch,range,windSide,heel;
+ let rig,wake,first,close,low,trimPitch,bank,heave,blocked,bearing,speed,trim,turn,pan,pitch,range,windSide,heel;
  const position=V(),cameraTarget=V(),offset=V(),station=V(.43,.527,2.99);
  const faceBow=new T.Quaternion().setFromAxisAngle(up,PI);
  const stay=V(0,9.79,3.09).normalize(),pivot=V(0,1.13,0);
@@ -297,22 +343,22 @@ export function createSailing(scene,cam,visitor){
  }
  function enter(){
    map??=coastMask().image;
-   if(!rig){rig=yacht(root);wake=createWake(root,swellAt)}
-   wake.reset();rig.main.rotation.y=-.94;
-   root.visible=true;first=blocked=false;
+   if(!rig){rig=yacht(root);wake=createWake(root,swellAt,water?.material?.uniforms)}
+   wake.reset();rig.kite.reset();rig.main.rotation.y=-.94;
+   root.visible=true;first=low=close=blocked=false;trimPitch=bank=heave=0;
    position.set(1840,0,1170);bearing=325*PI/180;speed=4.3;trim=.77;
    turn=heel=0;windSide=1;pan=.68;pitch=.228;range=17.6;
    visitor.place(position,PI)
  }
  function exit(){
    if(!root.visible)return;
-   root.visible=false;first=false;
+   root.visible=false;first=low=close=false;wake.reset();visitor.releaseHelm?.();
    visitor.frame.visible=false;visitor.frame.quaternion.identity();
    visitor.shadow.visible=false;visitor.focus.intensity=0
  }
  function update(dt,keys,night,t){
    if(!root.visible)return;
-   const {boat,main,jib,tiller,lamp}=rig;
+   const {boat,main,jib,lamp}=rig;
    const key=(k,a)=>Number(keys.has('Key'+k)||keys.has('Arrow'+a));
    const rudder=key('D','Right')-key('A','Left');
    trim=clamp(trim+dt*(key('W','Up')*.83-key('S','Down')*1.35),0,1);
@@ -333,13 +379,20 @@ export function createSailing(scene,cam,visitor){
    const level=(right,aft)=>swellAt(position.x+c*right-s*aft,position.z+s*right+c*aft,t);
    const bow=level(0,-2.64),aft=level(0,2.64);
    const plane=T.MathUtils.smoothstep(speed,4,8.8);
-   position.y=.5*level(0,0)+.25*(bow+aft)+.061*plane;
+   const surface=.5*level(0,0)+.25*(bow+aft)+.061*plane;
+   // The waterline reacts before the rig. Filter very short chop while
+   // leaving enough pitch to see the bow rise on the next crest.
+   heave=dt?damp(heave,surface,18,dt):surface;
+   position.y=heave;
    const cross=sin(wind),roll=(level(1.09,0)-level(-1.09,0))*.32;
    heel=damp(heel,cross*speed*.048-.076*turn,2.2,dt);
    boat.position.copy(position);
-   boat.rotation.set((bow-aft)/5.28+.037*plane,-bearing,heel+roll,'YXZ');
-   tiller.rotation.y=-turn*.53;
-   for(const r of rig.rudders)r.rotation.y=-turn*.53;
+   const lift=(bow-aft)/5.28+.037*plane;
+   trimPitch=dt?damp(trimPitch,lift,8.7,dt):lift;
+   bank=dt?damp(bank,roll,6.3,dt):roll;
+   boat.rotation.set(trimPitch,-bearing,heel+bank,'YXZ');
+   const grip=rig.steer(turn);
+   for(const r of rig.rudders)r.rotation.y=turn*.53;
    if(Math.abs(cross)>.15)windSide=Math.sign(cross);
    const sheet=-windSide*(.16+.46*(1-cos(wind)))+.017*sin(t*2.62);
    main.rotation.y=damp(main.rotation.y,sheet,4,dt);
@@ -348,6 +401,7 @@ export function createSailing(scene,cam,visitor){
    lamp.color.setScalar(.7+night*5);
    const pressure=-Math.tanh(4*main.rotation.y)*(.66+.43*drive);
    rig.main.userData.fill(pressure,t,night);rig.jib.userData.fill(pressure,t+.45,night);
+   rig.kite.update(dt,wind,speed,windSide,t,night);
    rig.sheets();wake.update(boat,speed,night,t);
 
    // Let the existing visitor rig supply her idle, blink and wave animation.
@@ -356,6 +410,7 @@ export function createSailing(scene,cam,visitor){
    foot.copy(station).applyQuaternion(boat.quaternion).add(position);
    frame.quaternion.identity();visitor.update(dt,none,night);
    frame.quaternion.copy(boat.quaternion).multiply(faceBow);
+   visitor.helm?.({dt,t,heel:boat.rotation.z,turn,pitch:boat.rotation.x,grip});
    frame.visible=!first;visitor.shadow.visible=false;
    focus.position.copy(foot).add(V(-s,1.96,c));focus.intensity=.4+night*6.7;
 
@@ -363,26 +418,44 @@ export function createSailing(scene,cam,visitor){
    offset.set(-sin(a)*cos(pitch),sin(pitch),cos(a)*cos(pitch));
    if(first){
      cam.position.set(.47,2.128,2.81).applyQuaternion(boat.quaternion).add(position);
-     cam.lookAt(cameraTarget.copy(cam.position).sub(offset))
+     cam.lookAt(cameraTarget.copy(cam.position).sub(offset));
+     cam.rotateZ((heel+bank)*.41*cos(pan));
+     cam.rotateX(trimPitch*.54*cos(pan))
    }else{
      const d=range*(cam.aspect<.85?1.17:1);
-     cameraTarget.copy(position);cameraTarget.y+=4.31;
+     const wide=T.MathUtils.smoothstep(range,4.2,14);
+     cameraTarget.set(.43*(1-wide),1.51+2.8*wide,2.97*(1-wide))
+       .applyAxisAngle(up,-bearing).add(position);
      cam.position.copy(cameraTarget).addScaledVector(offset,d);
-     cam.position.y=Math.max(1.34,cam.position.y);cam.lookAt(cameraTarget)
+     if(low){
+       // Follow the local wave under the camera, separately from the bow.
+       const y=swellAt(cam.position.x,cam.position.z,t);
+       cam.position.y=1.22+.69*y+Math.sin(pitch)*d;
+       cameraTarget.y-=.21;
+     }
+     cam.position.y=Math.max(low?.81:1.34,cam.position.y);cam.lookAt(cameraTarget)
    }
  }
  return {
    enter,exit,update,position,
-   get active(){return root.visible},get first(){return !!first},
+   get low(){return !!low},get close(){return !!close},get active(){return root.visible},get first(){return !!first},
    get heading(){return (bearing||0)*180/PI},
    get status(){
      const course=String(Math.round(this.heading)%360).padStart(3,'0');
      return (blocked?'Turn back · ':'')+course+'° · '+((speed||0)*1.94384).toFixed(1)+' kn'
    },
    look(dx,dy){
-     pan-=dx*.0041;pitch=clamp(pitch+dy*.0041,first?-1.42:-.133,1.35)
+     pan-=dx*.0041;pitch=clamp(pitch+dy*.0041,first?-1.42:low?-.028:-.234,1.35)
    },
-   distance(dy){range=clamp(range*Math.exp(clamp(dy,-150,150)*.0017),12,37)},
-   toggleView(){first=!first;pan=first?0:.68;pitch=first?.064:.228}
+   distance(dy){if(!first)range=clamp(range*Math.exp(clamp(dy,-150,150)*.0017),low?7:2.7,37)},
+   toggleHelm(){
+     close=!close;low=first=false;
+     pan=close?1.93:.68;pitch=close?.115:.228;range=close?3.12:17.6
+   },
+   toggleWaterline(){
+     low=!low;close=first=false;
+     pan=low?.98:.68;pitch=low?0:.228;range=low?16.9:17.6
+   },
+   toggleView(){if(close||low)range=17.6;close=low=false;first=!first;pan=first?0:.68;pitch=first?.064:.228}
  }
 }

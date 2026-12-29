@@ -147,6 +147,15 @@ export function facadeLighting(materials,photos){
         vec3 room=mix(vec3(.47,.68,.82),vec3(1.,.71,.34),step(.36,unit));
         front+=room*streetNight*mix(.021,occupied*pane*(.24+.92*unit),resolve);
         front+=outgoingLight*(masonry?.08:.16);
+        // At strait distances a pane falls below a pixel. Keep suites and
+        // plant bands legible at a broader scale as fine frames fade away.
+        float farWall=smoothstep(850.,1920.,length(vViewPosition))*(1.-resolve);
+        vec2 groupBay=bay/vec2(6.,3.);
+        float blockLight=paneHash(floor(groupBay)+buildingSeed*107.);
+        float shade=paneHash(vec2(floor(groupBay.x*.65),buildingSeed));
+        float plant=edgeCoverage(abs(fract(bay.y*.076+.38*buildingSeed)-.5),.043,.076*pixel.y);
+        front*=1.+farWall*((shade-.5)*.46+(blockLight-.5)*.24-.34*plant);
+        front+=room*farWall*streetNight*.17*smoothstep(.68,.92,blockLight)*(1.-plant);
         float wallMask=step(.5,kind)*(1.-smoothstep(.055,.27,abs(worldNormal.y)));
         outgoingLight=mix(outgoingLight,front,wallMask);
         #include <opaque_fragment>`);

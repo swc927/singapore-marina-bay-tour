@@ -1,5 +1,8 @@
 import {belowGrade,retailDistrict,shoppingGuide,isRetail,onQuay,routes} from './retail.js';
 import {guestFloor,visitorGround} from './guestfloor.js';
+import {createOffshore} from './offshore.js';
+import {straitHotel} from './straithotel.js';
+import {createRoadstead} from './roadstead.js';
 import {createSailing} from './sailing.js';
 import {readHorizon,skyline} from './horizon.js';
 import {installMerlion} from './merlion.js';
@@ -129,7 +132,7 @@ let visitor,terrain,model,overview=false,nightLevel=0,facades=()=>{},sands=()=>{
 let stroll=null,lastFlight=false,transfer=null,nearby=()=>null;
 const photos={},resources={};
 let roomTwo=false,noticeTimer,accommodation,boat,loading=true,cityReady=false,hotelReady=false;
-let geometry,background,lowHotel,district;
+let geometry,background,lowHotel,district,shore,anchorage,straitSands;
 const shopping=()=>!!district?.active;
 const aboard=()=>!!boat?.active,indoors=()=>!!accommodation?.active;
 const tourGround=visitorGround(()=>terrain,()=>shopping()?district:accommodation,()=>boat);
@@ -202,17 +205,19 @@ scene.fog=new T.FogExp2(0xbcdae4,.000248);
 const haze=C(0xdcb58a),zenith=C(0x184569);
 const sky=new T.Mesh(new T.SphereGeometry(9300,48,24),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,
- uniforms:{cloudEast:{value:null},cloudWest:{value:null},pano:{value:null},day:{value:1},direction:{value:V(1,1,0)},haze:{value:haze},zenith:{value:zenith},shine:{value:1}},
+ uniforms:{offshore:{value:0},seaTime:{value:0},cloudEast:{value:null},cloudWest:{value:null},pano:{value:null},day:{value:1},direction:{value:V(1,1,0)},haze:{value:haze},zenith:{value:zenith},shine:{value:1}},
  vertexShader:'varying vec3 dir; void main(){ dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`
  varying vec3 dir;
  uniform vec3 direction,haze,zenith;
- uniform float shine,day;uniform sampler2D pano,cloudEast,cloudWest;
+ uniform float shine,day,offshore,seaTime;uniform sampler2D pano,cloudEast,cloudWest;
  void main(){
   vec3 d=normalize(dir); float a=max(dot(d,direction),0.);
   float v=pow(clamp(d.y,0.,1.),.53);
   vec3 c=mix(haze,zenith,v);
   // Sample only sky above the skyline from Marina Bay panorama 01.
+  vec3 old=d;
+  d=normalize(d+vec3(.0027,0.,.0011)*offshore*d.y*sin(.038*seaTime));
   float u=fract(.314+atan(d.x,-d.z)/6.2831853);
   float elev=asin(clamp(d.y,0.,1.))/1.5707963;
   float cap=.592+.04*smoothstep(.52,.554,u)*(1.-smoothstep(.702,.738,u));
@@ -237,6 +242,15 @@ const sky=new T.Mesh(new T.SphereGeometry(9300,48,24),new T.ShaderMaterial({
   nite*=mix(.28,1.,smoothstep(.004,.11,haze.b));
   c=mix(c,mix(nite,daylight,day),blend);
   c+=shine*vec3(1.,.63,.31)*(pow(a,21.)*.43+pow(a,590.)*1.25+smoothstep(.99997,.999994,a)*8.);
+  if(offshore>.5){
+    float mist=exp(-max(0.,old.y)*8.);
+    float rose=pow(a,5.)*low*shine;
+    vec3 peach=vec3(1.,.39,.145);
+    c+=peach*rose*(.53*mist+.26*max(.0,clouds.g-.27));
+    c+=mist*vec3(.09,.1,.105)*day;
+    float cbd=max(0.,dot(old,normalize(vec3(-1.,0.,-.37))));
+    c+=pow(cbd,4.)*mist*vec3(.105,.061,.047)*(1.-day);
+  }
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -450,7 +464,7 @@ function applySolar(){
 }
 function followShadow(){
  const target=overview||!visitor?controls.target:visitor.foot;
- const width=!overview&&visitor?(visitor.flying?86:55):Math.max(68,Math.min(1000,cam.position.distanceTo(controls.target)*1.03));
+ const width=aboard()?13:!overview&&visitor?(visitor.flying?86:55):Math.max(68,Math.min(1000,cam.position.distanceTo(controls.target)*1.03));
  sun.shadow.bias=overview?-.000085:-.000024;
  sun.position.copy(target).addScaledVector(direction,2200);sun.target.position.copy(target);
  Object.assign(sun.shadow.camera,{left:-width,right:width,top:width,bottom:-width,near:overview?80:1500,far:overview?4950:2900});
@@ -546,6 +560,12 @@ function refresh(){
  $('view').hidden=overview;
  $('view').textContent=sail?(boat.first?'Chase view':'Deck view'):visitor?.first?'Third person':'First person';
  document.body.classList.toggle('sailing',sail);
+ $('waterline').setAttribute('aria-pressed',sail&&boat.low);
+ $('waterline').classList.toggle('on',sail&&boat.low);
+ $('waterline').textContent=sail&&boat.low?'Chase view':'Waterline';
+ $('helm').setAttribute('aria-pressed',sail&&boat.close);
+ $('helm').classList.toggle('on',sail&&boat.close);
+ $('helm').textContent=sail&&boat.close?'Chase view':'Helm';
  document.body.classList.toggle('lodging',cabin);
  document.body.classList.toggle('shopping',shopping());
  $('retail').textContent=shopping()?'Store guide':'Shoppes';
@@ -599,6 +619,9 @@ function visit(mode,second=false){
    frameLayout();visitor.update(0,keys,nightLevel)
  }else{
    locationPicker.value='35';boat??=createSailing(scene,cam,visitor);
+   shore??=createOffshore(scene);
+   anchorage??=createRoadstead(scene,water);
+   straitSands??=straitHotel(scene);
    boat.enter();frameLayout();boat.update(0,keys,nightLevel,waterClock)
  }
  refresh();applySolar();gate();document.body.classList.add('showing')
@@ -821,6 +844,8 @@ locationPicker.onchange=()=>{
 $('reset').onclick=()=>shopping()?visit(district.destination):indoors()?visit('room',roomTwo):aboard()?visit('sail'):visitor?.swimming?closeVisit(true):overview?jump():placeVisitor(false);
 $('flight').onclick=takeOff;
 $('walk').onclick=()=>shopping()?toggleWalk():indoors()?visit('room',!roomTwo):aboard()?ashore():overview?placeVisitor():jump();
+$('waterline').onclick=()=>{if(aboard()){boat.toggleWaterline();refresh()}};
+$('helm').onclick=()=>{if(aboard()){boat.toggleHelm();refresh()}};
 $('view').onclick=()=>{if(aboard())boat.toggleView();else visitor.switchView();refresh()};
 $('hide').onclick=()=>{document.body.classList.add('clean');$('restore').hidden=false};
 $('restore').onclick=()=>{document.body.classList.remove('clean');$('restore').hidden=true};
@@ -838,7 +863,7 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('wheel',e=>{if(!overview&&visitor){e.preventDefault();(aboard()?boat:visitor).distance(e.deltaY)}},{passive:false});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);
 addEventListener('keydown',e=>{
- if(e.target.id==='seekfx'&&e.code.startsWith('Arrow'))return;
+ if(e.target.matches?.('input,select')&&e.code.startsWith('Arrow'))return;
  if(loading||!visitor||$('directory').open||$('info').open||$('reference').open||e.ctrlKey||e.altKey||e.metaKey||e.target.type==='date')return;
  if(stroll&&e.code.startsWith('Arrow'))stroll.unlock();
  if(e.code==='KeyF'&&!e.repeat)takeOff();
@@ -894,6 +919,13 @@ function frame(now){
  // should not skip a whole burst. Show pause leaves the moving water live.
  waterClock+=dt;
  wm.uniforms.time.value=waterClock;
+ const sailing=aboard();
+ sky.material.uniforms.offshore.value=sailing?1:0;
+ sky.material.uniforms.seaTime.value=waterClock;
+ shore?.(sailing,wm.uniforms.day.value,nightLevel,cityReady);
+ anchorage?.(sailing,wm.uniforms.day.value,nightLevel,waterClock);
+ straitSands?.(sailing&&!hotelReady,nightLevel);
+ if(lowHotel&&sailing)lowHotel.visible=false;
  if(!pausedAt&&autoShow)showTime+=Math.min(dt,Math.max(0,now-showEpoch)*.001);
  const t=showTime;
  const fire=autoShow==='fireworks';
@@ -1096,7 +1128,8 @@ async function init(){
    if(!light)time.value=isRetail(start)?980:start==='sail'?1042:start==='swim'?960:910;
    if(start==='swim')await loadHotel();
    if(isRetail(start))visit(start);
-   else if(start!=='swim')visit(start==='sail'?'sail':'room',start==='queen')
+   else if(start!=='swim')visit(start==='sail'?'sail':'room',start==='queen');
+   if(start==='sail'&&query.get('camera')==='waterline'){boat.toggleWaterline();refresh()}
  }else{
    await loadCity();placeVisitor()
  }

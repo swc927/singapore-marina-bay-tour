@@ -37,6 +37,7 @@ export function createBay(sunDir,haze){
  sheet.frustumCulled=false;
  const wm=sheet.material;
  Object.assign(wm.uniforms,{coast:{value:coastMask()},channelAxis:{value:new T.Vector2(1,0)},
+   hull:{value:new T.Vector4()},drive:{value:-1},
    heightPx:{value:innerHeight},passage:{value:0},gust:{value:1}});
  wm.side=T.DoubleSide;
  sheet.userData.resize=()=>{
@@ -51,7 +52,8 @@ export function createBay(sunDir,haze){
  wm.vertexShader=waveVertex;
  sheet.userData.spray=seaSpray(wm);
  wm.fragmentShader=`
- uniform float time,day,passage,gust;
+ uniform float time,day,passage,gust,drive;
+ uniform vec4 hull;
  uniform vec3 surfaceHaze,sunDir;
  uniform sampler2D tDiffuse,slopes;
  uniform vec2 piers[10];
@@ -89,11 +91,45 @@ export function createBay(sunDir,haze){
    breeze*=mix(1.,.37+bank*.69,passage);
    vec2 fine=longWave*.045+swell*.096+chop*.147+wind*.113+micro*.074;
    vec2 slope=-grad.xy+rebound+fine*breeze*(1.+crest*5.);
+   float offshore=sea*(1.-passage);
+   // Shorter capillary ripples gather in moving streaks. Vary their
+   // strength across the swells without changing the protected reservoir.
+   vec2 rel=p-hull.xy;
+   vec2 keel=vec2(dot(rel,vec2(hull.z,-hull.w)),dot(rel,hull.wz));
+   float shadow=0.,wash=0.;
+   float rough=clamp(.66+.27*gust+.39*longWave.y+.67*grad.z,.52,1.55);
+   if(offshore>.0){
+     vec2 windUV=rot*surf*vec2(.236,.91)+vec2(-.14,.073)*t;
+     vec2 ruffle=ripple(windUV+.043*swell+.02*wind);
+     vec2 catspaw=ripple(surf*vec2(.06,.013)+vec2(.035,-.007)*t);
+     slope+=offshore*(ruffle*.16+chop*.084+wind*.065)*gust*(rough+.72*catspaw.x);
+   }
+   // Local contact shadow, bow pressure and the two diverging shoulder
+   // waves. Deflect the mirror as well as the white surface overlay.
+   if(drive>=0.&&offshore>.0&&dot(rel,rel)<529.){
+     float aft=keel.y;
+     float beam=.1+1.12*smoothstep(-4.,-.5,aft)-.19*smoothstep(.8,4.,aft);
+     float side=abs(keel.x)-beam;
+     float along=smoothstep(-4.5,-3.6,aft)*(1.-smoothstep(3.9,4.65,aft));
+     shadow=(1.-smoothstep(-.13,1.03,side))*along;
+     float backEdge=max(0.,aft-1.);
+     float arc=side-.17*backEdge-.08+.07*swell.x;
+     float envelope=exp(-abs(arc)*3.1)*smoothstep(-3.73,-2.22,aft)*(1.-smoothstep(3.,8.,aft));
+     wash=drive*envelope;
+     vec2 away=vec2(hull.z,-hull.w)*sign(keel.x);
+     vec2 normalOut=away-vec2(hull.w,hull.z)*(.16+.32*(1.-smoothstep(-4.,0.,aft)));
+     slope+=normalOut*(sin(arc*11.)+.75*chop.x)*(.49*wash);
+   }
    vec3 norm=normalize(vec3(slope.x,1.,slope.y));
    // Average subpixel glints into a continuous distant band.
    norm=normalize(mix(norm,vec3(0.,1.,0.),.79*smoothstep(52.,394.,dist)*sea));
    float nv=clamp(dot(eye,norm),.001,1.);
    float f=.026+.974*pow(1.-nv,4.9);
+   // A back-facing wave hides rather than reflecting the entire sky.
+   // Blend towards a rougher grazing response on the open water.
+   float facing=smoothstep(-.08,.22,dot(eye,norm));
+   float glaze=.023+.977*pow(1.-clamp(nv+.12*rough,.0,1.),5.);
+   f=mix(f,glaze*(.42+.58*facing),offshore);
    vec2 uv=vUv.xy/max(.0001,vUv.w);
    vec2 glint=(viewMatrix*vec4(slope.x,0.,slope.y,0.)).xz;
    float mag=smoothstep(0.,3.,dist)*(.48+.52/(1.+.007*dist));
@@ -115,12 +151,20 @@ export function createBay(sunDir,haze){
    float skyMix=sea*smoothstep(35.,125.,dist)*day;
    float lightness=dot(refl,vec3(.265,.61,.125));
    refl=mix(refl,surfaceHaze*.53,skyMix*(1.-smoothstep(.01,.12,lightness)));
+   vec3 reflectedSky=surfaceHaze*(.87+.38*max(0.,norm.y));
+   // Integrate off-axis radiance from the sky in rougher patches. Keep
+   // the captured boat, coast and the colour of the night trails.
+   refl=mix(refl,reflectedSky,offshore*day*clamp(.065+.17*rough+.31*(1.-facing),0.,.53));
    vec3 deep=mix(vec3(.014,.079,.086),vec3(.004,.043,.088),sea);
+   float sediment=clamp(.45+.71*longWave.x+.32*swell.y+.16*wind.x,.0,1.);
+   deep=mix(deep,mix(vec3(.024,.068,.111),vec3(.052,.13,.14),sediment),offshore);
    float face=clamp(.47+.47*dot(norm,sunDir)+.14*longWave.y,.0,1.);
    vec3 base=deep*(.55+.65*face+.24*swell.x+.16*chop.y);
    float back=pow(max(dot(-eye.xz,sunDir.xz),0.),3.);
    float trans=clamp(grad.z*2.2+.37*ridge.y+.12,.0,1.);
    base+=vec3(.013,.136,.113)*trans*(.24+.76*back)*sea;
+   base-=offshore*vec3(.01,.085,.076)*trans*(.24+.76*back);
+   base*=1.-offshore*.25*(1.-facing);
    base=mix(vec3(.00075,.0028,.006),base,day);
    vec3 col=mix(base,refl,clamp(.064+.89*f,.0,1.));
    col+=max(refl-vec3(.24),0.)*(1.-day)*(.27+.34*f);
@@ -131,12 +175,24 @@ export function createBay(sunDir,haze){
    vec3 h=normalize(eye+sunDir);
    float cosine=clamp(dot(h,norm),0.,1.);
    float spec=pow(cosine,2450.)*6.2+pow(cosine,442.)*.58+pow(cosine,78.)*.046;
+   // Narrow sun sparks on resolved facets. At grazing incidence a
+   // wider lobe integrates subpixel glints without a painted silver line.
+   float distant=smoothstep(15.,240.,dist);
+   float gloss=mix(3600.,390.,distant)/rough;
+   float sparks=pow(cosine,gloss)*(.0032*gloss+.24);
+   float halo=.26*pow(cosine,118./rough);
+   float glitter=(sparks+halo)*facing*(.68+.32*max(0.,dot(norm,sunDir)));
+   spec=mix(spec,glitter,offshore);
    float solarBand=pow(max(dot(normalize(-eye.xz+.00001),normalize(sunDir.xz+.00001)),0.),102.);
-   col+=sunlight*visible*(spec+golden*solarBand*pow(1.-abs(eye.y),4.)*.28);
+   col+=sunlight*visible*(spec+golden*solarBand*pow(max(0.,1.-abs(eye.y)),4.)*.28*(1.-.83*offshore));
    // Derive aerated crests from wave compression, current height and
    // sheared, advected capillary scales instead of scrolling white lines.
    float bubbles=1.34*swell.y+.84*swell.x+.82*chop.x-.66*chop.y+.49*wind.y+.33*micro.x;
    float froth=smoothstep(.27,.49,grad.z+.14*bubbles)*sea*(1.-smoothstep(100.,455.,dist));
+   float capFraction=smoothstep(.232,.426,grad.z*gust+.093*bubbles);
+   froth=mix(froth,capFraction*smoothstep(.08,.56,bubbles)*(1.-smoothstep(68.,350.,dist)),offshore);
+   col*=1.-.56*shadow;
+   col+=vec3(.045,.114,.112)*wash*(.2+.8*day);
    float breaker=passage*smoothstep(.05,.6,bank);
    float foam=max(.72*froth,.22*edge*max(0.,.5+bubbles));
    if(breaker>.001){

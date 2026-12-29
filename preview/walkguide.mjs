@@ -7,7 +7,7 @@ const marks=JSON.parse(readFileSync('preview/lettering.json','utf8'));
 import films from './shopfilms.json' with {type:'json'};
 import photos from './angles.json' with {type:'json'};
 import profiles from './boutiques.json' with {type:'json'};
-const version='1.15.0';
+const version='1.16.0';
 const site='https://swc927.github.io/singapore-marina-bay-tour/light.html?v='+version+'&start=';
 const yt=(id,t)=>'https://www.youtube.com/watch?v='+id+'&t='+t+'s';
 const day='ryqtOxpgwQQ',dusk='EattBXhtNz4';

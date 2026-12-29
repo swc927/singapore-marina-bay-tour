@@ -1,5 +1,15 @@
 # Project handover
 
+## Sailing the Singapore Strait · v1.16.0
+
+Resume [swc927/singapore-marina-bay-tour](https://github.com/swc927/singapore-marina-bay-tour) on main. [Open the existing public sailing start](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.16.0&start=sail). Use &camera=waterline for the low angle. The offline HTML also contains the sailing mode.
+
+- [SAILING](preview/SAILING.md) records reference coverage, scale, camera controls and approximations. Scene.js initialises the coast, light hotel and ship groups on first boarding. When the full city loads, its existing garden and hotel models take priority. Ashore, reset the helm rig, hide all sea-only groups and clear the water contact uniforms.
+- Sailing.js coordinates the boat and cameras. Reacher.js creates the asymmetric sail. Swell.js supplies a shared wave description to the hull, wake and sea shader. Helm.js poses the existing visitor after animation and restores it before the next update. The steering grip is a world-space point on the moving extension.
+- Rebuild from [REBUILD](models/REBUILD.md) using python3 package_site.py. There are 32 tests and two model exports. Quick checks are node preview/test_sailing.mjs, test_helm.mjs, test_strait.mjs, test_offshore.mjs and test_water.mjs in the same directory. After changes, compare a fixed 325° start, a turn, both new cameras, braking, night light, a narrow screen and a return ashore.
+- Publish reviewed main as the release tag and upload the six dist products, Walking-The-Shoppes.html and Sailing-Comparison.html. The latter is a separate visual check with matched inputs. Use pages.yml with the tag and SHA-256 of Singapore-Site.zip. Verify the hosted bytes and steer a fresh browser session. No credentials or private captures belong in the checkout.
+- Next compare the waterline with a licensed continuous seaward pass at a known lens, date and GPS track. Profile cold browser shader compilation separately from network transfer. Verify branch coverage for the outstanding retail studies below.
+
 ## Eight shop studies, staged loading and sailing · v1.15.0
 
 Resume [swc927/singapore-marina-bay-tour](https://github.com/swc927/singapore-marina-bay-tour) on main. Public game at [GitHub Pages](https://swc927.github.io/singapore-marina-bay-tour/). Start with [Clé de Peau](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.15.0&start=Cl%C3%A9%20de%20Peau%20Beaut%C3%A9) or [Sail](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.15.0&start=sail).

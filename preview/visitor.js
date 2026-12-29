@@ -1,3 +1,4 @@
+import {createHelm} from './helm.js';
 import {finishVisitor} from './visitorfinish.js';
 import * as T from 'three';
 import {swimWardrobe} from './swimsuit.js';
@@ -93,9 +94,12 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
  const swimmer=createSwimmer(scene,joints,frame,avatar,foot,cam,focus,tilt);
  let swimming=false;
  function stopSwim(){if(swimming)dress(false);swimming=false;swimmer.wake.stroke.x=0}
+ const helmPose=createHelm(joints,frame,avatar);
  const API={
+   helm:helmPose.helm,releaseHelm:helmPose.release,
    get swimming(){return swimming},swimWake:swimmer.wake,registerPool:swimmer.register,stopSwim,
    swim(){
+     helmPose.release();
      facing=yaw=swimmer.start();pitch=-.335;zoom=3.18;
      flying=landing=gesturing=first=false;dress(true);swimming=true;
      air=pace=boost=bank=fast=landFlex=0;
@@ -103,6 +107,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
    },
    foot,frame,shadow,focus,textileReady:finish.loaded,get flying(){return flying},get first(){return first},get landing(){return landing},
    place(point,angle,up=false,view=-.12){
+     helmPose.release();
      stopSwim();flying=up;air=up?1:0;pace=boost=bank=fast=0;landing=false;
      foot.copy(point);velocity.setScalar(0);facing=yaw=angle;pitch=view;
      zoom=up?4.65:3.5;first=false;wave.stop();gesturing=false;
@@ -133,6 +138,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      wave.reset().play();
    },
    update(dt,keys,night,guide=null){
+     helmPose.restore();
      if(guide?.aim&&(first||guide.tracking)&&!swimming){
        yaw+=spin(yaw,guide.yaw)*(1-Math.exp(-dt*2.3));
        pitch=damp(pitch,guide.pitch,2.3,dt)

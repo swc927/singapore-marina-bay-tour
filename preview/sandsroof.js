@@ -349,3 +349,6 @@ export function skyPark(batch,photos,{light,ceramic,lantern,glazing,dark,trim,ra
     }
   }
 }
+
+// Reuse the same silhouette in the lightweight offshore view.
+export {deck as roofDeck,belly as roofBelly};
