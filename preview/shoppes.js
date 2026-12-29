@@ -266,3 +266,119 @@ export function createShoppes(scene,photos,resources){
   scene.add(group);
   return group;
 }
+
+// The 25 m podium walls follow the city rings (east, north). Face the
+// glazing outwards and leave the separately modelled Apple arcade intact.
+export function createPodium(scene,rings,photos){
+  const group=new T.Group();
+  group.name='Sands podium';
+  const {finish,panel,bar,build}=batches(group);
+  const steel=finish('podium_steel',{color:0xb5beba,roughness:.34,metalness:.53});
+  const frame=finish('podium_frames',{color:0x384142,roughness:.39,metalness:.57});
+  const shade=finish('podium_shades',{color:0xc8c8bf,roughness:.49,metalness:.39});
+  const reveal=finish('podium_reveals',{color:0x5d5952,roughness:.63});
+  const roofs=[0xe52c1d,0xae2aab,0x14bf66].map((t,i)=>
+    finish('podium_roof_'+i,{color:0x93a0a6,emissive:t,metalness:.31,roughness:.37}));
+  const gable=finish('podium_gables',{color:0x334052,roughness:.37,metalness:.24});
+  for(let id=827847264;id<=827847307;id++){
+    const ring=rings.get(id);
+    if(!ring)continue;
+    const section=id<827847281?0:id<827847295?1:2;
+    const height=[30,31,32,33,34,35,36,35,34,33,32,31,30,29,28,27,26,
+      30,31,32,33,34,35,34,32,31,30,29,28,27,26,30,31,32,33,34,33,32,31,30,29,28,27,26][id-827847264];
+    let i=0;
+    // Short leading edge of the metal roof, at the lowest shade depth.
+    const depth=p=>p.x+[.76,.47,.27][section]*p.y;
+    for(let j=1;j<ring.length;j++){
+      const score=k=>(depth(ring[k])+depth(ring[(k+1)%ring.length]))*.5;
+      if(score(j)<score(i))i=j
+    }
+    const a=ring[i],b=ring[(i+1)%ring.length];
+    if(a.distanceTo(b)<4)continue;
+    const e=(f,d,h)=>V(mix(a.x,b.x,f)-d,h+1.5,-mix(a.y,b.y,f)+d*[.76,.47,.27][section]);
+    const roof=roofs[section];
+    panel(gable,e(0,.085,25),e(1,.085,25),e(1,.085,height),e(0,.085,height));
+    panel(roof,e(0,.09,25.05),e(1,.09,25.05),e(1,2.59,height-.13),e(0,2.59,height-.13));
+    panel(steel,e(0,0,height+.04),e(1,0,height+.04),e(1,2.7,height+.04),e(0,2.7,height+.04));
+    const mid=e(.5,2.7,height+.03);
+    for(const f of [0,1])bar(steel,e(f,.22,25),mid,.107);
+    bar(roof,e(0,2.72,height),e(1,2.72,height),.141);
+  }
+  const glow=finish('podium_coves',{color:0xffecd4,emissive:0xffcd83},false);
+  const interior=finish('podium_glazing',{color:0x394f56,roughness:.24,metalness:.35,
+    emissiveMap:photos.MBSnight||photos['06']||null,emissive:0xffe3bc},false);
+  const coating=finish('podium_reflection',{color:0x758f99,roughness:.13,metalness:.65,
+    transparent:true,opacity:.38,depthWrite:false,side:T.FrontSide},false);
+  const daylight=reflectBay(coating.mat,photos['01'],photos['32']);
+  // Sample a short unobstructed section of the upper convention glazing
+  // in 06 at the higher resolution of the hotel atlas. Keep it behind the
+  // transoms. The daylight image comes from the reflected surroundings.
+  const uv=(f,h)=>{
+    const x=755+81*f,y=338-8*f-(13+3*f)*h;
+    return photos.MBSnight?[(x-465)/473,1-(y-24)/324]:[x/1280,1-y/703];
+  };
+  let bay=0;
+  for(const [id,first,last] of [[1056849313,0,10],[1056849314,2,6],[1056849315,4,12]]){
+    const ring=rings.get(id);
+    if(!ring)continue;
+    for(let i=first;i<last;i++){
+      const a=ring[i],b=ring[i+1],len=a.distanceTo(b);
+      const n=Math.max(1,Math.round(len/9.7));
+      const arcade=id===1056849313&&i>=5&&i<9;
+      const front=arcade||(id===1056849314&&i>=3&&i<5)||(id===1056849315&&i>=5&&i<10);
+      const point=(s,d,y)=>V(mix(a.x,b.x,s/n)+(a.y-b.y)*d/len,y+1.5,
+                              -mix(a.y,b.y,s/n)+(a.x-b.x)*d/len);
+      for(let j=0;j<n;j++,bay++){
+        const p=(f,d,y)=>point(j+f,d,y);
+        const face=(bin,d,y,z)=>panel(bin,p(1,d,y),p(0,d,y),p(0,d,z),p(1,d,z));
+        const edge=(bin,d,e,y,z)=>panel(bin,p(1,d,y),p(0,d,y),p(0,e,z),p(1,e,z));
+        const rail=(bin,d,y,r)=>bar(bin,p(0,d,y),p(1,d,y),r);
+        const base=arcade?17.45:1.35;
+        for(const [low,high] of arcade?[[base,24.42]]:[[base,7.35],[7.35,13.75],[13.75,18.6],[18.6,24.42]]){
+          const u=((bay+Math.floor(low))%4)*.25,v=u+.25;
+          panel(interior,p(1,.065,low),p(0,.065,low),p(0,.065,high),p(1,.065,high),
+            [...uv(u,0),...uv(v,0),...uv(v,1),...uv(u,1)]);
+          face(coating,.145,low,high);
+          face(reveal,.205,high-.46,high);
+          edge(steel,.21,.65,high-.47,high-.47);
+          rail(glow,.32,high-.56,front ? .039 : .021);
+          for(let k=1;k<=3;k++)rail(frame,.19,mix(low,high,k*.25),.061);
+        }
+        for(let k=0;k<6;k++)bar(frame,p(k/6,.208,base),p(k/6,.208,24.46),.059);
+        bar(steel,p(0,.37,base),p(0,.37,24.9),front ? .146 : .28,8);
+        if(j===n-1)bar(steel,p(1,.37,base),p(1,.37,24.9),.15,8);
+        face(shade,.24,24.42,25);
+        edge(reveal,.19,1.4,24.5,24.5);
+        rail(steel,1.39,24.54,.102);
+        if(!front)continue;
+        // Horizontal shades, recessed lighting and the paired roof stays.
+        for(let k=0;k<6;k++)edge(steel,.24,.61,19.42+k*.69,19.34+k*.69);
+        if(!arcade){
+          edge(shade,.24,2.6,14.23,13.34);
+          face(steel,2.6,13.07,13.34);
+          edge(reveal,.24,2.6,13.92,13.07);
+          rail(glow,2.45,13.03,.046);
+          for(let k=0;k<3;k++){
+            const f=k/3;
+            bar(steel,p(f,.24,14.24),p(f,2.6,13.35),.057);
+          }
+          if(j%2===0){
+            const tip=p(0,.38,24.91);
+            bar(steel,tip,p(0,2.6,13.38),.052);
+            for(const k of [-1,1])if(j+k>=0&&j+k<=n)bar(steel,tip,p(k,2.6,13.38),.036);
+          }
+        }
+      }
+    }
+  }
+  build();
+  scene.add(group);
+  return (day,night)=>{
+    daylight.value=day;
+    coating.mat.opacity=.22+.47*day;
+    interior.mat.emissiveIntensity=interior.mat.emissiveMap ? .89*night : 0;
+    for(const section of roofs)section.mat.emissiveIntensity=night*.78;
+    glow.mat.emissiveIntensity=.1+night*2.26;
+    steel.mat.emissive.setRGB(.033*night,.025*night,.017*night);
+  };
+}

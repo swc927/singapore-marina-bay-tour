@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {bridgePoint,bridgeLength} from './wharf.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 
 // Two-dimensional wave slopes. Sum periodic Fourier components once at load.
@@ -37,12 +38,16 @@ export function createBay(sunDir,haze){
    sheet.getRenderTarget().setSize(Math.floor(innerWidth*s),Math.floor(innerHeight*s));
  };
  sheet.userData.resize();
- Object.assign(wm.uniforms,{sunDir:{value:sunDir},time:{value:0},day:{value:1},surfaceHaze:{value:haze},slopes:{value:waveSlopes()}});
+ const piers=Array.from({length:10},(_,i)=>{
+   const q=bridgePoint((i+.55)*bridgeLength/10);return new T.Vector2(q.x,q.z)
+ });
+ Object.assign(wm.uniforms,{piers:{value:piers},sunDir:{value:sunDir},time:{value:0},day:{value:1},surfaceHaze:{value:haze},slopes:{value:waveSlopes()}});
  wm.vertexShader=wm.vertexShader.replace('varying vec4 vUv;','varying vec4 vUv; varying vec3 wPos;').replace('vUv = textureMatrix','wPos=(modelMatrix*vec4(position,1.)).xyz;vUv = textureMatrix');
  wm.fragmentShader=`
  uniform float time,day;
  uniform vec3 surfaceHaze,sunDir;
  uniform sampler2D tDiffuse,slopes;
+ uniform vec2 piers[10];
  varying vec4 vUv;
  varying vec3 wPos;
  vec2 ripple(vec2 p){return texture2D(slopes,p).rg-.5;}
@@ -53,27 +58,47 @@ export function createBay(sunDir,haze){
    float t=time;
    vec2 p=wPos.xz;
    mat2 rot=mat2(.8,.6,-.6,.8);
-   vec2 swell=ripple(p*.058+vec2(t*.024,-t*.013));
+   // Long wind bands break the repeating shimmer. Reflect the waves
+   // around the pavilion and damp the capillary ripples under the bridge.
+   vec2 longWave=ripple(rot*p*.0128+vec2(t*.008,-t*.006));
+   vec2 delta=p-vec2(-270.295,74.041);
+   float radius=length(delta),under=0.,edge=0.;
+   vec2 rebound=vec2(0.);
+   if(radius<48.){
+     float nearest=100.;
+     for(int i=0;i<10;i++)nearest=min(nearest,length(p-piers[i]));
+     under=1.-smoothstep(.45,3.2,nearest);
+     edge=max(1.-smoothstep(.19,.84,nearest),1.-smoothstep(14.,17.3,radius));
+     rebound=delta/max(radius,.001)*sin(7.1*radius-4.5*t+3.*longWave.r)
+          *.013*(1.-smoothstep(14.,21.,radius));
+   }
+   vec2 swell=ripple(p*.058+vec2(t*.024,-t*.013)+.047*longWave);
    vec2 chop=ripple(rot*p*.197+vec2(-t*.036,t*.028)+.029*swell);
    vec2 wind=ripple(p.yx*.76+vec2(t*.061,t*.018)+.043*chop);
-   vec2 slope=swell*.113+chop*.161+wind*.133;
+   vec2 slope=longWave*.061+swell*.117+rebound+
+      (chop*.158+wind*.119)*(1.+.67*longWave.y-.43*under);
    vec3 norm=normalize(vec3(slope.x,1.,slope.y));
    float f=pow(1.-clamp(dot(eye,norm),.0,1.),4.5);
    vec2 uv=vUv.xy/vUv.w;
    vec2 glint=(viewMatrix*vec4(slope.x,0.,slope.y,0.)).xz;
    float mag=smoothstep(0.,5.,dist)*(.42+.58/(1.+.009*dist));
-   vec2 offset=glint*vec2(.107+.16*eye.y,.46)*mag;
+   vec2 offset=glint*vec2(.084+.16*eye.y,.52)*mag;
    vec2 blur=vec2(.00071,.0026)*mag;
    vec3 refl=.46*mirror(uv+offset)+.18*mirror(uv+offset+blur)+.18*mirror(uv+offset-blur)
             +.09*mirror(uv+offset*.64)+.09*mirror(uv+offset*1.32);
    vec3 base=mix(vec3(.0012,.0042,.008),vec3(.036,.092,.083),day);
    base*=1.+.48*swell.x+.29*chop.y;
-   float radius=length(p-vec2(-270.295,74.041));
+   // Low grazing angles stretch window and handrail highlights vertically.
+   vec2 spread=vec2(.15*offset.x,.012+abs(offset.y)*.93);
+   vec3 trail=.5*(mirror(uv+offset+spread)+mirror(uv+offset-spread));
+   refl=mix(refl,trail,(1.-day)*(.13+.13*f));
    base*=mix(.24,1.,smoothstep(14.,22.,radius));
    vec3 col=mix(base,refl,.102+.77*f);
    col+=max(refl-vec3(.28),0.)*(1.-day)*(.12+.33*f);
    vec3 h=normalize(eye+sunDir);
-   float spec=pow(max(dot(h,norm),.0),1570.);
+   col*=1.-.51*edge-.13*under;
+   float cosine=clamp(dot(h,norm),0.,1.);
+   float spec=.72*pow(cosine,1820.)+.09*pow(cosine,294.);
    col+=vec3(1.,.78,.49)*spec*5.9*day*smoothstep(.0,.09,sunDir.y);
    col=mix(col,surfaceHaze,smoothstep(620.,3650.,dist));
    gl_FragColor=vec4(col,1.);

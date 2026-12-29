@@ -11,12 +11,18 @@ The waterfront retail arcade stands between Apple and the taller convention hall
 - [Photo 32, Singapore Night Time Skyline Panorama by Mustang Joe](https://commons.wikimedia.org/wiki/File:Singapore_Night_Time_Skyline_Panorama_(54212129482).jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), supplies a view of the financial district reflected in the glass after dark.
 - [Photo 02 from the bay](https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_Hotel_and_Shopping_Complex,_Singapore_(54146513412).jpg) and [photo 09 from the promenade](https://commons.wikimedia.org/wiki/File:Apple_Store,_Singapore_(54149741336).jpg), both by Mustang Joe, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), guide the roof line, upper shades, divisions in the glass and warm illumination.
 
+## Podium glazing beyond the arcade
+
+The upper convention wall behind Apple and the sides facing the water beyond Event Plaza follow [way 1056849313](https://www.openstreetmap.org/way/1056849313), [way 1056849314](https://www.openstreetmap.org/way/1056849314) and [way 1056849315](https://www.openstreetmap.org/way/1056849315). The geometry follows each bend in the 25 m podium. The section behind the existing southern arcade starts above its roof. The other exposed walls have separate vertical framing, horizontal transoms and recessed light strips. The central and northern waterfront sections carry projecting metal shades and supports. The more distant façades remain simplified.
+
+The outer layer reflects photos 01 and 32 by viewing direction. The inner layer repeats a small sample of the upper convention glazing from photo 06 behind the frames, using the higher-resolution hotel crop where available. This adaptation uses the credit and CC BY 4.0 licence above. The module spacing, depth, window divisions, structural details and relative brightness are visual estimates from photos 02 and 06. There is no surveyed interior or individual shop inventory in this treatment.
+
 ## What the model estimates
 
 The arcade starts at the upper promenade grade. The 15 m mapped height sets the canopy crown relative to that grade. The 24 roof bays, 13 mast positions, curvature, depth, columns, metal fixings, shades and light placement approximate the photographs. The published views give no reliable measurements for them. The map gives a plan outline without shop entrances.
 
 The glass samples the reflected direction as you move. Daylight uses photo 01 with an estimated north bearing near 31.4% of the panorama width, based on the relative positions of the Flyer, ArtScience Museum, hotel towers, LV and Apple. The shader lowers the photographed horizon to approximate a pedestrian view and fades the area of the former floating venue. At night, it samples the visible part of the skyline in photo 32 and excludes the Apple dome already present in that photograph. These reflections have limited parallax. Nearby visitors and trees cannot be reflected individually by this method. The photographs also retain some fixed highlights.
 
-Palms obscure much of the storefront in the source views, so the scene repeats visible glass sections and omits shop names, displays and interiors. It cannot show the exact view through any individual window. The roof and the ends of this section are simplified. The arcade beyond the Event Plaza lies outside this reconstruction.
+Palms obscure much of the storefront in the source views, so the scene repeats visible glass sections and omits shop names, displays and interiors. It cannot show the exact view through any individual window. The roof and the ends of this section are simplified. The separate full-depth arcade beyond Event Plaza remains unmodelled.
 
 For inspection, walk from the Apple bridge towards the mall and turn along the glass, then fly above the canopy and look back towards the convention roof. Compare daylight with a time after sunset to see the two photographic sources separately.

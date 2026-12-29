@@ -3,11 +3,32 @@
 import * as T from 'three';
 import {wharfPoint} from './wharf.js';
 
-export function plantWharf(scene){
+import fernData from '../.cache/scans/ferns.json' with {type:'json'};
+
+function fernGeometry(data){
+  const g=new T.BufferGeometry();
+  for(const [k,attribute,n] of [['p','position',3],['n','normal',3],['uv','uv',2],['i','index',1]]){
+    const raw=Uint8Array.fromBase64?Uint8Array.fromBase64(data[k]):Uint8Array.from(atob(data[k]),c=>c.charCodeAt(0));
+    if(k==='i')g.setIndex(new T.BufferAttribute(new Uint16Array(raw.buffer),1));
+    else g.setAttribute(attribute,new T.BufferAttribute(new Float32Array(raw.buffer),n))
+  }
+  return g
+}
+
+export function plantWharf(scene,resources={}){
  const group=new T.Group();scene.add(group);group.name='Promenade | palms and border planting';
  const v=(...a)=>new T.Vector3(...a),Y=v(0,1,0),tau=2*Math.PI;
  let seed=2024;
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ function surface(name,colour=false,flip=true){
+   const map=resources[name+'_1k.jpg']?.clone();
+   if(!map)return null;
+   map.flipY=flip;
+   map.wrapS=map.wrapT=flip?T.RepeatWrapping:T.ClampToEdgeWrapping;
+   map.colorSpace=colour?T.SRGBColorSpace:T.NoColorSpace;
+   map.anisotropy=4;map.needsUpdate=true;
+   return map
+ }
  const pos=[],col=[],indices=[];
  function vertex(p,c,b){
    col.push(c.r*b,c.g*b,c.b*b);pos.push(p.x,p.y,p.z);return pos.length/3-1
@@ -31,36 +52,75 @@ export function plantWharf(scene){
    }
  }
  const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.79});
- const strength={value:0};
- material.onBeforeCompile=s=>{
-   s.uniforms.wash=strength;
-   s.vertexShader='varying float leafWash;\n'+s.vertexShader.replace('#include <begin_vertex>',
-     '#include <begin_vertex>\nleafWash=0.32+0.62*abs(normal.y)+0.35*cos(3.4*position.y);');
-   s.fragmentShader='uniform float wash;varying float leafWash;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',
-     '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.25,.9,.58)*leafWash*wash;');
- };
+ const strength={value:0},wind={value:0};
+ const palmSkin=surface('palm_bark_disp');
+ const palmMaterial=new T.MeshStandardMaterial({map:surface('palm_bark_diff',true),bumpMap:palmSkin,bumpScale:.0055,
+   displacementMap:palmSkin,displacementScale:.017,displacementBias:-.009,roughness:.84,vertexColors:true});
+ const fernARM=surface('fern_02_arm',false,false);
+ const fernMaterial=new T.MeshStandardMaterial({map:surface('fern_02_diff',true,false),normalMap:surface('fern_02_nor_gl',false,false),
+   normalScale:new T.Vector2(.72,.72),alphaMap:surface('fern_02_alpha',false,false),alphaTest:.43,
+   roughnessMap:fernARM,aoMap:fernARM,aoMapIntensity:.78,roughness:.92,side:T.DoubleSide,forceSinglePass:true});
+ function illuminate(mat,kind){
+   mat.customProgramCacheKey=()=> 'botanical-'+kind;
+   mat.onBeforeRender=()=>{wind.value=performance.now()*.001};
+   mat.onBeforeCompile=s=>{
+     s.uniforms.wash=strength;s.uniforms.breeze=wind;
+     const flexible=kind==='fern'?'max(0.,position.y-.09)*.042':kind==='crown'?'length(position.xz)*.027':'0.';
+     s.vertexShader='uniform float breeze; varying float leafWash;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+       #include <begin_vertex>
+       float phase=breeze+instanceMatrix[3].x*.59+instanceMatrix[3].z*.19;
+       float bend=(${flexible})*(.62*sin(phase+.49*position.x)+.36*sin(2.26*phase+position.z));
+       transformed.xz+=vec2(bend,.65*bend);
+       leafWash=.34+.60*abs(normal.y)+.27*cos(3.4*position.y);
+       ${kind==='trunk'?'leafWash=1.65*exp(-.24*position.y)+.12+.21*normal.x;':''}
+       ${kind==='fern'?'leafWash*=1.5*smoothstep(.0,.25,position.y);':''}
+     `);
+     s.fragmentShader='uniform float wash;varying float leafWash;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',
+       '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.19,.98,.63)*leafWash*wash;');
+   }
+ }
+ illuminate(material,'crown');illuminate(palmMaterial,'trunk');illuminate(fernMaterial,'fern');
  const plant=new T.Object3D();
  function cluster(places,title){
    const g=new T.BufferGeometry();
    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
    g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(indices);g.computeVertexNormals();
-   const obj=new T.InstancedMesh(g,material,places.length);
+   repeated(g,material,places,title);
+   pos.length=col.length=indices.length=0
+ }
+ function repeated(g,mat,places,title){
+   if(!places.length)return;
+   const obj=new T.InstancedMesh(g,mat,places.length);
    obj.receiveShadow=true;obj.castShadow=true;obj.name=title;
    places.forEach(([pt,w,h],i)=>{
      plant.position.copy(pt);plant.scale.set(w,h,w);plant.rotation.y=tau*rand();plant.updateMatrix();
      obj.setMatrixAt(i,plant.matrix);
      obj.setColorAt(i,new T.Color(.81+.23*rand(),.8+.2*rand(),.75+.24*rand()))
    });
-   obj.computeBoundingSphere();group.add(obj);
-   pos.length=col.length=indices.length=0
+   obj.computeBoundingSphere();group.add(obj)
  }
- const bark=new T.Color(0xa28a70),heart=new T.Color(0x807749);
- let point=v(0,-.03,0);
- for(let i=0;i<62;i++){
-   const t=(i+1)/62,top=v(t*t*.18,9.6*t,-.06*Math.sin(4*t));
-   const r=.159+.086*Math.exp(-14*t)+.018*Math.sin(14*t);
-   trunk(point,top,r+.005,r-.002,bark.clone().multiplyScalar((.7+rand()*.5)*Math.min(1,.38+7*t)),12);point=top
+ // Continuous ridged trunks. A cylindrical unwrap keeps the bark bands
+ // horizontal around each stem. Palm roots flare at the paving line.
+ const heart=new T.Color(0x807749);
+ const tree=new T.BufferGeometry(),uv=[];
+ let point;
+ for(let i=0;i<=126;i++){
+   const t=i/126,y=9.6*t;
+   point=v(t*t*.18,y-.025,-.06*Math.sin(4*t));
+   const r=.157+.168*Math.exp(-29*t)+.023*Math.sin(14*t)+.069*t**9+.003*Math.cos(391*t);
+   for(let j=0;j<=16;j++){
+     const a=j*tau/16,rad=r*(1+.015*Math.cos(5*a+t));
+     const tint=new T.Color(0xeadaba);
+     const k=vertex(point.clone().add(v(Math.sin(a)*rad,0,Math.cos(a)*rad)),tint,(.88+.14*rand())*Math.min(1,.25+4*y));
+     uv.push(j/16,y/1.43);
+     if(i&&j)indices.push(k-18,k-17,k-1,k-1,k-17,k)
+   }
  }
+ tree.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ tree.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ tree.setAttribute('color',new T.Float32BufferAttribute(col,3));
+ tree.setIndex(indices);tree.computeVertexNormals();
+ pos.length=col.length=indices.length=0;
  trunk(point,point.clone().addScaledVector(Y,.93),.205,.114,heart,12);
  for(let j=0;j<26;j++){
    const b=j*2.39996,age=(j+rand())/26,axis=v(Math.sin(b),0,Math.cos(b)),side=v(axis.z,0,-axis.x);
@@ -85,21 +145,22 @@ export function plantWharf(scene){
    if(i>70&&i<80)continue;
    palms.push([wharfPoint(i,15.6),.87+.22*rand(),.79+.24*rand()])
  }
- cluster(palms,'Ringed palm trunks and pinnate foliage');
- for(let i=0;i<57;i++){
-   const a=rand()*tau,d=v(Math.sin(a),0,Math.cos(a));
-   const p=v((rand()-.5)*.38,-.05,(rand()-.5)*.38),h=.17+.38*rand();
-   const end=p.clone().addScaledVector(d,.08+.29*rand()).addScaledVector(Y,h);
-   const middle=p.clone().lerp(end,.55).addScaledVector(Y,.12);
-   blade(p,middle,end,.044+.036*rand(),v(-d.z,.28,d.x),new T.Color(i%6?0x658442:0x98b650),.71+.56*rand())
+ // Use the exact same instance transforms for crowns and stems.
+ const state=seed;
+ repeated(tree,palmMaterial,palms,'Palm stems | bark and surface relief');
+ seed=state;
+ cluster(palms,'Palm crowns | pinnate foliage');
+ // Vary crown size and stagger fern roots inside the photographed planter.
+ const plants=[[],[],[],[]];
+ for(let s=.35,i=0;s<99.7;s+=.324+.18*rand(),i++){
+   if(s>70.4&&s<75.8)continue;
+   const k=i%7===0?i%2:2+i%2,scale=(k<2?.91:1.14)+rand()*.21;
+   plants[k].push([wharfPoint(s,8.91+.21*rand(),2.305),scale,(k<2?1.01:1.43)+.36*rand()])
  }
- const rows=[];
- for(let s=.15;s<100;s+=.26)if(s<70.6||s>75.55){
-   rows.push([wharfPoint(s,9.05+.19*rand(),2.32),.78+.18*rand(),.54+.42*rand()])
- }
- cluster(rows,'Lower promenade | border planting');
+ fernData.forEach((data,i)=>repeated(fernGeometry(data),fernMaterial,plants[i],'Fern 02 | clump '+(i+1)));
  return (day,night)=>{
-   strength.value=night*.68;
+   strength.value=night*.69;
+   fernMaterial.color.setRGB(1.86,1.82,1.34);
    material.color.setRGB(1+.22*night,1,.91)
  }
 }

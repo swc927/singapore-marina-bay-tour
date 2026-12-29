@@ -13,6 +13,8 @@ const textures=fs.readdirSync('.cache/landscape').filter(n=>n.endsWith('.jpg'));
 if(textures.length!==6)throw new Error('Check the landscape texture list');
 const images=Object.fromEntries([...photos,...referenceIds].map(n=>[n,'.cache/'+n+'.jpg']));
 for(const n of textures)images[n]='.cache/landscape/'+n;
+for(const n of fs.readdirSync('.cache/scans').filter(n=>n.endsWith('.jpg')))images[n]='.cache/scans/'+n;
+for(const n of ['MBS','MBSnight','offices','skyline','cloudEast','cloudWest'])images[n]='.cache/atlas/'+n+'.jpg';
 const credits=['three','suncalc'].map(name=>name+'\n'+text('node_modules/'+name+'/LICENSE'));
 credits.push(text('preview/VISITOR-LICENSE.txt'));
 const [source]=(await build({entryPoints:['preview/scene.js'],write:false,bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'inline'})).outputFiles;

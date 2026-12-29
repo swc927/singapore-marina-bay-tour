@@ -22,15 +22,16 @@ if any(not (ASSETS / (name + '.blend')).is_file() for name in NAMES):
     raise ValueError('Missing Blender model')
 
 build.build(CACHE, DIST, True)
-for helper in ('visitor_asset.py','landscape.py'):
+for helper in ('visitor_asset.py','character13.py','landscape.py','scans.py','atlas.py'):
     subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
-for test in ('test_visitor.mjs','test_terrain.mjs'):
+subprocess.run(['node','preview/atlas.mjs'],cwd=ROOT,check=True)
+for test in ('test_visitor.mjs','test_terrain.mjs','export_sands.mjs'):
     subprocess.run(['node','preview/'+test],cwd=ROOT,check=True)
 subprocess.run(['node', 'preview/pack.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')
 shutil.copyfile(DIST / build.PROMPT, SITE / build.PROMPT)
 shutil.copyfile(ROOT / 'MAP-LICENCE.md', SITE / 'MAP-LICENCE.md')
-docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md']
+docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md']
 (SITE / 'preview').mkdir(exist_ok=True)
 for name in docs:
     shutil.copyfile(ROOT / 'preview' / name, SITE / 'preview' / name)
@@ -38,6 +39,8 @@ payload = []
 files = ['index.html', 'guide.html', 'light.html', 'MAP-LICENCE.md', build.PROMPT]
 files += ['models/Visitor.glb', *['preview/' + name for name in docs]]
 files += ['terrain/' + p.name for p in sorted((CACHE / 'landscape').glob('*.jpg'))]
+files += ['terrain/' + p.name for p in sorted((CACHE / 'scans').glob('*.jpg'))]
+files += ['photos/' + key + '.jpg' for key in ('MBS','MBSnight','offices','skyline','cloudEast','cloudWest')]
 files += ['models/' + name + '.glb' for name in NAMES]
 (SITE / 'photos').mkdir(exist_ok=True)
 for row in build.table('photos.tsv'):
@@ -58,6 +61,7 @@ guide = re.sub('|'.join(values), lambda m: build.embedded(values[m.group()]), te
 (SITE / 'guide.html').write_text(guide, encoding='utf-8')
 with zipfile.ZipFile(DIST / 'Singapore-Models.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     archive.write(SITE / 'models/Visitor.glb','Visitor.glb')
+    archive.write(CACHE / 'atlas/Sands-SkyPark.glb','Sands-SkyPark.glb')
     for note in docs:
         archive.write(SITE / 'preview' / note, 'preview/'+note)
     for name in NAMES:
@@ -72,6 +76,8 @@ with zipfile.ZipFile(DIST / 'Singapore-Models.zip', 'w', zipfile.ZIP_DEFLATED) a
         for name in ('Photo-Index.txt', 'Research-Sources.txt'):
             archive.writestr(name, references.read(name))
     archive.writestr('START.txt', '''Open any of the nine .blend studies in Blender or import their .glb files into a 3D scene.
+For the updated hotel, import Sands-SkyPark.glb instead of the earlier Marina-Bay-Sands.glb.
+Read preview/SANDS.md for the geometry, static daylight materials and credits.
 Visitor.glb is the additional rigged character. Keep preview/VISITOR-LICENSE.txt with it.
 The visitor's custom flight controls, maps, façade projections, ground and light effects
 and the detailed Apple waterfront are rendered by the public website code. See preview/VISITOR.md for the animation setup.

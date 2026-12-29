@@ -308,7 +308,9 @@ export function createTerrain(scene,loaded){
    [417,222,438,228],[513,-132,551,-65],[1340,-2244,1595,-2260],[149,-96,80,-60],
    [994,-527,400,-120],[-185,0,-245,-46],[397.17,228.86,397.8,213],[-618,-272,0,0],
    [481,317,440,225],
-   [atShore.x,atShore.z,mid.x,mid.z],[curve.x,curve.z,door.x,door.z]
+   [atShore.x,atShore.z,mid.x,mid.z],[curve.x,curve.z,door.x,door.z],
+   [first.x,first.z,-257,87],
+   ...Array.from({length:3},()=>[114.5816,-109.0886,-670,258])
  ];
  function heading(id=0){
    const [x,z,u,w]=starts[id]||starts[0];

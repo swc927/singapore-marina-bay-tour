@@ -178,8 +178,8 @@ def embedded(value):
 
 def build(cache, out, offline):
     rows = table("photos.tsv", "id group title note source")
-    if [r["id"] for r in rows] != [f"{i:02}" for i in range(1, 49)]:
-        raise ValueError("Expected photos 01 through 48 in order")
+    if [r["id"] for r in rows] != [f"{i:02}" for i in range(1, 62)]:
+        raise ValueError("Expected photos 01 through 61 in order")
     research = table("research.tsv", "section title url note")
     anchors = table("anchors.tsv")
     prompt = (ROOT / "prompt.txt").read_text(encoding="utf-8")
@@ -210,7 +210,7 @@ def build(cache, out, offline):
     readme = f"""Singapore  /  Marina Bay to Kallang
 
 Start with {PROMPT} and attach the relevant numbered photographs
-to your game development tool. The Photos folder contains 48 real references.
+to your game development tool. The Photos folder contains {len(rows)} real references.
 Photo 01 is a full spherical panorama. View it in a 360° viewer to compare
 sightlines. Photos record different dates. Check the dates before combining
 details, especially temporary structures and works along the waterfront.

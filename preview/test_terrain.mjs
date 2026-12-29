@@ -4,6 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import site from '../models/site.json' with {type:'json'};
+import {finishSands} from './sandsfinish.js';
 import {finishApple} from './apple.js';
 import {createShoppes} from './shoppes.js';
 import {guidedWalk} from './stroll.js';
@@ -27,15 +28,41 @@ for(const row of rows){
  scene.add(model.scene);
 }
 const blocks=cityBlocks(site);
-assert.equal(blocks.length,1883);
+assert.equal(blocks.length,1881);
 assert(!blocks.some(([id])=>id>=530727673&&id<=530727727));
 createLandscape(scene,site,{},blocks);
-const photos=Object.fromEntries(['01','06','07','08','09'].map(key=>[key,new T.Texture()]));
+const photos=Object.fromEntries(['01','02','06','07','08','09','51','52','54','58','MBS','MBSnight'].map(key=>[key,new T.Texture()]));
+const hotel=loaded['Marina-Bay-Sands'];
+const sun=finishSands(hotel,photos,{});
+sun(1,0);
+let triangles=0;
+for(const mesh of hotel.children){
+ const g=mesh.geometry;
+ for(const a of Object.values(g.attributes)){
+   assert.equal(a.count,g.attributes.position.count);
+   assert(a.array.every(Number.isFinite),mesh.name);
+ }
+ assert(g.index.array.every(i=>i<g.attributes.position.count),mesh.name);
+ triangles+=g.index.count/3;
+}
+assert(triangles>100000);
+sun(0,1);
+assert(hotel.children.filter(m=>m.material.emissive.getHex()&&m.material.emissiveIntensity>0).length>=8);
+console.log('MBS geometry and lighting passed.',triangles,'triangles.');
 finishApple(loaded['Apple-Marina-Bay-Sands'],photos,{})(.5,.5);
 loaded.Shoppes=createShoppes(scene,photos,{});
 loaded.Wharf=createWharf(scene,photos,{});
 for(const group of [loaded.Shoppes,loaded.Wharf])group.userData.light(.5,.5);
 const env=createTerrain(scene,loaded),near=createTransfers(env);
+assert(Math.abs(env.spawn(21).y-202.90)<.01);
+for(const [x,z] of [[114.5816,-109.0886],[68.8016,34.5664],[35.8256,118.3774]]){
+ const p=new T.Vector3(x,203,z);
+ assert(env.land(p)&&Math.abs(p.y-202.90)<.01,'Terrace landing');
+ env.move(p,new T.Vector3(0,0,-2),false);
+ assert(Math.abs(p.z-z+2)<.002,'Blocked terrace');
+}
+assert(!env.land(new T.Vector3(57.7856,202.95,29.8024)),'Landed in pool');
+console.log('SkyPark walking and pool exclusion passed.');
 for(let i=0;i<18;i++){
  const p=env.spawn(i),a=env.heading(i);
  assert(Number.isFinite(a)&&p.toArray().every(Number.isFinite));

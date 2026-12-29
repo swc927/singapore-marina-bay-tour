@@ -1,12 +1,13 @@
 import * as T from 'three';
+import {createPodium} from './shoppes.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Coordinates are measured on the unmodified 1,280 px Commons previews.
 // Four corners run TL, TR, BL, BR. The first and last OSM vertices delimit
 // a clockwise chain. Looking in from outside, the last vertex is on the left.
-const size={ '02':469,'06':703,'09':854,22:854,23:964,24:845,28:854,29:960,30:1464,31:854,32:409 };
+const size={ '09':854,22:854,23:964,24:845,28:854,29:960,30:1464,31:854,32:409 };
 const strip=(photo,...corners)=>[String(photo),corners];
-const d=(...p)=>strip('02',...p), n=(...p)=>strip('06',...p), dusk=(...p)=>strip(32,...p);
+const dusk=(...p)=>strip(32,...p);
 const centre=(...p)=>strip(22,...p);
 const elevations=[
   // Marina Centre. The two arms of the Mandarin meet at the illuminated corner.
@@ -27,17 +28,6 @@ const elevations=[
   [172373827,4,5,150,181,centre(907,237,949,237,907,287,949,288),null],
   [393090483,5,6,150,181,centre(954,233,1000,232,954,291,1000,291),null],
 
-  // Southern, central and northern bays of the Marina Bay Sands podium.
-  // Stop at the dark gaps and separate the photographed levels of glazing.
-  [1056849313,5,9,13,25,d(820,332,1221,333,821,353,1216,354),n(648,332,1061,281,648,347,1062,312)],
-  [1056849313,5,9,2,13,d(820,354,1220,354,822,384,1215,384),n(648,349,1057,316,648,385,1058,381),[0,.336]],
-  [1056849313,5,9,2,13,d(820,354,1220,354,822,384,1215,384),n(648,349,1057,316,648,385,1058,381),[.515,1]],
-  [1056849313,5,9,2,13,null,n(648,349,1057,316,648,385,1058,381),[.336,.515]],
-  [1056849313,0,5,1,23,null,n(1066,293,1250,314,1066,380,1250,384)],
-  [1056849314,3,5,12,25,d(516,347,807,346,517,362,805,361),n(429,351,618,349,429,359,616,357)],
-  [1056849314,3,5,1,12,d(517,362,807,361,518,382,805,380),n(423,360,525,357,423,387,525,385)],
-  [1056849315,5,10,10,24,d(326,350,480,351,326,364,480,365),n(322,359,413,349,322,369,413,359)],
-  [1056849315,5,10,1,10,d(325,364,410,364,325,380,410,380),n(322,369,411,360,322,387,411,386),[0,.56]],
   // Marina Bay Financial Centre. Distinct tower tops, photographed from the bay.
   [116905040,0,3,35,186.1,strip(30,938,448,1167,388,936,1170,1166,1162),strip('09',937,302,1036,275,940,408,1036,406)],
   [116905040,3,4,35,186.1,strip(29,491,449,570,369,468,891,564,892),dusk(182,188,208,172,182,214,208,217)],
@@ -103,6 +93,8 @@ export function cityBlocks(site){
   return site.buildings.concat(centreRings.filter(([id])=>!mapped.has(id)))
     // The Stadium GLB replaces all 21 overlapping ring sections of the roof.
     .filter(([id])=>!(id>=530727673&&id<=530727727)&&id!==463857957&&!(id>=509003526&&id<=509003529))
+    // The modelled hotel atria already occupy these two connecting volumes.
+    .filter(([id])=>id!==827847308&&id!==827847309)
     .map(([id,h,base,points])=>[id,centreHeight[id]??h,base,points]);
 }
 export function createFacades(scene,site,photos){
@@ -166,6 +158,7 @@ export function createFacades(scene,site,photos){
     if(dome) roof(outline,top,h,id);
     if(id===48035153) millenia(outline,top,h);
   }
+  updates.push(createPodium(scene,rings,photos));
   fabrics.forEach((parts,i)=>{
     if(!parts.length)return;
     const city=add(new T.Mesh(mergeGeometries(parts),finishes[i]),
@@ -296,8 +289,8 @@ export function createFacades(scene,site,photos){
     const wall=add(new T.Mesh(geo(b),mat),'Photograph elevations '+key);
     if(b.day==='24'||b.day==='23')wall.castShadow=true;
     updates.push((solar,nightLevel)=>{
-      if(day)mat.color.setScalar((b.day==='02'?1.34:1.08)*(.16+.84*solar));
-      mat.emissive.setScalar(nightLevel*(night ? (b.night==='06' ? .89 : .95) : b.day==='22' ? .56 : .045));
+      if(day)mat.color.setScalar(1.08*(.16+.84*solar));
+      mat.emissive.setScalar(nightLevel*(night ? .95 : b.day==='22' ? .56 : .045));
     });
   }
   const update=(day,night)=>updates.forEach(fn=>fn(day,night));

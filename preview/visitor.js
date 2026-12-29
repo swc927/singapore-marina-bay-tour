@@ -1,3 +1,4 @@
+import {finishVisitor} from './visitorfinish.js';
 import * as T from 'three';
 
 const V=(...a)=>new T.Vector3(...a);
@@ -24,6 +25,7 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
    }
    if(m.normalMap)m.normalScale.setScalar(.83);
  });
+ const finish=finishVisitor(gltf);
  // Remove the captured horizontal travel while retaining hip sway and lift.
  const mixer=new T.AnimationMixer(body);
  const clip=name=>T.AnimationClip.findByName(gltf.animations,name);
@@ -42,28 +44,51 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
  const walk=mixer.clipAction(gait).play(),idle=mixer.clipAction(clip('Idle')).play();
  walk.weight=0;
  const wave=mixer.clipAction(clip('Wave')).setLoop(T.LoopOnce,1);
- const flightBones=['Head','Spine2','LeftArm','RightArm','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'];
+ const flightBones=['Head','Spine2','Neck','Spine1','LeftArm','RightArm','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'];
  // Idle, walk and wave all key the same complete skeleton. Undo the custom
  // flight rotations before mixer evaluation, including on constant tracks.
- const pose=flightBones.map(n=>[joints[n],new T.Quaternion()]);
+ const pose=flightBones.map(n=>[joints[n],joints[n].quaternion.clone()]);
  function tilt(name,axis,angle){
    const bone=joints[name];
    bone.parent.getWorldQuaternion(base).invert().multiply(frame.quaternion);
    const local=unit.copy(axis).applyQuaternion(base);
    bone.quaternion.premultiply(circle.setFromAxisAngle(local,angle));
  }
- // Ground contact only. Solar direction and cast shadows are handled by the scene.
- const shadow=new T.Mesh(new T.PlaneGeometry(1.08,.74),new T.ShaderMaterial({
+ // Each contact follows the foot's own animated ankle and toe. The soft
+ // shadow contracts and fades when the shoe lifts from its supporting deck.
+ const contacts=['Left','Right'].map(side=>({
+   heel:V(),toe:V(),ankle:joints[side+'Foot'],tip:joints[side+'ToeBase']
+ }));
+ const shadow=new T.Mesh(new T.PlaneGeometry(1.86,1.86),new T.ShaderMaterial({
    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
-   vertexShader:'varying vec2 coords;void main(){coords=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying vec2 coords;void main(){gl_FragColor=vec4(.008,.012,.017,.38*exp(-16.*dot(coords,coords)));}'
+   uniforms:{
+     left:{value:contacts[0].heel},leftToe:{value:contacts[0].toe},
+     right:{value:contacts[1].heel},rightToe:{value:contacts[1].toe}
+   },
+   vertexShader:'varying vec2 coords;void main(){coords=position.xy*vec2(1.,-1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`
+     varying vec2 coords;
+     uniform vec3 left,leftToe,right,rightToe;
+     float sole(vec3 heel,vec3 toe){
+       vec2 ray=toe.xz-heel.xz;
+       float t=clamp(dot(coords-heel.xz,ray)/max(dot(ray,ray),.001),0.,1.);
+       vec2 offset=coords-mix(heel.xz,toe.xz,t);
+       float lift=max(0.,mix(heel.y-.105,toe.y-.01,t));
+       float r=.048+.37*lift;
+       return .62*exp(-dot(offset,offset)/(r*r)-lift*22.);
+     }
+     void main(){
+       float ambient=.26*exp(-dot(coords,coords)*12.);
+       float shade=max(sole(left,leftToe),sole(right,rightToe));
+       gl_FragColor=vec4(.004,.006,.009,ambient+shade*(1.-ambient));
+     }`
  }));
  shadow.rotation.x=-Math.PI/2;scene.add(shadow);
  let flying=false,landing=false,first=false,yaw=0,pitch=-.12,facing=0,zoom=3.12,
    air=0,pace=0,bank=0,elapsed=0,landFlex=0,boost=0,fast=0,gesturing=false;
  const focus=new T.PointLight(0xffe6cf,0,5,2);scene.add(focus);
  const API={
-   foot,frame,shadow,focus,get flying(){return flying},get first(){return first},get landing(){return landing},
+   foot,frame,shadow,focus,textileReady:finish.loaded,get flying(){return flying},get first(){return first},get landing(){return landing},
    place(point,angle,up=false,view=-.12){
      flying=up;air=up?1:0;pace=boost=bank=fast=0;landing=false;
      foot.copy(point);velocity.setScalar(0);facing=yaw=angle;pitch=view;
@@ -139,20 +164,33 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
      const w=gesturing?clamp(Math.min(wave.time,wave.getClip().duration-wave.time)*4,0,1):0;
      walk.timeScale=clamp(horizontal*gait.duration/stride,.2,2.2);
      walk.weight=pace*(1-w);idle.weight=(1-pace)*(1-w);wave.weight=w;
-     for(const [b,q] of pose)if(q.w!==1)b.quaternion.copy(q);
+     for(const [b,q] of pose)b.quaternion.copy(q);
      mixer.update(dt);
      for(const [b,q] of pose)q.copy(b.quaternion);
-     const blink=Math.max(0,1-Math.abs((elapsed%4.9)-3.94)/.085);
+     const ease=T.MathUtils.smoothstep;
+     const cycle=elapsed%13.8;
+     const blinkAt=start=>ease(cycle,start,start+.061)*(1-ease(cycle,start+.079,start+.195));
+     const blink=blinkAt(2.03)+blinkAt(6.92)+blinkAt(7.27)+blinkAt(11.39);
+     const glance=(.5+.5*Math.sin(elapsed*1.84))*(1-air)*(1-w);
+     const facePose=face.morphTargetInfluences,dict=face.morphTargetDictionary;
      for(const side of ['Left','Right']){
-       face.morphTargetInfluences[face.morphTargetDictionary['eyeBlink'+side]]=blink;
-       face.morphTargetInfluences[face.morphTargetDictionary['mouthSmile'+side]]=w*.52+.074;
+       facePose[dict['eyeBlink'+side]]=blink;
+       facePose[dict['mouthSmile'+side]]=w*.45+.055+.027*glance;
+       facePose[dict['eyeSquint'+side]]=(1-blink)*(.068*(1-night)+.05*fast*air);
+       facePose[dict['cheekSquint'+side]]=.16*w;
      }
+     finish.animate(dt,elapsed,night,turn,pace,air,fast);
      frame.position.copy(foot);
      frame.rotation.y=facing;
      const lean=air*fast*clamp(.98-pitch*.53,.25,1.28);
      avatar.position.set(0,.925+air*(.15+.04*Math.sin(elapsed*2.25))-.078*flex,0);
      avatar.rotation.set(lean,0,-bank*air,'ZXY');
      body.position.set(0,-.92,0);
+     const breath=Math.sin(1.67*elapsed)*(1-pace)*(1-air)*(1-w);
+     tilt('Spine1',X,-.009*breath);
+     tilt('Neck',X,.007*breath);
+     // Look into turns before the shoulders finish rotating.
+     joints.Head.rotateY(clamp(turn,-.36,.36)*.55+.054*glance*Math.sin(.73*elapsed));
      if(air>.002||flex>.002){
        tilt('Head',X,-lean*.64);
        tilt('Spine2',X,-lean*.14+.13*flex);
@@ -164,7 +202,13 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
          tilt(side+'Arm',X,-lean*.21);
        }
      }
-     shadow.visible=!flying;shadow.position.copy(foot);shadow.position.y+=.014;
+     shadow.visible=!flying;shadow.position.copy(foot);shadow.position.y+=.012;
+     if(shadow.visible){
+       for(const {heel,toe,ankle,tip} of contacts){
+         ankle.getWorldPosition(heel).sub(foot);
+         tip.getWorldPosition(toe).sub(foot);
+       }
+     }
      const eye=air*.12+1.61+(first?pace*.012*Math.sin(4*Math.PI*walk.time/gait.duration):0);
      target.copy(foot);target.y+=eye;
      orbit.set(s*Math.cos(pitch),Math.sin(pitch),c*Math.cos(pitch));
@@ -178,8 +222,10 @@ export function createVisitor(scene,gltf,cam,terrain,notify){
        if(!frame.visible)cam.position.copy(target);
        cam.lookAt(target.copy(cam.position).add(orbit))
      }
-     focus.position.copy(foot).addScaledVector(orbit,-1.55);focus.position.y+=2.45;
-     focus.intensity=frame.visible?1.6+night*3.6:0;
+     focus.position.copy(foot).addScaledVector(orbit,-1.44);
+     focus.position.x+=orbit.z*.89;focus.position.z-=orbit.x*.89;
+     focus.position.y+=2.31;
+     focus.intensity=frame.visible?1.43+night*5.4:0;
    }
  };
  return API

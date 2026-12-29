@@ -235,6 +235,15 @@ function vegetation(group){
   }
   for(const [,x,y,type] of data.points)instance(x,y,type);
   for(const [,type,points] of [...data.rows,...data.stands])for(const [x,y]of points)instance(x,y,type);
+  // Camera-facing planted strips below the balcony wings in 49 and 54.
+  // Keep gaps at the entrances. These are visual estimates of the beds.
+  for(const [x,z,u,w] of [[41,197,73,151],[84,84,107,35],[119,-12,134,-65]]){
+    for(let j=0;j<27;j++){
+      const t=j/27,px=x+t*(u-x)+r()*3,pz=z+t*(w-z)+r()*3;
+      instance(px,-pz,2);
+      if(j%3===1)instance(px+1,-pz,0);
+    }
+  }
   for(let i=0;i<2;i++){
     const trees=groups[i];if(!trees.length)continue;
     const geometries=plant(i===1);

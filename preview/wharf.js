@@ -59,16 +59,26 @@ export function createWharf(scene,photos,resources={}){
     batches.push(data);
     return data;
   }
-  const wood=finish('Weathered timber | promenade & bridge',0xe4edf9,.51,0,'deck',{
-    map:texture('wood_floor_deck_diff',1.92),
-    bumpMap:texture('wood_floor_deck_diff',1.92),bumpScale:.012
+  // All channels of the plank scan use the same calibrated UV. The reference
+  // fixes the colour and plank scale rather than establishing a wood species.
+  const timberARM=texture('japanese_cedar_planks_arm',1,false);
+  const wood=finish('Weathered timber | promenade & bridge',0xd1d3df,.84,0,'',{
+    map:texture('japanese_cedar_planks_diff',1),
+    normalMap:texture('japanese_cedar_planks_nor_gl',1,false),
+    normalScale:new T.Vector2(.79,.79),
+    roughnessMap:timberARM,aoMap:timberARM,aoMapIntensity:.7,
+    displacementMap:texture('japanese_cedar_planks_disp',1,false),
+    displacementScale:.0034,displacementBias:-.003
   });
-  const stone=finish('Paving | upper walk',0xe6e4e0,.68,0,'deck',{
-    map:texture('grey_tiles_diff',3.2),normalMap:texture('grey_tiles_nor_gl',3.2,false),
-    normalScale:new T.Vector2(.38,.38)
-  });
-  const wall=finish('Precast retaining wall',0x928779,.78,0,'solid',{map:texture('grey_tiles_diff',3.6)});
-  const stair=finish('Granite treads',0xaba9a2,.61,0,'',{map:texture('grey_tiles_diff',3.2)});
+  const floor=finish('Promenade support | movement only',0,1,0,'deck');
+  function pavers(span){
+    const packed=texture('grey_tiles_arm',span,false);
+    return {map:texture('grey_tiles_diff',span),normalMap:texture('grey_tiles_nor_gl',span,false),
+      normalScale:new T.Vector2(.54,.54),roughnessMap:packed,aoMap:packed,aoMapIntensity:.78};
+  }
+  const stone=finish('Paving | upper walk',0xe6e4e0,.94,0,'deck',pavers(2.2));
+  const wall=finish('Precast retaining wall',0x928779,.93,0,'solid',pavers(3.6));
+  const stair=finish('Granite treads',0xaba9a2,.93,0,'',pavers(2.2));
   const grade=finish('Stair slope | movement only',0x000000,1,0,'slope');
   const dark=finish('Recesses and joints',0x252523,.76);
   const frame=finish('Quay fascia',0x5f6665,.48,.43);
@@ -116,20 +126,35 @@ export function createWharf(scene,photos,resources={}){
   // Board seams, contact at the rail and light throw need the actual walking
   // coordinates. Passing these with the texture keeps them fixed when turning.
   const woodLight=[];
+  // Seam minima measured on the 1024-pixel scan, in source column order.
+  const cuts=[0,76,149,222,295,366,441,514,588,661,737,811,883,953,1024];
   function timber(p,len,u,v){
     divide(0,len,.16,(a,b,i)=>{
-      const shift=(i*1.61803%1)*1.92;
+      const shift=i*1.61803%1;
       const bays=u<0?[u,0,v]:[u,.34,2.2,5.8,8.25,v];
+      const plank=i*9%14;
+      const lo=cuts[plank],hi=cuts[plank+1];
+      const ends=[[0,(lo+.6)/1024],[.032,(lo+5)/1024],[.968,(hi-5)/1024],[1,(hi-.6)/1024]];
       for(let j=1;j<bays.length;j++){
         const x=bays[j-1],z=bays[j];
-        quad(wood,p(a,x),p(b,x),p(b,z),p(a,z),x+shift,(i%12)*.16,z-x,.16);
-        for(const [s,t,row] of [[a,x,0],[b,x,1],[b,z,1],[a,z,0]]){
-          woodLight.push(s-(u<0?0:.5),t,row,u<0?-1-i:i+1);
+        // The player walks on a continuous support. The visible boards have
+        // actual millimetre-level relief without jittering the walking camera.
+        quad(floor,p(a,x),p(b,x),p(b,z),p(a,z));
+        const k=wood.p.length/3;
+        for(const [row,tex] of ends){
+          const s=a+(b-a)*row;
+          for(const t of [x,z]){
+            const q=p(s,t);
+            wood.p.push(q.x,q.y,q.z);
+            wood.uv.push(tex,t/2.12+shift);
+            woodLight.push(s-(u<0?0:.5),t,row,u<0?-1-i:i+1);
+          }
         }
+        for(let m=k;m<k+6;m+=2)wood.idx.push(m,m+2,m+3,m,m+3,m+1);
       }
     });
   }
-  wood.material.customProgramCacheKey=()=> 'wharf-wood-2';
+  wood.material.customProgramCacheKey=()=> 'wharf-wood-3';
   wood.material.onBeforeCompile=s=>{
     s.uniforms.wharfNight=warmth;
     s.vertexShader='attribute vec4 pools;varying vec4 board;\n'+s.vertexShader.replace('#include <begin_vertex>',
@@ -151,8 +176,8 @@ export function createWharf(scene,photos,resources={}){
         float edge=max(max(line,endLine),pin*.83);
         float gray=dot(diffuseColor.rgb,vec3(.27,.60,.13));
         // Preserve the grain and cool the orange cast of the raw hardwood.
-        vec3 woodColor=mix(diffuseColor.rgb,vec3(gray),.52);
-        woodColor*=vec3(1.04,.96,.84)*(.96+.65*plank);
+        vec3 woodColor=mix(diffuseColor.rgb,vec3(gray),.69);
+        woodColor*=vec3(.91,.92,.96)*(.87+.28*plank);
         float along=board.x;
         float railDist=pier?1.68-abs(board.y):board.y-.22;
         float planter=pier?20.:max(8.5-board.y,0.);
@@ -173,7 +198,7 @@ export function createWharf(scene,photos,resources={}){
         diffuseColor.rgb=woodColor*mix(1.28,.78,damp)*ao;`)
       .replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
-        roughnessFactor=clamp(.49-.22*damp+.07*plank+.25*edge,.19,.84);`)
+        roughnessFactor=clamp(.17+.68*roughnessFactor-.19*damp+.066*plank+.27*edge,.18,.87);`)
       .replace('#include <emissivemap_fragment>',`
         #include <emissivemap_fragment>
         totalEmissiveRadiance+=wharfNight*lightWash*diffuseColor.rgb*vec3(1.93,1.69,1.31);`)
@@ -181,6 +206,37 @@ export function createWharf(scene,photos,resources={}){
         #include <lights_fragment_end>
         reflectedLight.indirectSpecular*=ao;
         reflectedLight.directSpecular*=ao;`);
+  };
+  // The upper pavement's UV coordinates are metres inland and metres along
+  // the quay. Use the same positions as the post and palm instances.
+  stone.material.customProgramCacheKey=()=> 'wharf-pavers-1';
+  stone.material.onBeforeCompile=s=>{
+    s.uniforms.wharfNight=warmth;
+    s.vertexShader='varying vec2 promenade;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\npromenade=uv;');
+    s.fragmentShader='uniform float wharfNight;varying vec2 promenade;\n'+s.fragmentShader
+      .replace('#include <map_fragment>',`
+        #include <map_fragment>
+        float u=promenade.x;
+        float s=promenade.y;
+        float row=clamp(floor(.5+(s-3.)/6.45),.0,15.);
+        float root=s-(3.+row*6.45);
+        float hole=length(vec2(root,u-15.6));
+        if(abs(row-11.)<.1)hole=30.;
+        vec2 range=s<24.?vec2(1.,21.):s<49.5?vec2(27.,47.):s<74.5?vec2(52.,68.):vec2(81.,98.);
+        float pitch=s>74.5?3.4:4.;
+        float nearest=clamp(range.x+floor((s-range.x)/pitch+.5)*pitch,range.x,range.y);
+        float boundary=min(abs(u-10.1),abs(u-14.27));
+        float pier=length(vec2(s-nearest,boundary));
+        float overhang=abs(s-clamp(s,range.x,range.y));
+        float occlude=(1.-.78*exp(-max(.0,hole-.2)*4.2))*(1.-.71*exp(-pier*8.1));
+        diffuseColor.rgb*=occlude;
+        float lightFalloff=.95*exp(-pier*1.35)+.35*exp(-.71*boundary-.86*overhang)+.15*exp(-.28*abs(u-19.));
+      `)
+      .replace('#include <emissivemap_fragment>',`
+        #include <emissivemap_fragment>
+        totalEmissiveRadiance+=wharfNight*lightFalloff*diffuseColor.rgb*vec3(1.66,1.35,.97);
+      `);
   };
   const P=wharfPoint,B=bridgePoint,L=bridgeLength;
   timber((s,u)=>P(s-.5,u,lower),101,0,9.5);
@@ -328,7 +384,7 @@ export function createWharf(scene,photos,resources={}){
     g.setIndex(idx);g.computeVertexNormals();
     const mesh=new T.Mesh(g,material);
     mesh.name='Wharf | '+material.name;
-    mesh.visible=role!=='slope';
+    mesh.visible=role!=='slope'&&material!==floor.material;
     mesh.castShadow=material!==led.material&&mesh.visible;
     mesh.receiveShadow=true;
     mesh.userData.filled=material===stone.material||material===grade.material;
@@ -342,6 +398,8 @@ export function createWharf(scene,photos,resources={}){
     cloth.material.emissive.setHex(0xffd597).multiplyScalar(night*.11);
     hem.material.emissive.setHex(0xffb567).multiplyScalar(night*.027);
     frame.material.emissive.setHex(0xffcf92).multiplyScalar(night*.018);
+    wall.material.emissive.setHex(0xa48562).multiplyScalar(night*.058);
+    stair.material.emissive.setHex(0xebc18a).multiplyScalar(night*.054);
   };
   scene.add(group);
   return group;
