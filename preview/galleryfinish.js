@@ -1,3 +1,4 @@
+import {displayLight,illuminate} from './displaylight.js';
 import {paintPavilion} from './pavilionlogos.js';
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
@@ -6,6 +7,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const V=(...args)=>new T.Vector3(...args),PI=Math.PI;
 
 export function assembly(root){
+ const light=displayLight();
  const nearby=[],parts=new Map(),maps=new Map(),mat=new T.Matrix4(),quat=new T.Quaternion();
  const size=V(),point=V();
  function map(style){
@@ -37,12 +39,16 @@ export function assembly(root){
  }
  function part(type,x,y,z,w,h,d,col,style='silk',angle=0,roll=0,tilt=0){
    const small=w<1.4&&d<1.4&&h<2.4;
-   const zone=small||type==='round'||type==='orb'?Math.floor(z/30):null;
+   const inside=light.key.w>=0;
+   const zone=inside||small||type==='round'||type==='orb'?Math.floor(z/30):null;
+   if(inside&&style==='lit')light.lamp(x,y,z,w,h,d);
+   if(inside&&style!=='lit'&&style!=='glass'&&h>.38&&y-light.key.y<2.6&&w*d>.08)
+     light.shadow(x,y,z,w,h,d);
    const key=style+'/'+type+(zone===null?'':'/detail'+zone);
    if(!parts.has(key))parts.set(key,{style,type,items:[],zone});
-   quat.setFromEuler(new T.Euler(tilt,angle,roll));
+   quat.setFromEuler(new T.Euler(tilt,angle,roll,inside?'YXZ':'XYZ'));
    mat.compose(point.set(x,y,z),quat,size.set(w,h,d));
-   parts.get(key).items.push([mat.clone(),new T.Color(col)])
+   parts.get(key).items.push([mat.clone(),new T.Color(col),light.key])
  }
  const b=part.bind(null,'box'),p=part.bind(null,'post'),o=part.bind(null,'orb'),r=part.bind(null,'round');
  function sign(text,x,y,z,width,h,yaw=-PI/2,base='#221b17',tint='#ffeed3'){
@@ -104,10 +110,18 @@ export function assembly(root){
            outgoingLight+=vec3(.36,.27,.17)*floorBand*lightPool;
            #include <opaque_fragment>
          `)
+         illuminate(s,light)
        };
-       mat.customProgramCacheKey=()=>'gallery-light-v1'
+       mat.customProgramCacheKey=()=>'gallery-light-v3'
      }
-     const m=new T.InstancedMesh((zone===null?null:small[type])||geometries[type],mat,items.length);
+     const geometry=(zone===null?null:small[type])||geometries[type];
+     // Instance-local room ids let a batch span shops without mixing light fields.
+     const shape=new T.BufferGeometry();
+     shape.index=geometry.index;shape.attributes={...geometry.attributes};
+     const suite=new T.InstancedBufferAttribute(new Float32Array(4*items.length),4);
+     items.forEach((row,i)=>row[2].toArray(suite.array,4*i));
+     shape.setAttribute('suite',suite);
+     const m=new T.InstancedMesh(shape,mat,items.length);
      if(zone!==null)nearby.push([m,30*zone+15]);
      items.forEach(([a,c],i)=>{m.setMatrixAt(i,a);m.setColorAt(i,c)});
      m.castShadow=false;m.receiveShadow=!ao&&!lit;
@@ -115,7 +129,7 @@ export function assembly(root){
    }
    parts.clear()
  }
- return {b,p,o,r,sign,finish,night,nearby}
+ return {b,p,o,r,sign,finish,night,nearby,light}
 }
 
 // Actual camera reflections, with animated ripples in projected light.

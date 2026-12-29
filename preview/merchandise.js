@@ -1,3 +1,18 @@
+import {restaurants} from './restaurants.js';
+import {tailors} from './tailors.js';
+import {jewellers} from './jewellers.js';
+import {leather} from './leather.js';
+import {horology} from './horology.js';
+import {runway} from './runway.js';
+import {dining as diningRoom} from './dining.js';
+import {specialists} from './specialists.js';
+import {studyOf,surfaces,lining,vitrine} from './fitout.js';
+import {couture} from './couture.js';
+import {perfumery} from './perfumery.js';
+import {teahouses} from './teahouses.js';
+import {accessories} from './accessories.js';
+import {collections} from './collections.js';
+import {timepieces} from './timepieces.js';
 // Store-specific observations. Shared category models are visual samples.
 // Relative references are public Visit Bayfront venue pages with photographs.
 const studies=new Map([
@@ -37,7 +52,7 @@ const studies=new Map([
  ["Buff'd Nail Spa",["mint","the-buffd-nail-spa","Turquoise wall and reception counter."]],
  ["Burberry",["onyx","burberry","Black framing over a bright interior with clothing rails."]],
  ["Burberry Kids",["play","burberry-childrenswear","Blue and purple low seats on a gold rug with wall rails behind."]],
- ["Bvlgari",["gold","bvlgari-singapore-marina-bay-sands","Turquoise window recesses and jewel cases with gold trim."]],
+ ["Bvlgari",["gold","bvlgari-singapore-marina-bay-sands","Blush arched display niches and jewel cases with gold trim."]],
  ["COS",["white","cos","Pale walls and rails of monochrome clothing."]],
  ["CUT by Wolfgang Puck",["onyx","cut-by-wolfgang-puck","Charcoal panels around the steakhouse entrance."]],
  ["Café Nesuto",["rose","cafe-nesuto-marina-bay-sands","Pink wall panels with dark arches and a glass cake counter."]],
@@ -62,7 +77,7 @@ const studies=new Map([
  ["Dolce&Gabbana",["gold","dolce-gabbana","Gold patterned surrounds and a brightly lit fashion window."]],
  ["Dragon Brand Bird's Nest",["red","dragon-brand-birds-nest","A pale counter with red accents and shelves of packaged goods."]],
  ["ECCO",["navy","ecco-marina-bay-sands","Dark trim and pale timber-toned shoe shelves."]],
- ["Emporio Armani",["silver","emporio-armani","Bright shirt displays with dark trim."]],
+ ["Emporio Armani",["silver","emporio-armani","Luminous gridded bag displays and dark circular tables in the accessories area."]],
  ["Eu Yan Sang",["red","eu-yan-sang","Red accents, warm shelves and rows of boxes."]],
  ["FILA",["navy","fila-marina-bay-sands","White and blue sports displays under parallel light strips."]],
  ["FILA Kids",["white","fila-kids-marina-bay-sands","Children’s clothes and shoes in pale wall cases."]],
@@ -72,7 +87,7 @@ const studies=new Map([
  ["Ferragamo",["green","ferragamo","Green and brown bags and pale cream display boxes."]],
  ["Fossil",["sand","fossil-store-mbs","Dark mullions, timber-toned counters and watch displays."]],
  ["Franck Muller",["wine","franck-muller-boutique-at-marina-bay-sands-official-retailer-cortina-watch","Dark timber-coloured panels, warm gold detail and showcases."]],
- ["Gentle Monster",["silver","gentle-monster-marina-bay-sands","Blue-and-white eyewear cabinets and a broad, ribbed fascia.","https://www.youtube.com/watch?v=ryqtOxpgwQQ&t=1513s"]],
+ ["Gentle Monster",["silver","gentle-monster-marina-bay-sands","Curving, lit eyewear shelves at a grey column, speckled blue flooring and dark overhead tracks.","https://www.youtube.com/watch?v=ryqtOxpgwQQ&t=1513s"]],
  ["Givenchy",["onyx","givenchy","Black central mass against bright white veined wall panels."]],
  ["Grand Seiko",["silver","grand-seiko-singapore-marina-bay-sands","Light grey watch cases and cool white lighting."]],
  ["Guardian Health & Beauty",["red","guardian-health-beauty-pharmacy-marina-bay-sands-click-collect","Bright orange-red framing around aisles of packaged goods."]],
@@ -85,11 +100,11 @@ const studies=new Map([
  ["IWC Schaffhausen",["onyx","iwc-schaffhausen-boutique-marina-bay-sands","Black and cream watch bays with strong rectangular lines."]],
  ["Ippudo",["wine","ippudo-marina-bay-sands","Timber slats with warm-toned hanging cloth detailing."]],
  ["Jaeger-LeCoultre",["gold","jaeger-lecoultre","Open metal latticework and warmly lit watch cases."]],
- ["Jasons Deli",["sand","jasons-deli-marina-bay-sands","Pale illuminated shelves, a timber service counter and central displays."]],
+ ["Jasons Deli",["sand","jasons-deli-marina-bay-sands","Diagonal floor pattern, chilled wall cabinets and a central display of packaged goods."]],
  ["Jimmy Choo",["ivory","jimmy-choo","Warm, light footwear shelves and creamy display pedestals."]],
  ["Jo Malone London",["navy","jo-malone-london-the-shoppes-at-marina-bay-sands","Monochrome trim and geometric display treatment."]],
  ["Jumbo Signatures",["onyx","jumbo-signatures","Black walls and gridded white windows."]],
- ["KOMA Singapore",["red","koma-singapore","Orange tunnel-like framing and a canopy dotted with amber bulbs."]],
+ ["KOMA Singapore",["red","koma-singapore","Vermilion gates with dark feet, a large bell and the arched red bridge."]],
  ["KWANPEN",["ivory","kwanpen","Pale stone and inset bags against coloured shelf backs."]],
  ["Kate Spade New York",["rose","kate-spade-new-york-marina-bay-sands","Pale walls, brass framing and a brightly coloured bag display."]],
  ["Kenzo",["silver","kenzo-singapore-marina-bay-sands","White walls and dark framing with red accent."]],
@@ -208,7 +223,7 @@ const studies=new Map([
  ["Frette",["sand","https://www.channelnewsasia.com/luxury/obsessions/luxury-bedding-frette-mbs-singapore-2212106","Folded linens on dark shelves beside warm timber flooring and a pale backlit wall."]],
  ["G-SHOCK Casio Premium",["onyx","https://gshock.casio.com/sg/g-news/editorials/2025/new-gshock-mbs-store/","Black rectangular fascia and bright watch cases flanking a slim centre display."]],
  ["Giorgio Armani",["ivory","https://www.tatlerasia.com/style/fashion/armani-marina-bay-opens-at-marina-bay-sands","Pale walls, dark rails and a deep brown carpet in the earlier shared Armani boutique."]],
- ["Golden Goose",["silver","https://www.marinabaysands.com/shopping/golden-goose.html","MBS description only. Footwear shelves represent the Italian label."]],
+ ["Golden Goose",["silver","https://nylon.com.sg/the-rise-and-rise-of-golden-goose-an-interview-with-mauro-maggioni-the-apac-ceo-of-the-brand/","The 2024 boutique photos show pale shoe walls, a woven rug, dark timber steps and a customisation bench with star patches."]],
  ["Graff",["mint","https://www.graff.com/ae-en/storedetail/singapore-marina-bay-sands","Curved sea-green walls, softly lit oval cases and a white ring of ceiling light."]],
  ["Guerlain",["ivory","https://www.inprodec.com/our-projects/guerlain/","White perfume tables, cream seating and a recessed gold-toned display between lit panels."]],
  ["HEC Life+",["ivory","https://www.utusan.com.my/pr-newswire-en/2026/06/hec-group-opens-first-overseas-flagship-store-at-marina-bay-sands-singapore/","Purple lettering on a lit fascia, a dark entrance surround and pale backlit shelves in the opening photograph."]],
@@ -225,7 +240,7 @@ const studies=new Map([
  ["Natureland Premium",["onyx","https://www.natureland.com.sg/mbs/facilities/","Dark entrance framing, pale reception counter and warm downlighting behind the desk."]],
  ["PUTIEN Reserve",["sand","https://restaurantguru.com/PUTIEN-Marina-Bay-Sands-Singapore","Pale upholstered booths, timber tables and softly lit vertical wall panels."]],
  ["Pedro",["silver","https://www.charleskeithgroup.com/news/pedros-store-opening-in-marina-bay-sands-singapore/","Brushed silver-toned fascia with dark letters, a white opening and recessed shelves."]],
- ["Penhaligon's",["rose","https://robbreport.com.sg/penhaligons-lunas-moon-delights/","Product reference only. The 2024 holiday range sold at MBS included pink gift boxes and paired fragrance bottles."]],
+ ["Penhaligon's",["rose","https://singmalls.app/en/malls/marina-bay-sands/merchants/marina-bay-sands-penhaligon-s","Burgundy panels, pendant lights and gold trim around an illuminated table of bow-tied fragrance bottles."]],
  ["Polo Ralph Lauren",["navy","https://www.marinabaysands.com/shopping/polo-ralph-lauren.html","MBS description only. The display represents classic and casual apparel."]],
  ["Polène",["gold","https://sg.polene-paris.com/blogs/stores/singapour","Reflective arches frame a long view to the timber wall and central display table."]],
  ["Puyi Optical",["gold","https://luxesocietyasia.com/living/puyi-optical-ceo-jeffery-yau-on-the-art-of-finding-the-right-pair-of-glasses/","Bright eyewear cabinets line a long counter with stools and a brass-toned lamp."]],
@@ -313,15 +328,25 @@ export function productFamily({name:n,category:c}){
 }
 
 const paper=0xf7f2e6,dark=0x1a1719,amber=0x743b1b,brass=0xd5af6b;
+const models={couture,perfumery,timepieces,teahouses,accessories,collections,dining:diningRoom,
+ runway,horology,specialists,leather,tailors,jewellers,restaurants};
+
 export function furnish(item,kit){
  const {b,p,o,r,block,shade,glow}=kit,{name}=item;
- const [wall,wood,hero,trim]=finish(item),seed=seedOf(name),type=productFamily(item);
+ const style=studyOf(name),{layout,specific}=style;
+ if(specific){
+   if(!models[specific](item,kit))throw Error('Missing branch model for '+name);
+   return
+ }
+ // The remaining references identify products or describe the venue in text.
+ // Keep their displays explicitly illustrative in the guide.
+ const [,wood,,trim]=finish(item),seed=seedOf(name),type=productFamily(item);
+ const wall=surfaces[style.base],hero=surfaces[style.accent];
  const chrome='metal',stone='stone',grain='timber',glass='glass';
- const swatches=/^(COS|Saint Laurent|Thom Browne)$/.test(name)?[0x292728,0xc6c6c6,0x353839,paper]:
-   /^(Sephora|Chanel Fragrance & Beauty|Dior Beauty)$/.test(name)?[0x983426,dark,0xd1a693,paper]:
+ const swatches=
    [hero,0x323039,wall,0xd7aa79,0x7e3c32,0x253854,wood,paper];
  const hue=i=>swatches[(seed+i)%swatches.length];
- const side=seed%2?1:-1;
+ const side=['long','table','cart','island','niche','booths'].includes(layout)?1:-1;
  const stand=(x,z,w,d,h,c=wood)=>{
    b(x,h*.51,z,w,h*.98,d,c,grain);
    b(x,.045,z,w+.02,.09,d+.02,trim,chrome);
@@ -330,8 +355,7 @@ export function furnish(item,kit){
  };
  function pendant(x,y,z,tint=paper){
    p(x,(4.55+y)/2,z,.023,4.55-y,.023,trim,chrome);
-   if(name==='Din Tai Fung')o(x,y,z,.291,.291,.291,0xffdeb3,'lit');
-   else{p(x,y,z,.27,.17,.27,trim,chrome);p(x,y-.087,z,.244,.048,.244,tint,'lit')}
+   {p(x,y,z,.27,.17,.27,trim,chrome);p(x,y-.087,z,.244,.048,.244,tint,'lit')}
  }
  function flat(x,y,z,w,h,c){b(x,y,z,.06,h,w,c)}
  function ribs(z,w,n){
@@ -344,36 +368,11 @@ export function furnish(item,kit){
      b(x,height+width*.5*Math.sin(a),z+width*.5*Math.cos(a),.129,.086,width*.134,trim,chrome,0,0,-Math.PI/2-a)
    }
  }
- function chair(x,z,sgn,c){
-   r(x,.45,z,.57,.146,.55,c);
-   b(x,.715,z+sgn*.26,.57,.585,.087,c);
-   for(const u of [-1,1])for(const v of [-1,1])b(x+u*.229,.20,z+v*.181,.047,.425,.047,wood,grain,0,u*.083)
- }
  function stool(x,z,c){
    p(x,.045,z,.412,.085,.412,trim,chrome);p(x,.335,z,.08,.6,.08,trim,chrome);
    p(x,.68,z,.48,.158,.48,c);block(x,0,z,.48,.48,.8)
  }
- // The local street wall is supplied by the gallery. An inner lining gives
- // each business its own material vocabulary while leaving the door clear.
- b(6.708,2.24,0,.106,4.48,9.62,wall,stone);
- b(6.555,.143,0,.159,.284,9.52,wood,grain);
- for(const s of [-1,1]){
-   b(3.49,2.28,s*4.769,6.59,4.55,.098,wall,stone);
-   b(3.49,.12,s*4.683,6.59,.234,.086,trim,chrome);
-   glow(3.49,4.279,s*4.645,6.59,.108);
-   b(3.49,4.361,s*4.67,6.59,.154,.131,wood,grain);
-   for(let i=0;i<3;i++){
-     const x=1.21+2.169*i;
-     b(x,2.184,s*4.694,1.968,3.392,.06,i===1?hero:wood,grain);
-     b(x,2.184,s*4.66,1.82,3.245,.064,i===1?wall:hero,stone);
-   }
- }
- glow(6.41,4.22,0,.184,9.41);
- const ceiling=name==='Zara'?7:3;
- for(let i=0;i<ceiling;i++)for(const z of [-3,0,3]){
-   p(1+i*5/ceiling,4.536,z,.133,.071,.133,trim,chrome);
-   p(1+i*5/ceiling,4.495,z,.087,.02,.087,paper,'lit')
- }
+ lining(item,kit,[wall,wood,hero,trim]);
  function glassCase(x,y,z,w,d){
    b(x,y+.215,z,w,.421,d,0xd0edfe,glass);
    for(const u of [-1,1])for(const s of [-1,1])b(x+u*w*.5,y+.217,z+s*d*.5,.018,.432,.018,trim,chrome);
@@ -388,11 +387,18 @@ export function furnish(item,kit){
  }
  function bag(x,y,z,k){
    const c=hue(k);
-   b(x,y+.151,z,.19,.288,.415,c);
-   b(x-.105,y+.206,z,.023,.133,.409,c);
-   b(x-.12,y+.164,z,.017,.057,.071,trim,chrome);
-   for(const s of [-1,1])b(x,y+.363,z+s*.088,.024,.171,.029,c);
-   b(x,y+.445,z,.026,.023,.198,c)
+   r(x,y+.153,z,.193,.289,.414,c);
+   b(x-.1,y+.186,z,.023,.143,.394,c);
+   b(x-.122,y+.147,z,.019,.052,.07,trim,chrome);
+   for(const s of [-1,1]){
+     b(x-.101,y+.145,z+s*.187,.011,.241,.009,trim,chrome);
+     p(x,y+.291,z+s*.096,.033,.033,.033,trim,chrome);
+     b(x,y+.35,z+s*.091,.022,.121,.019,c,'silk',0,0,s*.11);
+     for(let j=0;j<3;j++){
+       const a=(j+.5)*Math.PI/6;
+       b(x,y+.399+.068*Math.sin(a),z+s*.082*Math.cos(a),.024,.018,.048,c,'silk',0,0,s*(a-Math.PI/2))
+     }
+   }
  }
  function face(x,y,z,k){
    p(x,y,z,.112,.032,.112,trim,chrome,0,Math.PI/2);
@@ -464,17 +470,6 @@ export function furnish(item,kit){
    glow(6.108,h-.035,z,.079,w*.97);
    for(let i=0;i<count;i++)show(6.265,h+.027,z+w*((i+.5)/count-.5),k+i,kind)
  }
- function table(x,z,c){
-   p(x,.041,z,.482,.08,.482,trim,chrome);p(x,.413,z,.111,.766,.111,trim,chrome);
-   p(x,.773,z,.929,.065,.929,paper,stone);
-   for(const s of [-1,1]){
-     chair(x,z+s*.735,s,c);
-     p(x,.817,z+s*.254,.259,.021,.259,paper);
-     p(x+.236,.894,z+s*.178,.084,.178,.084,0xabcaca,glass);
-     b(x-.176,.821,z+s*.246,.026,.014,.235,trim,chrome)
-   }
-   block(x,0,z,.926,2.063,1.05);shade(x,0,z,1.77,2.67);pendant(x,2.73,z)
- }
  function model(x,z,k){
    const m=type==='children'?.715:1,c=hue(k);
    p(x,.033,z,.66,.065,.66,trim,chrome);shade(x,0,z,1,1);block(x,0,z,.66,.66,2);
@@ -504,19 +499,13 @@ export function furnish(item,kit){
    b(6.288,h+.29,z,.657,.053,3.372,wood,grain);glow(6.078,h+.251,z,.094,3.29)
  }
  block(6.373,0,0,.842,9.528,4.56);
- const dining=['dining','bakery','coffee'].includes(type),luxury=type==='watch'||type==='jewels';
+ const luxury=type==='watch'||type==='jewels';
  // Side niches are shallow enough to stay behind the furniture.
  for(const s of [-1,1]){
    const x=3.379,z=4.477*s;
    for(let i=0;i<3;i++)glow(1.21+i*2.169,3.776,4.601*s,1.762,.073);
    if(type==='beauty')continue;
-   if(dining){
-     for(const dx of [-.632,0,.632]){
-       b(x+dx,2.186,z,.023,1.089,.023,trim,chrome);
-       o(x+dx,2.73,z,.233,.256,.233,0xffd8a0,'lit');
-       o(x+dx,1.639,z,.233,.256,.233,0xffd8a0,'lit')
-     }
-   }else if(['apparel','sports','children'].includes(type)){
+   if(['apparel','sports','children'].includes(type)){
      b(x,2.392,z,1.75,.044,.052,trim,chrome);
      for(let i=-2;i<=2;i++){
        const xx=x+i*.335,h=(type==='children'?.6:.867)+.073*i;
@@ -546,117 +535,27 @@ export function furnish(item,kit){
      }
    }
  }
- if(name==='Diptyque')arch(6.088,0,2.61,2.49);
- if(name==='Polène')for(const s of [-1,1])arch(6.032,2.331*s,3.08,2.24);
- if(name==='DBS Bank')for(const z of [-3,0,3]){
-   flat(6.01,1.5,z,1.51,2.996,0xb4252f);
-   flat(5.92,1.51,z,.84,.648,dark);flat(5.86,1.513,z,.74,.527,0x87adba);
-   b(5.72,1.119,z,.528,.06,.93,trim,chrome)
- }
- if(name==='Baccarat'){
-   for(let i=-5;i<=5;i++){
-     const h=.65+.63*Math.cos(i*.291);
-     p(3.217,4.45-h/2,i*.147,.094,h,.094,i%2?trim:paper,i%2?chrome:'lit')
-   }
- }
- if(name==="Roberta's Pizza"){
-   o(6.217,1.74,-1.95,1.097,1.777,2.263,0xbd251c);o(5.71,1.643,-1.95,.107,.796,1.43,dark)
- }
- if(dining){
-   const bar=name==='Rasapura Masters',bakery=type==='bakery',tea=name.startsWith('TWG'),beans=name==='Bacha Coffee';
-   const bread=name.startsWith('Bread Street');
-   if(bread||beans)for(let i=0;i<6;i++)for(let j=-2;j<2;j++)
-     b(.468+i*.61,.011,j*.606+.303,.608,.018,.604,(i+j)%2?paper:dark,stone);
-   if(name==='KOMA Singapore')for(const x of [1.13,2.5,3.87]){
-     for(const s of [-1,1]){
-       b(x,1.754,s*1.432,.172,3.51,.17,0xc95623);
-       block(x,0,s*1.432,.17,.17,3.51)
-     }
-     b(x,3.59,0,.21,.219,3.8,0xbb4121);o(x,3.381,0,.213,.209,.213,0xffbd62,'lit')
-   }
-   if(/Sen of Japan|Jumbo Signatures|Mott 32/.test(name)){
-     for(let i=-5;i<=5;i++)b(6.453,2.582,i*.865,.056,3,.045,wood);
-     for(let i=0;i<6;i++)b(6.45,1.2+i*.56,0,.055,.049,9.27,wood)
-   }
-   if(/Maison Boulud|Angelina|BreadTalk|Café Nesuto/.test(name))for(const z of [-3,0,3])arch(6.518,z,2.72,2.69);
-   stand(5.273,0,.989,8.27,1.036);
-   if(/Black Tap|Ralph’s Coffee|Tim Ho Wan/.test(name)){
-     for(let i=-10;i<=10;i++)b(4.771,.501,i*.381,.053,.823,.163,name==='Ralph’s Coffee'?paper:trim)
-   }
-   if(bar){
-     for(let i=-2;i<=2;i++){
-       flat(5.063,2.984,i*1.653,1.589,.797,dark);
-       for(let j=0;j<5;j++)flat(5.019,3.227-j*.132,i*1.653-.176,1-j*.13,.036,paper);
-       for(let j=0;j<5;j++)o(4.986,3.437,i*1.653+(j-2)*.314,.071,.071,.071,0xffc674,'lit')
-     }
-   }else if(tea||beans){
-     for(let j=0;j<4;j++){
-       const h=1.248+j*.539;
-       b(6.384,h,0,.47,.056,8.633,wood,grain);glow(6.168,h-.041,0,.066,8.52);
-       for(let i=0;i<14;i++){
-         const z=(i-6.5)*.602,c=tea?hue(i+j):hero;
-         if(tea)p(6.31,h+.218,z,.292,.379,.292,c);
-         else b(6.31,h+.218,z,.269,.379,.261,c);
-         p(6.31,h+.416,z,.294,.038,.294,trim,chrome)
-       }
-     }
-   }else for(let i=0;i<2;i++)shelf(0,8.37,1.368+i*.687,10,i,bakery||type==='coffee'?'boxes':'wine');
-   if(bakery||type==='coffee'){
-     glassCase(5.261,1.066,0,.968,3.64);
-     if(name==='Angelina')for(const s of [-1,1])p(4.742,.389,s*2.878,.654,.082,.654,trim,chrome,0,Math.PI/2);
-     for(let i=-4;i<=4;i++)show(5.12,1.067,i*.397,i+4,/Läderach|Venchi|Old Seng/.test(name)?'boxes':'bakery')
-   }else for(let i=-2;i<=2;i++)show(5.193,1.071,i*1.541,i+2,'home');
-   for(const s of [-1,1]){
-     table(1.758,s*2.884,bread?0xd8a325:hero);
-     if(!beans&&!tea&&!bar)table(3.623,s*2.884,bread?0xd8a325:wood)
-   }
-   return
- }
  if(['apparel','sports','children'].includes(type)){
    rail(-2.568,1);rail(2.568,5);
    flat(6.59,2.23,0,1.892,3.94,wood);
-   if(name==='Bottega Veneta'){
-     for(let j=0;j<4;j++)shelf(0,1.869,.761+.623*j,2,j,'bags')
-   }else if(name==='Moncler'){
-     for(let i=0;i<6;i++)for(const u of [-1,1])for(const s of [-1,1])
-       b(6.539,.64+i*.555,s*.426,.041,.034,1.014,0x524f51,'silk',0,0,u*.562)
-   }else if(name==='Dior'){
-     for(const s of [-1,1]){
-       b(6.589,2.319,s*2.646,.067,3.846,3.181,paper,'lit');ribs(2.646*s,3.181,18)
-     }
-   }else if(seed%3===2)arch(6.502,0,1.71,3.21);
+   if(name==='Dolce&Gabbana Junior')for(const s of [-1,1]){
+     flat(6.572,2.244,s*2.564,3.413,3.867,0x6d3926);
+     flat(6.531,2.241,s*2.564,3.242,3.693,0xfbf1df)
+   }
+   else if(seed%3===2)arch(6.502,0,1.71,3.21);
    else ribs(0,1.84,13);
-   if(name!=='Bottega Veneta')model(5.77,0,2);
-   if(/FILA|ba&sh/.test(name))for(const s of [-1,1])glow(3.23,4.497,s*1.736,5.584,.085);
-   if(name==='Burberry Kids')b(3.521,.022,side*2.661,2.094,.009,2.318,0xd5ad61);
-   if(name==='Zegna'||name==='Miu Miu')for(const s of [-1,1])ribs(2.687*s,3.269,21);
+   model(5.77,0,2);
    model(1.087,side*2.558,3);
-   if(name==='Zara'||seed%2)model(1.31,side*3.43,4);
+   if(seed%2)model(1.31,side*3.43,4);
    stand(2.486,-side*2.81,1.693,1.748,.855);
    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
      const x=2.05+i*.807,z=-side*2.81+(j-.5)*.799;
-     if(type==='sports'||name==='FILA Kids')show(x,.883,z,i+j,'shoes');
+     if(type==='sports')show(x,.883,z,i+j,'shoes');
      else if(j===0&&type!=='children'&&i===0)bag(x,.883,z,1);
      else for(let k=0;k<5;k++)b(x,.916+k*.065,z,.423,.062,.528,hue(k+j))
    }
    for(const s of [-1,1])pendant(2.435,3.04+s*.157,-side*(2.81+s*.51));
-   if(type==='children')for(let i=0;i<2;i++)stool(3.463,side*(2.21+i*.91),name==='Burberry Kids'?0x2152b9:hue(i));
-   return
- }
- if(type==='linen'){
-   for(const s of [-1,1]){
-     const z=s*2.787;
-     stand(4.523,z,2.197,2.31,.36);
-     r(4.523,.538,z,2.265,.321,2.337,paper);
-     r(5.681,.933,z,.172,1.618,2.432,hero);
-     r(4.178,.697,z,1.596,.216,2.377,wall);
-     b(3.904,.821,z,.658,.069,2.401,name==='Silky Miracle'?0x4f8065:hero);
-     for(const t of [-1,1])r(5.208,.819,z+t*.542,.574,.328,1.026,paper);
-     for(let i=-7;i<=7;i++)b(3.904,.857,z+i*.152,.658,.013,.017,trim);
-     pendant(5.247,2.42,z);arch(6.493,z,2.876,2.8);
-     stand(1.605,z,1.33,1.41,.72);
-     for(let i=0;i<6;i++)b(1.608,.795+i*.101,z,1,.097,1.198,hue(i))
-   }
+   if(type==='children')for(let i=0;i<2;i++)stool(3.463,side*(2.21+i*.91),hue(i));
    return
  }
  if(type==='salon'||type==='counter'){
@@ -679,48 +578,35 @@ export function furnish(item,kit){
  if(luxury){
    for(const s of [-1,1]){
      const z=2.815*s;
-     if(name==='Hublot')flat(6.592,2.08,z,3.328,3.758,s>0?0x155e88:0xbc5130);
-     else if(/Bvlgari|FRED|Swarovski|Breitling/.test(name)){
-       const c=name==='Bvlgari'?0x2eb8ad:name==='FRED'?0x2b7747:name==='Breitling'?0xfcbd25:s>0?0xadcb41:0xf598cb;
-       flat(6.585,2.118,z,3.26,3.46,c);arch(6.49,z,3.04,2.363)
-     }
-     else if(seed%3&&name!=='Van Cleef & Arpels')arch(6.497,z,3.273,2.356);
+     if(seed%3)arch(6.497,z,3.273,2.356);
      else ribs(z,3.39,19);
      for(let j=0;j<2;j++)shelf(z,3.23,1.208+j*.739,3,j+1)
    }
-   if(type==='watch'){
-     for(const [x,d,c] of [[6.47,1.777,trim],[6.421,1.662,hero]])p(x,2.482,0,d,.068,d,c,chrome,0,Math.PI/2);
-     for(let i=0;i<12;i++){
-       const a=i*Math.PI/6;
-       b(6.372,2.482+.714*Math.cos(a),.714*Math.sin(a),.03,.142,.043,paper,'silk',0,0,a)
-     }
-     b(6.36,2.723,.131,.021,.63,.042,paper,'silk',0,0,.497);
-     b(6.36,2.634,-.187,.021,.557,.046,paper,'silk',0,0,-.889)
-   }else ribs(0,1.752,11)
+   ribs(0,1.752,11)
  }else{
-   const rows=tall?2:3,n=compact?9:6;
-   if(/Sephora|Chanel Fragrance/.test(name)){
-     for(let i=0;i<11;i++)flat(6.593,.349+i*.359,0,9.44,.36,i%2?paper:dark)
-   }
-   if(/Christian Louboutin|Delvaux|La Mer/.test(name))for(const z of [-2.97,0,2.97])flat(6.59,1.734,z,2.631,3.014,hero);
-   if(name==='Dior Beauty'||name==='Aesop')for(let i=0;i<3;i++)b(6.572,.903+i*.759,0,.071,.593,8.901,name==='Aesop'?0xbabab9:paper,name==='Aesop'?chrome:'lit');
-   if(name==='1855 The Bottle Shop'||name==='Manolo Blahnik')ribs(0,9.13,36);
+   const rows=tall?2:layout==='niche'?4:3,n=compact?9:layout==='salon'?4:6;
    for(const z of [-4.449,-1.483,1.483,4.449])b(6.332,1.726,z,.51,3.45,.047,trim,chrome);
    for(let j=0;j<rows;j++)shelf(0,8.826,(tall?.24:.773)+j*(tall?1.373:.745),n,j*3)
  }
- const casework=luxury||type==='frames'||/Montblanc|Davidoff/.test(name);
+ const casework=luxury||type==='frames';
  for(const s of [-1,1]){
-   const x=s===side?1.811:3.811,z=s*2.736,w=type==='frames'?1.594:1.154,d=2.373;
+   const [front,far,off,width,length]=({
+     drum:[2.42,2.42,2.381,1.472,1.93],linear:[2.93,2.93,2.82,2.735,1.78],
+     niche:[1.69,4.02,2.61,1.292,2.27],salon:[1.48,4,2.78,1.222,1.839],
+     gallery:[2.73,2.73,2.611,1.63,2.423],boutique:[1.75,3.84,2.868,1.22,2.23],
+     table:[2.25,3.728,2.785,1.586,2.34],long:[2.916,2.916,2.776,3.378,1.31]
+   })[layout]||[1.811,3.811,2.736,1.154,2.373];
+   const x=s===side?front:far,z=s*off,w=width,d=length;
    const h=tall?.157:casework?.865:.993;
-   stand(x,z,w,d,h,name==='Gentle Monster'?0x4465a2:name==='Diptyque'?0x37acae:name==='Dior Beauty'?dark:wood);
-   if(name==='Aesop'&&s===side){
-     b(x,h+.045,z,w+.053,.067,d+.05,0x93989b,chrome);
-     for(const t of [-1,1]){
-       o(x,h+.077,z+t*.52,.689,.029,.753,0x444542,chrome);
-       p(x+.394,h+.258,z+t*.528,.054,.39,.054,trim,chrome);
-       b(x+.247,h+.431,z+t*.528,.339,.049,.049,trim,chrome);
-       bottle(x,h+.081,z+t*.991,2)
-     }
+   if(luxury){
+     vitrine(item,kit,{x,z,w,d,h,trim,wall,hero,watch:type==='watch'});
+     if(layout==='salon'||layout==='table')stool(x+(s===side?1.28:-1.28),z,hero);
+     continue
+   }
+   stand(x,z,w,d,h,wood);
+   if(name==='Creed'&&s===side){
+     stool(x-1.04,z,hero);stool(x+1.04,z,hero);
+     for(let j=-2;j<=2;j++)bottle(x,h+.034,z+j*.246,2+j)
    }else{
      if(casework)glassCase(x,h+.03,z,w,d);
      const n=compact?7:tall?2:4;

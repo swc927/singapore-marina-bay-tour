@@ -14,15 +14,52 @@ for(const record of data){
  assert.equal(typeof record.outside,'boolean')
 }
 const g=createGallery(plan);
-let tris=0;
+let tris=0,atlas;
+const rooms=new Set();
 g.group.traverse(obj=>{
  if(obj.isInstancedMesh){
    assert(obj.instanceMatrix.array.every(Number.isFinite));
    assert(obj.instanceColor.array.every(Number.isFinite));
+   const suite=obj.geometry.attributes.suite;
+   if(suite){
+     assert.equal(suite.count,obj.count);
+     for(let j=0;j<suite.count;j++){
+       const id=suite.getW(j);
+       if(id>=0)rooms.add(id)
+     }
+     if(!atlas&&obj.material.isMeshStandardMaterial){
+       const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <opaque_fragment>'};
+       obj.material.onBeforeCompile(shader);
+       atlas=shader.uniforms.baked?.value.image.data
+     }
+   }
    tris+=obj.count*(obj.geometry.index?.count??obj.geometry.attributes.position.count)/3
  }
 });
-assert(tris<2000000);
+assert.equal(rooms.size,243);
+for(const id of rooms){
+ let peak=0;
+ for(let j=0;j<48;j++)for(let i=0;i<128;i++){
+   const px=((Math.floor(id/16)*48+j)*2048+id%16*128+i)*4;
+   assert(atlas[px+3]>0);
+   peak=Math.max(peak,atlas[px])
+ }
+ assert(peak>0,'Missing lamp for '+data[id].name)
+}
+// Node builds the whole mall for the route tests. Also bound what a walker
+// actually sees with the renderer’s distance and detail switches applied.
+assert(tris<4000000);
+let busiest=0;
+for(let z=-215;z<=215;z+=5){
+ g.update(.016,V(23,0,z),.4);
+ let current=0;
+ g.group.traverseVisible(obj=>{
+   if(obj.isInstancedMesh)current+=obj.count*(obj.geometry.index?.count??obj.geometry.attributes.position.count)/3
+ });
+ busiest=Math.max(busiest,current)
+}
+console.log('Peak active instanced triangles',busiest,'of',tris);
+assert(busiest<1600000);
 for(const [name,site] of plan){
  const here=g.entrance(name).position;
  const dx=site.dir;

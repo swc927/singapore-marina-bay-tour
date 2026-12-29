@@ -4,6 +4,9 @@ import {createShoppes,followRoute} from './mallwalk.js';
 import {retailPlan} from './gallery.js';
 import {evidence} from './merchandise.js';
 import marks from './lettering.json' with {type:'json'};
+import films from './shopfilms.json' with {type:'json'};
+import photos from './angles.json' with {type:'json'};
+import profiles from './boutiques.json' with {type:'json'};
 import list from './retailguide.json' with {type:'json'};
 
 const plan=retailPlan(list);
@@ -119,17 +122,32 @@ export function shoppingGuide(open,stop,walking,walk){
  function populate(){
    const sought=field.value.trim().toLowerCase(),filter=$('retailFilter').value;
    const visible=list.filter(r=>(!sought||(r.name+' '+r.unit+' '+r.category+(r.name==='Louis Vuitton Island Maison'?' LV':'')).toLowerCase().includes(sought))&&
-     (filter==='all'||study(r)?.kind===filter||filter==='outside'&&r.outside||r.unit.includes('#'+filter+'-')));
+     (filter==='all'||filter==='direct'&&(!profiles[r.name]||profiles[r.name].specific)||
+     filter==='film'&&(films[r.name]?.length||study(r)?.video)||study(r)?.kind===filter||filter==='outside'&&r.outside||r.unit.includes('#'+filter+'-')));
    $('shopsCount').textContent=visible.length+' of '+list.length+' listings';
    area.replaceChildren();
    for(const r of visible){
      const row=document.createElement('div'),title=document.createElement('div');
      title.append(create('strong',r.name),create('small',r.unit+' · '+r.category+(r.outside?' · Waterfront':'')));
      const ref=study(r);
-     const detail=create('small',ref?ref.note:'Illustrative layout and displays');
+     const detail=create('small',(ref&&ref.kind!=='photo'?'Illustrative model · ':'')+(ref?.note||'Illustrative layout and displays'));
      if(ref){
        detail.append(' ',link(({photo:'Photo',product:'Product',text:'Details'})[ref.kind]+' ↗',ref.url));
        if(ref.video)detail.append(' ',link('Tour ↗',ref.video))
+     }
+     const more=photos[r.name];
+     if(more?.other)detail.append(' ',link((more.label||'More photos')+' ↗',more.other));
+     if(more?.photos)detail.append(' · Gallery photo '+more.photos.join(', '));
+     const clips=films[r.name];
+     if(clips?.length){
+       const panel=create('details','');
+       panel.append(create('summary','YouTube ('+clips.length+')'));
+       for(const v of clips){
+         const line=create('div','');
+         line.append(link(v.by+' ↗',v.url),' · '+(v.viewed?'Scene checked · ':'')+v.note);
+         panel.append(line)
+       }
+       detail.append(panel)
      }
      const mark=marks[r.name];
      if(mark&&mark.source!==ref?.url)detail.append(' ',link(mark.type==='parent'?'Parent brand ↗':'Sign ↗',mark.source));

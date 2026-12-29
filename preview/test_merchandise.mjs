@@ -38,14 +38,14 @@ for(const row of rows){
  const plane=(x,y,z,w,d)=>solid(x,y+.001,z,w,.002,d,0xffffff);
  furnish(row,{b:solid,o:solid,p:solid,r:(...a)=>{rounds++;solid(...a)},glow:plane,shade:plane,block});
  assert(obstacles>=3,title);
- assert(shapes>100&&shapes<=320,title+' '+shapes);
- assert(rounds<=14,title+' '+rounds);
+ assert(shapes>100&&shapes<=1250,title+' '+shapes);
+ assert(rounds<=48,title+' '+rounds);
  counts.push(shapes)
 }
 assert.equal(rows.length,243);
 assert.equal(families.size,23);
 const count=kind=>rows.filter(item=>evidence(item)?.kind===kind).length;
-assert.deepEqual(['photo','product','text'].map(count),[228,2,13]);
+assert.deepEqual(['photo','product','text'].map(count),[230,1,12]);
 assert.equal(refs.size,243);
 assert.deepEqual(clips.sort(),['Dior','Gentle Monster','Moncler','Rasapura Masters','Zara']);
 console.log(rows.length,'interiors,',families.size,'families,',refs.size,'references,',clips.length,'video links,',

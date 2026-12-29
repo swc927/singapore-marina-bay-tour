@@ -25,7 +25,7 @@ build.build(CACHE, DIST, True)
 for helper in ('visitor_asset.py','character13.py','landscape.py','scans.py','atlas.py'):
     subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
 subprocess.run(['node','preview/atlas.mjs'],cwd=ROOT,check=True)
-for test in ('test_signage.mjs','test_pavilionlogos.mjs','test_towerlogos.mjs','test_mallwalk.mjs','test_merchandise.mjs','test_gallery.mjs','test_retail.mjs','test_retailapple.mjs','test_retaillv.mjs','test_retaillobby.mjs',
+for test in ('test_signage.mjs','test_pavilionlogos.mjs','test_towerlogos.mjs','test_mallwalk.mjs','test_merchandise.mjs','test_boutiques.mjs','test_gallery.mjs','test_retail.mjs','test_retailapple.mjs','test_retaillv.mjs','test_retaillobby.mjs',
              'test_suite.mjs','test_horizon.mjs','test_sailing.mjs','test_swimsuit.mjs','test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs',
              'test_visitorreflection.mjs','test_swimming.mjs','test_city18.mjs',
              'test_fullerton17.mjs','test_rooms17.mjs','test_skypark17.mjs','export_park.mjs','export_sands.mjs'):
@@ -35,7 +35,7 @@ subprocess.run(['node', 'preview/walkguide.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')
 shutil.copyfile(DIST / build.PROMPT, SITE / build.PROMPT)
 shutil.copyfile(ROOT / 'MAP-LICENCE.md', SITE / 'MAP-LICENCE.md')
-docs = ['SIGNAGE.md','lettering.json','TOWERLOGOS.md','PAVILIONLOGOS.md','GALLERY.md','MERCHANDISE.md','RETAILGUIDE.md','RETAILAPPLE.md','RETAILLV.md','RETAILLOBBY.md',
+docs = ['SIGNAGE.md','lettering.json','TOWERLOGOS.md','PAVILIONLOGOS.md','GALLERY.md','MERCHANDISE.md','INTERIORS.md','TIMEPIECES.md','COUTURE.md','TEAHOUSES.md','PERFUMERY.md','ACCESSORIES.md','COLLECTIONS.md','HOROLOGY.md','RUNWAY.md','DINING.md','TAILORS.md','JEWELLERS.md','RESTAURANTS.md','RETAILGUIDE.md','RETAILAPPLE.md','RETAILLV.md','RETAILLOBBY.md',
         'SAILING.md','SUITE.md','SWIMSUIT.md','VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md','ARRIVAL.md','WATER.md','POOL.md','FIREWORKS.md',
         'MERLION.md','FULLERTON17.md','ROOMS17.md','SKYPARK17.md','CITY18.md','SWIMMING.md','VISITOR-REFLECTION.md']
 (SITE / 'preview').mkdir(exist_ok=True)

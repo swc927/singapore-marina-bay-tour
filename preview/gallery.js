@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {assembly,canal,polish} from './galleryfinish.js';
+import {studyOf,surfaces} from './fitout.js';
 import {shopSign} from './signage.js';
 import {fascia,furnish} from './merchandise.js';
 
@@ -55,6 +56,7 @@ function shop(site,kit,detail=false){
  // Rotate a store (including every display and obstacle) as one rigid unit.
  const solid=fn=>(a,u,c,w,h,d,color,style,angle=0,roll,tilt)=>fn(x+s*a,y+u,z+s*c,w,h,d,color,style,turn+angle,roll,tilt);
  const planar=fn=>(a,u,c,...rest)=>fn(x+s*a,y+u,z+s*c,...rest);
+ const scheme=studyOf(name),frame=surfaces[scheme.accent];
  const {base,tint}=fascia(item),color=parseInt(base.slice(1),16),heading=turn-PI/2;
  const b=solid(kit.b),block=planar(kit.block),glow=planar(kit.glow);
  const sign=(text,a,u,c,w,h,yaw=-PI/2,...rest)=>kit.sign(text,x+s*a,y+u,z+s*c,w,h,turn+yaw,...rest);
@@ -62,11 +64,21 @@ function shop(site,kit,detail=false){
    b(6.935,2.36,0,.16,4.72,9.98,ivory,'stone');block(6.93,0,0,.16,10);
    b(3.5,4.66,0,7,.21,10,0xf1e4d3);
    b(3.49,.009,0,6.98,.016,9.95,/Moncler|Dior|Zara/.test(name)?0xe6dcca:0xc8b19b,'stone');
-   const gap=name==='Zara'?2.42:1.52;
+   const gap=({cart:2.75,booths:2.18,table:1.35,drum:1.73,boutique:2.27,island:2.21,
+     linear:1.74,gallery:2.41,niche:1.44,salon:1.71,long:2.5,counter:2.79})[scheme.layout];
+   const heavy=['niche','table','salon'].includes(scheme.layout);
    for(const d of [-1,1]){
      b(3.5,2.36,4.957*d,7,4.72,.08,ivory,'stone');block(3.5,0,4.957*d,7,.08);
      b(0,1.76,d*(gap+5)/2,.054,3.52,5-gap,0xaccacf,'glass');block(0,0,d*(gap+5)/2,.06,5-gap);
-     for(const edge of [gap,(gap+5)/2,4.943])b(-.014,1.765,d*edge,.09,3.53,.052,steel,'metal');
+     for(const edge of heavy?[gap,(gap+5)/2,4.943]:[gap,4.943])
+       b(-.014,1.765,d*edge,.09,3.53,heavy?.077:.036,heavy?frame:steel,'metal');
+     if(heavy){
+       b(-.023,1.777,d*4.62,.156,3.541,.73,color,'stone');
+       b(-.109,1.775,d*4.284,.027,3.48,.035,brass,'metal');
+       b(-.014,.185,d*(gap+5)/2,.129,.365,5-gap,color,'stone')
+     }
+     if(scheme.light==='slat'||name==='Hermès')for(let j=0;j<12;j++)
+       b(-.041,1.76,d*(4.037+j*.075),.086,3.52,.029,frame,'timber');
      b(-.02,.087,d*(gap+5)/2,.102,.17,5-gap,brass,'metal');
      glow(.058,3.5,d*2.47,.07,4.94);
      if(name==='Dior'||name==='Gentle Monster'){
@@ -77,7 +89,9 @@ function shop(site,kit,detail=false){
    return
  }
  kit.mark(name,x-s*.146,y+4.035,z,heading,tint);
- furnish(item,{b,block,glow,sign,p:solid(kit.p),r:solid(kit.r),o:solid(kit.o),shade:planar(kit.shade)})
+ kit.light.begin(site,scheme);
+ furnish(item,{b,block,glow,sign,p:solid(kit.p),r:solid(kit.r),o:solid(kit.o),shade:planar(kit.shade)});
+ kit.light.end()
 }
 
 export function createGallery(plan){
