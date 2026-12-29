@@ -1,0 +1,7 @@
+# Joyre TCMedi Spa · B1-04
+
+[Marina Bay Sands](https://www.marinabaysands.com/shopping/joyre-tcmedi-spa.html) and the [operator’s Marina Bay Sands listing](https://joyretcmedispa.com/clinics/) identify this branch. The reference for the model is the [Golf Asia opening feature, 6 May 2026](https://golfasiasg.com/the-joy-of-balance/). The images look like design visualisations. Treat them as the proposed design. They do not establish the as-built condition or an exact plan.
+
+- In the [entrance image](https://golfasiasg.com/wp-content/uploads/2026/05/entrance-1080x605.jpeg), compare the circular cut-out in the veined stone, dark left panel, lattice behind the counter and the narrow row of bottles. The opening spans about half the width of the stone field. The model uses a curved extrusion and a procedural vein texture. The mall sign above the opening is retained for wayfinding.
+- The [treatment-room image](https://golfasiasg.com/wp-content/uploads/2026/05/Edited_VIP-treatment-room.jpg) shows a ceiling disc dotted with small lights, a couch with folded linens, tied curtains, a copper bath, circular green wall art and a marble vanity. Walk through the entrance, turn left before the reception desk and pass the divider. The game places these rooms side by side so both views are accessible.
+- [sanctuary.js](sanctuary.js) generates original geometry and leaves the source images with the publisher. Bottle specifications, circulation, colours, clearances and lighting are estimated. No verified continuous branch walkthrough or scan was available.

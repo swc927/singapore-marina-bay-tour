@@ -2,7 +2,7 @@
 
 The finder lists **245 names**, including shops, restaurants, cafés and services. Each record in [retailguide.json](retailguide.json) has a display name, one or more unit numbers, a broad browsing category, a link to Marina Bay Sands and a waterfront flag. Some boutiques share a unit or occupy more than one level. The count is by name. All 245 have a destination in the walkthrough. This is a directory snapshot and may omit current tenants. A destination can represent a kiosk, service, restaurant or multi-level boutique.
 
-The [interactive index](https://swc927.github.io/singapore-marina-bay-tour/walks.html) separates venue photographs (230), product-only references (2) and descriptions (13). A shop photograph may be an older exterior view. Open the source before relying on any detail. The [walking instructions](GALLERY.md) cover both pavilion passages and the five represented levels.
+The [interactive index](https://swc927.github.io/singapore-marina-bay-tour/walks.html) separates venue and opening images (237) from primary product references (8). A shop photograph may be an older exterior view. Open the source before relying on any detail. The [walking instructions](GALLERY.md) cover both pavilion passages and the five represented levels.
 
 ## How to read the locations
 

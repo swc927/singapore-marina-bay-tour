@@ -7,7 +7,7 @@ const marks=JSON.parse(readFileSync('preview/lettering.json','utf8'));
 import films from './shopfilms.json' with {type:'json'};
 import photos from './angles.json' with {type:'json'};
 import profiles from './boutiques.json' with {type:'json'};
-const version='1.13.0';
+const version='1.14.0';
 const site='https://swc927.github.io/singapore-marina-bay-tour/light.html?v='+version+'&start=';
 const yt=(id,t)=>'https://www.youtube.com/watch?v='+id+'&t='+t+'s';
 const day='ryqtOxpgwQQ',dusk='EattBXhtNz4';
@@ -25,7 +25,7 @@ const rows=list.map(({name,category,unit,outside,url})=>{
  for(const u of [url,ref?.url,film])if(u)assert.equal(new URL(u).protocol,'https:');
  const m=marks[name]||{type:'pavilion',source:'https://commons.wikimedia.org/wiki/File:'+(start==='apple'?'Apple_logo_black.svg':'Louis_Vuitton_logo.svg')};
  assert.equal(new URL(m.source).protocol,'https:');
- return {name,category,unit,url,kind,start,direct,angles:photos[name],videos,mark:m?.source,form:m?.type,outside:outside||undefined,photo:ref?.url,note:ref?.note,film:film||undefined}
+ return {name,category,unit,url,kind,start,direct,collection:profiles[name]?.collection,angles:photos[name],videos,mark:m?.source,form:m?.type,outside:outside||undefined,photo:ref?.url,note:ref?.note,film:film||undefined}
 }).sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
 assert(rows.length>0);
 assert.equal(new Set(rows.map(i=>i.name)).size,rows.length);
@@ -112,12 +112,12 @@ section{padding:37px 0;border-bottom:1px solid var(--border)}h2{font-size:clamp(
 </section>
 <section id="directory">
 <span class="k">02 &nbsp; / &nbsp; Store directory</span><h2>Find your next stop</h2>
-<p class="sub">Of ${rows.length} listings, ${stats.photo} link to venue photos, including historical and exterior views. ${stats.product===1?'One listing has a product photo only. ':stats.product?stats.product+' listings have product photos only. ':''}${stats.directory===1?'One listing relies on directory information. ':stats.directory?stats.directory+' listings rely on directory information. ':''} ${stats.text} use published descriptions. Interiors and products are approximate. Choose Individual models for custom-built interiors, including the pavilions. YouTube links cover ${rows.filter(s=>s.film||s.videos.length).length} businesses. Some clips show only a storefront or event. Notes labelled “Scene checked” describe frames reviewed in the player. Other video notes rely on creator titles, chapters and descriptions.</p>
+<p class="sub">Of ${rows.length} listings, ${stats.photo} link to venue photos, including historical and exterior views. ${stats.product===1?'One listing has a product photo only. ':stats.product?stats.product+' listings have product photos only. ':''}${stats.directory===1?'One listing relies on directory information. ':stats.directory?stats.directory+' listings rely on directory information. ':''} ${stats.text?stats.text+' use published descriptions. ':''} Interiors and products are approximate. Use the 13 redesigned shops filter to see the new models. YouTube links cover ${rows.filter(s=>s.film||s.videos.length).length} businesses. Some clips show only a storefront or event. Notes labelled “Scene checked” describe frames reviewed in the player. Other video notes rely on creator titles, chapters and descriptions.</p>
 <form class="controls" id="filters" role="search">
 <label>Search<input id="q" type="search" placeholder="Shop, unit or design detail" autocomplete="off" aria-controls="stores"></label>
 <label>Category<select id="category"><option value="">All categories</option>${[...new Set(rows.map(s=>s.category))].sort().map(s=>'<option>'+esc(s)+'</option>').join('')}</select></label>
 <label>Level<select id="floor"><option value="">All levels</option><option value="02">L2</option><option value="01">L1</option><option>B1</option><option>B2</option><option>B2M</option><option value="outside">Waterfront</option></select></label>
-<label>Reference<select id="type"><option value="">All sources</option><option value="photo">Shop photo</option><option value="product">Product only</option><option value="text">Description only</option><option value="film">YouTube references</option><option value="direct">Individual models</option>${stats.directory?'<option value="directory">Directory only</option>':''}</select></label>
+<label>Reference<select id="type"><option value="">All sources</option><option value="photo">Shop photo</option><option value="product">Product only</option><option value="film">YouTube references</option><option value="thirteen">13 redesigned shops</option>${stats.directory?'<option value="directory">Directory only</option>':''}</select></label>
 </form>
 <div class="row"><span id="counter" aria-live="polite"></span><button type="reset" form="filters">Reset filters</button></div>
 <noscript>Enable JavaScript to browse the local directory. The walking routes, video chapters and official directory links are available without it.</noscript>
@@ -209,7 +209,7 @@ function next(count=12){
 }
 function refresh(){
  const terms=fold(select('#q').value).split(' '),floor=select('#floor').value,type=select('#type').value,category=select('#category').value;
- filtered=catalog.filter(s=>(!category||s.category===category)&&(!floor||floor==='outside'&&s.outside||s.unit.includes('#'+floor+'-'))&&(!type||type===s.kind||type==='film'&&(s.film||s.videos.length)||type==='direct'&&s.direct)&&terms.every(t=>s.search.includes(t)));
+ filtered=catalog.filter(s=>(!category||s.category===category)&&(!floor||floor==='outside'&&s.outside||s.unit.includes('#'+floor+'-'))&&(!type||type===s.kind||type==='film'&&(s.film||s.videos.length)||type==='thirteen'&&s.collection==='thirteen')&&terms.every(t=>s.search.includes(t)));
  const byName=s=>terms.every(t=>s.subject.split(' ').includes(t))?2:Number(terms.every(t=>s.subject.includes(t)));
  if(terms[0])filtered.sort((a,b)=>Number(byName(b))-Number(byName(a)));
  stores.replaceChildren();visible=0;next()

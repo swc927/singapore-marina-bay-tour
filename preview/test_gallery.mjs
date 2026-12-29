@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import {studyOf} from './fitout.js';
 import {retailPlan,createGallery,bridges} from './gallery.js';
 import data from './retailguide.json' with {type:'json'};
 const V=(...a)=>new T.Vector3(...a);
@@ -68,10 +69,32 @@ for(const [name,site] of plan){
  assert.ok(g.label(shop).startsWith(name));
  assert(g.move(shop,here).distanceTo(here)<1e-4);
  const facade=here.clone().add(V(0,0,3.1));
- assert((g.move(facade,facade.clone().add(V(dx*7,0,0))).x-site.x)*dx<0,name+' glass');
+ if(studyOf(name).layout==='open'){
+   for(const side of [-1,1]){
+     const a=here.clone().add(V(0,0,3.1*side)),end=a.clone().add(V(dx*4.42,0,0));
+     assert(g.move(a,end).distanceTo(end)<1e-4,name+' side opening')
+   }
+ }else assert((g.move(facade,facade.clone().add(V(dx*7,0,0))).x-site.x)*dx<0,name+' facade');
  assert((g.move(shop,shop.clone().add(V(dx*16,0,0))).x-site.x)*dx<7,name+' back wall');
  g.update(.016,shop,.9)
 }
+// Test the four shared boundaries with actual positions on each bank.
+let passages=0;
+for(const a of plan.values()){
+ if(studyOf(a.name).layout!=='open')continue;
+ const b=[...plan.values()].find(s=>s.x===a.x&&s.y===a.y&&s.z===a.z+10);
+ if(!b||studyOf(b.name).layout!=='open')continue;
+ const from=V(a.x+a.dir*.64,a.y,a.z+4.5),to=from.clone().add(V(0,0,1));
+ assert(g.move(from,to).distanceTo(to)<1e-5,a.name+' to '+b.name);
+ assert(g.move(to,from).distanceTo(from)<1e-5,b.name+' to '+a.name);
+ passages++
+}
+assert.equal(passages,4);
+const spa=plan.get('Joyre TCMedi Spa');
+const pt=(x,z)=>V(spa.x+spa.dir*x,spa.y,spa.z+spa.dir*z);
+const way=[pt(-1,0),pt(2,0),pt(2,-2.48),pt(3.78,-2.48)];
+for(const points of [way,way.slice().reverse()])for(let i=1;i<points.length;i++)
+ assert(g.move(points[i-1],points[i]).distanceTo(points[i])<1e-5,'Spa access');
 const first=g.entrance().position;
 assert(g.move(first,V(10,0,0)).x>9);
 for(const d of [1,-1]){

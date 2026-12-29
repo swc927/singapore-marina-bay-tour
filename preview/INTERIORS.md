@@ -1,23 +1,33 @@
 # Inside The Shoppes
 
-[Explore Bacha Coffee](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.13.0&start=Bacha%20Coffee) · [Find a shop, its photographs and videos](https://swc927.github.io/singapore-marina-bay-tour/walks.html) · [Compare the in-game views](https://github.com/swc927/singapore-marina-bay-tour/releases/download/v1.13.0/Inside-The-Shoppes.jpg)
+[Explore Bacha Coffee](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.14.0&start=Bacha%20Coffee) · [Find a shop, its photographs and videos](https://swc927.github.io/singapore-marina-bay-tour/walks.html) · [Compare the in-game views](https://github.com/swc927/singapore-marina-bay-tour/releases/download/v1.14.0/13-Shops.html)
 
-Open **Store guide** while shopping. The **Individual models** filter finds 230 branch studies and the Apple and Louis Vuitton pavilions. Use **Start here** to change starting points or **Walk here** for a continuous route. Use W to cross the threshold, drag to look in any direction, then step to one side with A or D. Press V to change cameras. Opening a reference on a publisher’s site leaves the game in place.
+Open **Store guide** while shopping. The **13 redesigned shops** filter selects this release’s six enclosed shops and seven open displays. Use **Start here** to change starting points or **Walk here** for a continuous route. Use W to cross the threshold, drag to look in any direction, then step to one side with A or D. Press V to change cameras. Opening a reference on a publisher’s site leaves the game in place.
 
 ## What the references establish
 
-The 245 names come from a directory snapshot. The 232 venue references include older configurations, pop-ups, window views, galleries that mix branches and partial views. A reference might show just one cabinet. Each of the 230 gallery studies uses an individual selection of finishes, fixtures and products in a compressed space. Some use related layouts and shared meshes. Examples include brass-trimmed tea tins, perfume atomisers, camera lenses, shoe straps, shirt rails and watch links. All are modelled examples. Displays, brightness, inventory, room dimensions, signage and paths are approximate. No interiors were scanned.
+The 245 names come from a directory snapshot. The 237 venue references include older configurations, pop-ups, window views, galleries that mix branches and partial views. A reference might show just one cabinet. Each of the 243 gallery studies uses an individual selection of finishes, fixtures and products in a compressed space. Some use related layouts and shared meshes. Examples include brass-trimmed tea tins, perfume atomisers, camera lenses, shoe straps, shirt rails and watch links. All are modelled examples. Displays, brightness, inventory, room dimensions, signage and paths are approximate. No interiors were scanned.
 
-The 13 illustrative rooms are AHKAH (product image), ActionCity Plus, BOSS Green, Clé de Peau Beauté, Creed, Crocs, Dolce&Gabbana Junior, Joyre TCMedi Spa, La Prairie, Polo Ralph Lauren, Rare, Ray-Ban and Tom Ford Beauty (descriptions). The Dolce&Gabbana Junior description covers the 2015 opening. A Ray-Ban kiosk and an AHKAH kiosk cannot be inferred from a full-size showroom. The gallery gives kiosks more space for walking.
+## What changed in v1.14.0
 
-The guide includes 330 gallery photo positions for 167 businesses and 13 supplementary source links. Photo numbers reflect the sequence at review and can change. Gallery captions and assignment to a branch can be unreliable. For example, the LAC gallery also shows a GNC fascia and the Jasons Deli gallery includes a Cold Storage view. Use the LAC-signed and Jasons-signed frames. All new photographs and YouTube footage remain on their publishers’ sites.
+| Study | Evidence used in the model |
+|---|---|
+| [Joyre TCMedi Spa](SANCTUARY.md) | Opening visualisations of reception and a treatment room. The route between them is estimated. |
+| [Rare, Polo Ralph Lauren, Dolce&Gabbana Junior](CLOTHIERS.md) | Store views, including a historical frontage. The BOSS Green study in the same file uses a photographed polo and an illustrative fit-out. |
+| [La Prairie](VANITIES.md) | Two photographs of the B2-K2 activation. For Clé de Peau Beauté, Tom Ford Beauty and Creed, product evidence is stronger than room evidence. |
+| [ActionCity Plus, Crocs, AHKAH, Ray-Ban](ISLANDS.md) | Product photographs. ActionCity Plus also uses frames of the illuminated canopy, cases, carton stacks and shelves. |
+
+The guide counts the primary image or page for each entry. Eight of these thirteen links lead to product imagery. Video and supplementary references are listed separately. Seven K units now have free-standing counters and an open front. Shared partitions were removed at four boundaries. The timber and glass arcade behind the counters is an interpretation of the compressed district. The game preserves the earlier directory snapshot and estimated positions.
+
+The guide includes 330 gallery photo positions for 167 businesses and 17 supplementary source links. Photo numbers reflect the sequence at review and can change. Gallery captions and assignment to a branch can be unreliable. For example, the LAC gallery also shows a GNC fascia and the Jasons Deli gallery includes a Cold Storage view. Use the LAC-signed and Jasons-signed frames. All new photographs and YouTube footage remain on their publishers’ sites.
 
 ## Video evidence
 
-The expanded video index has 215 citations to 157 distinct YouTube videos covering 128 businesses. A single mall walk may cover several doors. Some videos are opening events, restaurant visits or shopping features. Eight samples were inspected in the player. Other entries rely on public titles, chapters and descriptions. The links do not establish full interior coverage or continued availability.
+The expanded video index has 217 citations to 159 distinct YouTube videos covering 130 businesses. A single mall walk may cover several doors. Some videos are opening events, restaurant visits or shopping features. Nine samples were inspected in the player. Other entries rely on public titles, chapters and descriptions. The links do not establish full interior coverage or continued availability.
 
 | Viewed scene | Useful detail |
 |---|---|
+| [ActionCity Plus, 0:05](https://www.youtube.com/watch?v=n-1sSl3f6oU&t=5s) and [0:27](https://www.youtube.com/watch?v=n-1sSl3f6oU&t=27s) | Dark display case, crossed lights above a rounded podium and tiered pale boxes. The clip shows only part of the pop-up. |
 | [KOMA, 1:02](https://www.youtube.com/watch?v=pdn5Fq1aqN8&t=62s) and [1:54](https://www.youtube.com/watch?v=pdn5Fq1aqN8&t=114s) | Dark feet to the vermilion gates, bridge in front of the bell |
 | [Guerlain, 0:44](https://www.youtube.com/watch?v=AGt6M2E30zI&t=44s) | White tester table, rounded seats, gold recess |
 | [Gentle Monster, 0:14](https://www.youtube.com/watch?v=Zoc6ngYvosU&t=14s) | Curved light shelves by a grey pillar, dark tracks above |

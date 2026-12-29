@@ -45,7 +45,7 @@ for(const row of rows){
 assert.equal(rows.length,243);
 assert.equal(families.size,23);
 const count=kind=>rows.filter(item=>evidence(item)?.kind===kind).length;
-assert.deepEqual(['photo','product','text'].map(count),[230,1,12]);
+assert.deepEqual(['photo','product','text'].map(count),[235,8,0]);
 assert.equal(refs.size,243);
 assert.deepEqual(clips.sort(),['Dior','Gentle Monster','Moncler','Rasapura Masters','Zara']);
 console.log(rows.length,'interiors,',families.size,'families,',refs.size,'references,',clips.length,'video links,',

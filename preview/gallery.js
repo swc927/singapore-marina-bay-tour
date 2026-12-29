@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {assembly,canal,polish} from './galleryfinish.js';
 import {studyOf,surfaces} from './fitout.js';
+import {moonGate} from './sanctuary.js';
 import {shopSign} from './signage.js';
 import {fascia,furnish} from './merchandise.js';
 
@@ -61,14 +62,24 @@ function shop(site,kit,detail=false){
  const b=solid(kit.b),block=planar(kit.block),glow=planar(kit.glow);
  const sign=(text,a,u,c,w,h,yaw=-PI/2,...rest)=>kit.sign(text,x+s*a,y+u,z+s*c,w,h,turn+yaw,...rest);
  if(!detail){
-   b(6.935,2.36,0,.16,4.72,9.98,ivory,'stone');block(6.93,0,0,.16,10);
+   const island=scheme.layout==='open';
+   b(6.935,2.36,0,.16,4.72,9.98,island?0x665145:ivory,'stone');block(6.93,0,0,.16,10);
    b(3.5,4.66,0,7,.21,10,0xf1e4d3);
    b(3.49,.009,0,6.98,.016,9.95,/Moncler|Dior|Zara/.test(name)?0xe6dcca:0xc8b19b,'stone');
    const gap=({cart:2.75,booths:2.18,table:1.35,drum:1.73,boutique:2.27,island:2.21,
      linear:1.74,gallery:2.41,niche:1.44,salon:1.71,long:2.5,counter:2.79})[scheme.layout];
    const heavy=['niche','table','salon'].includes(scheme.layout);
    for(const d of [-1,1]){
+     // Keep a walk-through opening between consecutive B2 stands.
+     if(island&&kit.open.has([x,y,z+10*s*d].join('/')))continue;
      b(3.5,2.36,4.957*d,7,4.72,.08,ivory,'stone');block(3.5,0,4.957*d,7,.08);
+     // The seven open display islands have no glass across their sides.
+     if(scheme.layout==='open')continue;
+     if(scheme.layout==='moon'){
+       b(0,2.28,4.252*d,.132,4.56,1.48,0xe4e4da,'stone');
+       block(0,0,3.114*d,.21,3.772);
+       continue
+     }
      b(0,1.76,d*(gap+5)/2,.054,3.52,5-gap,0xaccacf,'glass');block(0,0,d*(gap+5)/2,.06,5-gap);
      for(const edge of heavy?[gap,(gap+5)/2,4.943]:[gap,4.943])
        b(-.014,1.765,d*edge,.09,3.53,heavy?.077:.036,heavy?frame:steel,'metal');
@@ -85,7 +96,31 @@ function shop(site,kit,detail=false){
        for(let j=0;j<22;j++)b(-.039,2.19,d*(4.12+j*.039),.089,4.38,.022,ivory,j%2?'lit':'stone')
      }
    }
-   b(0,4.045,0,.22,1.105,10,color);
+   if(island){
+     // Recessed arcade joinery behind the displays. The glass and timber
+     // layers stay separate so highlights travel relative to the mullions.
+     for(let i=-3;i<=3;i++){
+       const u=i*1.42;
+       b(6.792,2.23,u,.065,4.46,1.395,i%2?0x674c3c:0x7d604b,'timber');
+       b(6.739,2.14,u,.022,3.75,1.326,0x394041,'metal');
+       for(let j=-3;j<=3;j++)
+         b(6.683,2.16,u+j*.185,.088,3.74,.056,0x9b714d,'timber',.36);
+       b(6.577,2.13,u,.023,3.78,1.37,0x9aafab,'glass');
+       b(6.524,2.14,u+.695,.116,4.28,.036,brass,'metal');
+       b(6.584,4.068,u,.148,.058,1.365,0xffebcd,'lit')
+     }
+     block(6.69,0,0,.43,10);
+     b(6.48,.186,0,.19,.372,9.99,0x363330,'stone');
+     b(6.43,.345,0,.135,.038,9.994,brass,'metal');
+     for(const t of [-1,1]){
+       b(3.477,4.397,t*4.827,6.922,.124,.286,ivory,'stone');
+       glow(3.477,4.33,t*4.788,6.875,.064)
+     }
+   }
+   if(scheme.layout==='moon'){
+     moonGate(kit.root,site,kit.nearby);
+     b(-.124,1.618,-2.61,.052,1.322,.913,0x171818,'metal')
+   }else b(0,4.045,0,.22,1.105,10,color);
    return
  }
  kit.mark(name,x-s*.146,y+4.035,z,heading,tint);
@@ -305,7 +340,8 @@ export function createGallery(plan){
  }
  b(16,-10.85,0,7.32,.2,440,0x2b636b);
  const ripple=canal(group),shine=polish(group);
- const kit={...batch,block,shade,glow,mark:shopSign(group,night,nearby)},built=new Set();
+ const open=new Set(sites.filter(a=>studyOf(a.name).layout==='open').map(a=>[a.x,a.y,a.z].join('/')));
+ const kit={...batch,root:group,nearby,open,block,shade,glow,mark:shopSign(group,night,nearby)},built=new Set();
  for(const site of sites)shop(site,kit);
  finish();
  // Keep architectural shells present. Defer illuminated signs, product meshes

@@ -122,7 +122,7 @@ export function shoppingGuide(open,stop,walking,walk){
  function populate(){
    const sought=field.value.trim().toLowerCase(),filter=$('retailFilter').value;
    const visible=list.filter(r=>(!sought||(r.name+' '+r.unit+' '+r.category+(r.name==='Louis Vuitton Island Maison'?' LV':'')).toLowerCase().includes(sought))&&
-     (filter==='all'||filter==='direct'&&(!profiles[r.name]||profiles[r.name].specific)||
+     (filter==='all'||filter==='thirteen'&&profiles[r.name]?.collection==='thirteen'||
      filter==='film'&&(films[r.name]?.length||study(r)?.video)||study(r)?.kind===filter||filter==='outside'&&r.outside||r.unit.includes('#'+filter+'-')));
    $('shopsCount').textContent=visible.length+' of '+list.length+' listings';
    area.replaceChildren();

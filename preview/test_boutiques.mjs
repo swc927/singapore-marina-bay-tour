@@ -21,7 +21,11 @@ import {jewellers} from './jewellers.js';
 import {leather} from './leather.js';
 import {dining} from './dining.js';
 
-const models={tailors,jewellers,restaurants,leather,collections,timepieces,perfumery,teahouses,couture,accessories,specialists,runway,horology,dining};
+import {sanctuary} from './sanctuary.js';
+import {islands} from './islands.js';
+import {vanities} from './vanities.js';
+import {clothiers} from './clothiers.js';
+const models={sanctuary,islands,vanities,clothiers,tailors,jewellers,restaurants,leather,collections,timepieces,perfumery,teahouses,couture,accessories,specialists,runway,horology,dining};
 const kit=Object.fromEntries(['b','r','p','o','sign','shade','glow','block'].map(k=>[k,()=>{}]));
 const ids=new Set();
 let count=0;
@@ -39,9 +43,17 @@ for(const item of data){
  ids.add(profile.id)
 }
 assert.equal(ids.size,243);
-assert.equal(count,230);
+assert.equal(count,243);
+const recent=Object.keys(profiles).filter(n=>profiles[n].collection==='thirteen');
+assert.equal(recent.length,13);
+assert.equal(recent.filter(n=>profiles[n].layout==='open').length,7);
+for(const n of recent){
+ const isKiosk=data[profiles[n].id].unit.startsWith('#B2-K');
+ assert.equal(profiles[n].layout==='open',isKiosk,n);
+ assert(evidence({name:n}).note.length>42,n)
+}
 const videos=new Set(),refs=Object.values(films).flat();
-assert.equal(Object.keys(films).length,128);
+assert.equal(Object.keys(films).length,130);
 for(const name of new Set([...Object.keys(films),...Object.keys(angles)])){
  assert(data.some(r=>r.name===name),name);
  const gallery=angles[name];
@@ -55,9 +67,9 @@ for(const name of new Set([...Object.keys(films),...Object.keys(angles)])){
    assert(by&&note,name);videos.add(url.split('&')[0])
  }
 }
-assert.equal(videos.size,157);
-assert.equal(refs.length,215);
-assert.equal(refs.filter(v=>v.viewed).length,8);
+assert.equal(videos.size,159);
+assert.equal(refs.length,217);
+assert.equal(refs.filter(v=>v.viewed).length,9);
 // Both banks have equal lighting for equal, mirrored lamp and furniture positions.
 const bake=displayLight();
 for(const dir of [-1,1]){

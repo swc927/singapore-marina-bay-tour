@@ -1,5 +1,15 @@
 # Project handover
 
+## Thirteen redesigned shops · v1.14.0
+
+Use [main](https://github.com/swc927/singapore-marina-bay-tour) and tag v1.14.0. [Open Joyre](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.14.0&start=Joyre%20TCMedi%20Spa) or [filter the guide](https://swc927.github.io/singapore-marina-bay-tour/walks.html) by **13 redesigned shops**. [Compare the doorway captures](https://github.com/swc927/singapore-marina-bay-tour/releases/download/v1.14.0/13-Shops.html).
+
+- The directory still has 245 entries. All 243 gallery profiles now require a model module. In preview/boutiques.json the collection field selects the new group. Their names and evidence are in [INTERIORS](preview/INTERIORS.md). The new modules are clothiers.js, islands.js, vanities.js and sanctuary.js. The latter also builds the circular stone opening. The seven open layouts skip the glass barrier in gallery.js. At four shared edges both walls and collision volumes are omitted.
+- The 237 venue sources include opening visuals and older configurations. Eight primary sources show products. The ActionCity Plus video adds direct kiosk evidence. The remaining geometry, stock and light values are estimates. The linked films include metadata-only leads. Keep labels and counts aligned with shopfilms.json and the evidence rows in merchandise.js.
+- Restore per [REBUILD](models/REBUILD.md). From the prepared project root, run node on preview/test_merchandise.mjs, preview/test_boutiques.mjs, preview/test_gallery.mjs and preview/test_mallwalk.mjs. Then run `python3 package_site.py`. Verify the 13 results in both filters, inspect the treatment room left of reception, approach B2 displays from both sides and check manual movement and evening lighting. The gallery test measured 1,194,312 peak active instanced triangles. The tests cover 245 round trips, spa access, four shared passages and the existing Apple and LV paths.
+- Publish the six standard dist files plus walks.html as Walking-The-Shoppes.html and the local 13-Shops.html comparison as release assets. Dispatch pages.yml on main with the exact tag and SHA-256 of Singapore-Site.zip. Verify the signed-out downloads, hosted files and Store guide. The comparison is a local capture exhibit, independent of the game build.
+- Priorities are branch-specific footage of the eight product studies, verified as-built photographs of Joyre, better room scale and faster initial WebGL preparation. Recheck tenant dates before interpreting a rotating kiosk as permanent. Earlier handover entries below describe their historical builds.
+
 ## Inside The Shoppes v1.13.0
 
 Resume [swc927/singapore-marina-bay-tour](https://github.com/swc927/singapore-marina-bay-tour) on main. Use tag v1.13.0 for this milestone. Compare [Bacha Coffee](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.13.0&start=Bacha%20Coffee), [KOMA](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.13.0&start=KOMA%20Singapore) and [the reference guide](https://swc927.github.io/singapore-marina-bay-tour/walks.html).
