@@ -12,8 +12,8 @@ import references from './references.json' with {type:'json'};
 
 const target='.cache/atlas/Sands-SkyPark.glb';
 assert.equal(endianness(),'LE','The binary writer requires little-endian typed arrays.');
-const credits=references.filter(r=>['02','51','52','54'].includes(r.id));
-assert.equal(credits.length,4,'Regenerate preview/references.json before exporting.');
+const credits=references.filter(r=>['02','49','51','52','54','55'].includes(r.id));
+assert.equal(credits.length,6,'Regenerate preview/references.json before exporting.');
 const gltf={
   asset:{version:'2.0',generator:'Singapore Marina Bay Tour • daytime hotel',
     copyright:'Map geometry © OpenStreetMap contributors (ODbL). Photos by '+credits.map(r=>r.credit+' ('+r.license+')').join(', ')+'.',
@@ -76,7 +76,7 @@ async function image(key,file,gain=1,alpha=null,repeat=false){
   const t=new T.Texture();t.name=key;return t
 }
 const photos={MBS:await image('02 (day crop)','atlas/MBS.jpg',2),MBSnight:new T.Texture()};
-for(const [key,gain] of [['51',1.17],['52',1],['54',2.3]])photos[key]=await image(key,key+'.jpg',gain);
+for(const [key,gain] of [['49',1.55],['51',1.17],['52',1],['54',2.3],['55',2.1]])photos[key]=await image(key,key+'.jpg',gain);
 const terrain={};
 for(const id of ['grey_tiles_diff','grey_tiles_nor_gl']){
   const name=id+'_1k.jpg';terrain[name]=await image(name,'landscape/'+name,1,null,true)
@@ -132,7 +132,7 @@ await writeFile(tmp,bytes);
 const disk=await readFile(tmp);
 const roundtrip=await new GLTFLoader().parseAsync(disk.buffer.slice(disk.byteOffset,disk.byteOffset+disk.byteLength),'');
 assert.equal(roundtrip.scene.children.length,hotel.children.length);
-assert.equal(roundtrip.asset.extras.photographs.length,4);
+assert.equal(roundtrip.asset.extras.photographs.length,6);
 for(const [i,mesh] of roundtrip.scene.children.entries()){
   const before=hotel.children[i],g=mesh.geometry,m=mesh.material,orig=before.material;
   assert.equal(m.name,orig.name);

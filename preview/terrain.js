@@ -1,4 +1,5 @@
 import {wharfPoint,bridgePoint,bridgeLength} from './wharf.js';
+import {bridgeStart} from './sandsapproach.js';
 import {cityBlocks} from './facades.js';
 import {Vector3,Box3,Triangle,MathUtils} from 'three';
 import site from '../models/site.json' with {type:'json'};
@@ -310,7 +311,8 @@ export function createTerrain(scene,loaded){
    [481,317,440,225],
    [atShore.x,atShore.z,mid.x,mid.z],[curve.x,curve.z,door.x,door.z],
    [first.x,first.z,-257,87],
-   ...Array.from({length:3},()=>[114.5816,-109.0886,-670,258])
+   ...Array.from({length:7},()=>[114.5816,-109.0886,-670,258]),
+   bridgeStart
  ];
  function heading(id=0){
    const [x,z,u,w]=starts[id]||starts[0];

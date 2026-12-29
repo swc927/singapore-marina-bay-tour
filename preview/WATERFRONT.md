@@ -1,6 +1,6 @@
 # Apple waterfront in the browser
 
-Start at the [lower promenade](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.3.0&start=apple), [walk the shoreline](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.3.0&start=walk), [approach the bridge](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.3.0&start=bridge) or [circle the store](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.3.0&start=orbit&light=gold). To run offline, open Singapore-Light-Study.html. The website bundle includes the same scene with separate downloadable assets.
+Start at the [lower promenade](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.4.0&start=apple), [walk the shoreline](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.4.0&start=walk), [approach the bridge](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.4.0&start=bridge) or [circle the store](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.4.0&start=orbit&light=gold). To run offline, open Singapore-Light-Study.html. The website bundle includes the same scene with separate downloadable assets.
 
 ## How the first 100 metres work
 

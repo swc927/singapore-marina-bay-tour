@@ -31,7 +31,7 @@ const blocks=cityBlocks(site);
 assert.equal(blocks.length,1881);
 assert(!blocks.some(([id])=>id>=530727673&&id<=530727727));
 createLandscape(scene,site,{},blocks);
-const photos=Object.fromEntries(['01','02','06','07','08','09','51','52','54','58','MBS','MBSnight'].map(key=>[key,new T.Texture()]));
+const photos=Object.fromEntries(['01','02','06','07','08','09','49','51','52','54','55','58','MBS','MBSnight'].map(key=>[key,new T.Texture()]));
 const hotel=loaded['Marina-Bay-Sands'];
 const sun=finishSands(hotel,photos,{});
 sun(1,0);
@@ -54,14 +54,14 @@ loaded.Shoppes=createShoppes(scene,photos,{});
 loaded.Wharf=createWharf(scene,photos,{});
 for(const group of [loaded.Shoppes,loaded.Wharf])group.userData.light(.5,.5);
 const env=createTerrain(scene,loaded),near=createTransfers(env);
-assert(Math.abs(env.spawn(21).y-202.90)<.01);
+assert(Math.abs(env.spawn(21).y-192.50)<.01);
 for(const [x,z] of [[114.5816,-109.0886],[68.8016,34.5664],[35.8256,118.3774]]){
- const p=new T.Vector3(x,203,z);
- assert(env.land(p)&&Math.abs(p.y-202.90)<.01,'Terrace landing');
+ const p=new T.Vector3(x,192.6,z);
+ assert(env.land(p)&&Math.abs(p.y-192.50)<.01,'Terrace landing');
  env.move(p,new T.Vector3(0,0,-2),false);
  assert(Math.abs(p.z-z+2)<.002,'Blocked terrace');
 }
-assert(!env.land(new T.Vector3(57.7856,202.95,29.8024)),'Landed in pool');
+assert(!env.land(new T.Vector3(57.7856,192.55,29.8024)),'Landed in pool');
 console.log('SkyPark walking and pool exclusion passed.');
 for(let i=0;i<18;i++){
  const p=env.spawn(i),a=env.heading(i);
@@ -154,3 +154,14 @@ for(const dt of [1/60,.12]){
  assert(seconds>70&&seconds<80&&p.distanceTo(wharfPoint(100,4))<.11);
  console.log('Guided walk passed in',seconds.toFixed(2),'simulation seconds.');
 }
+const garden=env.spawn(26);
+console.log('Garden link spawn',garden.toArray());
+assert(Math.abs(garden.y-17.1)<.005);
+const linkEnd=garden.clone();
+for(const [x,z] of [[140.55,154.15],[114.68,143.01],[60.11,120.62],[114.68,143.01],[140.55,154.15],[160,163.60]]){
+ env.move(linkEnd,new T.Vector3(x-linkEnd.x,0,z-linkEnd.z),false);
+ assert(Math.hypot(linkEnd.x-x,linkEnd.z-z)<.01&&Math.abs(linkEnd.y-17.1)<.005,'Garden link blocked');
+}
+env.move(linkEnd,new T.Vector3(0,6,0),true);
+assert(env.land(linkEnd)&&Math.abs(linkEnd.y-17.1)<.005,'Garden link landing failed');
+console.log('Hotel approach walked in both directions and flight landing passed.');

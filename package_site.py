@@ -25,7 +25,7 @@ build.build(CACHE, DIST, True)
 for helper in ('visitor_asset.py','character13.py','landscape.py','scans.py','atlas.py'):
     subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
 subprocess.run(['node','preview/atlas.mjs'],cwd=ROOT,check=True)
-for test in ('test_visitor.mjs','test_terrain.mjs','export_sands.mjs'):
+for test in ('test_visitor.mjs','test_terrain.mjs','test_sands.mjs','export_sands.mjs'):
     subprocess.run(['node','preview/'+test],cwd=ROOT,check=True)
 subprocess.run(['node', 'preview/pack.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')

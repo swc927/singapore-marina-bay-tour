@@ -1,5 +1,15 @@
 # Project handover
 
+## Hotel elevations v1.4.0
+
+The stable release branch is main. See [README](README.md) for the live views, downloads and setup. Use the six named release files and checksum workflow below. Tag v1.3.0 preserves the previous hotel. The original Blender studies are unchanged. For the updated geometry use the exported Sands-SkyPark.glb or the playable site and offline editions.
+
+Start with [the evidence table](preview/SANDS.md). The new profile module supplies the tower sections, level schedule and fitted camera. The tower module builds the shading fins, plant bands, walls, east terraces and W frames. The roof module supplies the faceted shell and bearing heights. The approach module adds the east link and the outer skin over the mapped north annex. Terrain reuses the terrace and walkway triangles. The renderer and exporter use photographs 49 and 55 in addition to the previous daytime sources. Keep the source and licence links with derivative images.
+
+Run `node preview/test_sands.mjs` for the camera, dimensions, 36 bearing contacts and UV tests. Run `python3 package_site.py` for the full build including visitor, terrain and export checks. Blender reimport verified 47 meshes and nine packed images. The new terrace is 191 m above hotel grade, or 192.5 m on the tour datum. The approach test covers 108.8 m in each direction. Exercise the 27-view menu and compare the west elevation, fins, low view, balconies and garden link in Chrome. Test F at the new starts, rooftop walking and changing the clock.
+
+The 21.11 px RMS on six lower corners is a single-view framing check in the 1692 × 948 west crop. The real wall twists, support stations, lobby, bridge cross section and exact roof boundaries still need survey data. The low glazing includes repeated photo areas and residual lighting seams. The east link stops before the interior. Next, fit another independent rear camera from a measured height and close the gaps in the arrival area from overlapping licensed views.
+
 ## Sands and Apple v1.3.0
 
 The public branch is main. The visitor starts with the bay, Apple and all three towers near civil dusk. Use MBS flight for a complete circuit, Walk 100 m for the first-person route and SkyPark for the roof. The [flight notes](preview/SANDS-FLIGHT.md) describe the photo fit, reference angles, sources and remaining gaps. The [hotel notes](preview/SANDS.md) describe the new GLB. The [waterfront notes](preview/WATERFRONT.md) describe the new camera, surfaces, glass, lighting, day and night inputs, routes, evidence and approximations. Follow the README for rebuilding and retain both MIT notices when distributing Visitor.glb. Tag v1.2.0 preserves the previous Apple opening.
@@ -9,7 +19,7 @@ The new scene modules build on the original GLBs at runtime. The public site bun
 Next work should concentrate on overlapping, licensed street-level and aerial captures, especially the missing sides of surrounding towers. The approximate podium height, interior alignment, sparse street activity, plants, pier details and fixed photographic reflections remain visible limitations. Preserve all original photos and source records when improving alignment.
 
 ## Purpose and scope
-Develop a documented, photo-informed design for a free walking and flying tour from Singapore’s Marina Bay to Kallang. The target setting is late 2026. Public repository on main. The game itself remains a design target.
+Develop a documented, photo-informed design for a free walking and flying tour from Singapore’s Marina Bay to Kallang. The target setting is late 2026. Public repository on main. The playable reconstruction covers selected exterior routes.
 
 ## Files and verification
 The plain-text prompt is self-contained. Use the three UTF-8 tab-delimited files for named photos, geographic points and research. Photos 01–61 have been checked visually. Map coordinates were checked against the linked OpenStreetMap objects, including a 2.61 km plan distance between the observation deck and the National Stadium. No installation is required to read the source tables.
@@ -36,9 +46,9 @@ Use the README build from a clean checkout. The guide generator verifies the num
 
 1. In Chrome check the home links, photo 01, 61 gallery entries, 53 research entries, 33 locations, credit details and the prompt text. Check both light effects, pause, dated sunrise and sunset, the 24-hour slider, third-person walking, the first-person switch, photo comparison, flight, reset and return to overview. Verify viewport fit on a narrow screen. Expect a slower first load on software graphics.
 2. Publish the reviewed commit on main. Create a new versioned GitHub Release containing only the six named deliverables from dist. These are Singapore-Game-Prompt.txt, Singapore-Models.zip, Singapore-Reference-Pack.zip, Singapore-Site.zip, Singapore-Photo-Guide.html and Singapore-Light-Study.html. Keep all author credits, licences and source links. Each public download should match the local SHA256 digest.
-3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.3.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
+3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.4.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
 4. Inspect the workflow result and check all three public pages and release links in a fresh browser context. To revert, dispatch the workflow with the previous release and that release’s checksum. Homepage download links follow the latest GitHub Release.
 
 ```sh
-gh workflow run pages.yml --ref main -f tag=v1.3.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
+gh workflow run pages.yml --ref main -f tag=v1.4.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
 ```
