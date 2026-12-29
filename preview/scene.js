@@ -1,3 +1,6 @@
+import {installMerlion} from './merlion.js';
+import {prepareFullerton,installFullerton} from './fullerton17.js';
+import {installSkyPark} from './skypark17.js';
 import {createFireworks,fireworksDuration} from './fireworks.js';
 import {installPool} from './poolwater.js';
 import {addCoast} from './seacoast.js';
@@ -80,7 +83,16 @@ const views=[
  ['Singapore Strait • open sea',[1720,3.1,910],[1810,2.6,913]],
  ['Wave passage • fantasy',[1720,2.95,910],[1812,2.87,911]],
  ['SkyPark • along the pool',[65.05,194.6,28.8],[57,193,42]],
- ['Apple • waterline',[-323,2.5,106],[-240,1.9,63]]
+ ['Apple • waterline',[-323,2.5,106],[-240,1.9,63]],
+ ['Merlion Park • fountain',[-599,5.8,-321],[-609,5.8,-308]],
+ ['Merlion • from the bay',[-589.7,6.6,-312.6],[-611.72,6.55,-307.75]],
+ ['Merlion • towards Sands',[-615.54,6.15,-320.52],[-603.66,6,-303.46]],
+ ['Fullerton • waterfront',[-562,39,-287],[-639,9,-274]],
+ ['Sands • inside the glass',[46.43,117.3,27.54],[52.97,117.14,37.11]],
+ ['Sands • east windows',[88.96,117.3,50.03],[77.1,117.14,51.93]],
+ ['SkyPark • north tip',[58,219,-207],[99,186,-109]],
+ ['SkyPark • underside',[10,152,-164],[77,151,-120]],
+ ['SkyPark • observation deck',[117.3,194.18,-127.52],[114.7,194.1,-117.74]]
 ];
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,innerWidth/innerHeight,.55,11000);
 function createRenderer(){
@@ -105,6 +117,8 @@ document.body.prepend(renderer.domElement);
 const controls=new OrbitControls(cam,renderer.domElement);
 controls.minDistance=1;controls.maxDistance=2750;controls.maxPolarAngle=Math.PI*.499;
 controls.enableDamping=true;controls.dampingFactor=.12;
+let roofDetail=()=>{};
+let fullerton=()=>{},merlion=()=>{},skypark=()=>{};
 let visitor,terrain,model,overview=false,nightLevel=0,facades=()=>{},sands=()=>{};
 let stroll=null,lastFlight=false,transfer=null,nearby=()=>null;
 const photos={},resources={};
@@ -116,6 +130,15 @@ const notify=msg=>{
 function frameLayout(){
  const w=innerWidth,h=innerHeight;
  const waterView=overview?+$('place').value:0;
+ if(waterView>=39){
+   cam.near=waterView<=42?1.12:waterView===47?.17:.31;
+   const portrait=w/h<.82;
+   const fov=[44,37,53,50,48,48,40,48,55][waterView-39];
+   cam.fov=portrait?Math.min(88,1.61*fov):fov;
+   const shift=({39:.171,40:.127,41:.172,46:.37,47:.13})[waterView]||0;
+   cam.setViewOffset(w,h,0,-h*shift*(portrait?.53:1),w,h);
+   return
+ }
  if(waterView>=33){
    cam.near=.11;
    const tall=w/h<.82;
@@ -238,7 +261,7 @@ function setWavesAtDawn(){
 const textureLoader=new T.TextureLoader();
 async function setupTextures(){
  await Promise.all(Object.entries(PHOTOS).map(async ([key,src])=>{
-   if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','cloudEast','cloudWest','49','51','52','54','55','58','62','63','64','65','01','02','04','06','07','08','09','43','46','22','23','24','28','29','30','31','32','35','36','37'].includes(key))return;
+   if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','cloudEast','cloudWest','49','51','52','54','55','58','62','63','64','65','01','02','04','06','07','08','09','43','46','22','23','24','27','28','29','30','31','32','35','36','37'].includes(key))return;
    const t=await textureLoader.loadAsync(src);
    if(key.endsWith('.jpg'))resources[key]=t;
    else {t.colorSpace=T.SRGBColorSpace;photos[key]=t}
@@ -318,9 +341,11 @@ function finishHelix(group){
  })
 }
 const atApple=()=>[2,16,17].includes(+locationPicker.value);
-const atSands=()=>[1,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32].includes(+locationPicker.value);
-const alternate=()=>waterPlaces.includes(+locationPicker.value)?
+const atSands=()=>[1,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,43,44,45,46,47].includes(+locationPicker.value);
+const atPark=()=>[39,40,41,42].includes(+locationPicker.value);
+const alternate=()=>atPark()?(+locationPicker.value===42?[42,41]:[41,42]):waterPlaces.includes(+locationPicker.value)?
  ({33:[20,10,18],37:[20,10,18],34:[14,1,38],38:[2,16,17]}[locationPicker.value]||[10]):atSands()?({
+  43:[21,39,1,22],44:[24,25,27],45:[20,18,10],46:[18,20,1],47:[20,18,10],
   27:[31,32,35,39,40],
   28:[36,38,33,34,35],
   29:[37,38,36,39,35],
@@ -367,6 +392,7 @@ function applySolar(){
  nightLevel=night;
  scene.environmentIntensity=.065+.66*day;
  sky.material.uniforms.day.value=day;
+ fullerton(day,night);skypark(day,night);
  facades(day,night);sands(day,night);arrival(day,night);
  sun.intensity=3.04*T.MathUtils.smoothstep(el,-.65,8)+.68*T.MathUtils.smoothstep(el,8,29);
  sun.color.copy(C(0xff9053).lerp(C(0xfff4de),T.MathUtils.smoothstep(el,0,23)));
@@ -444,6 +470,10 @@ $('stop').onclick=()=>show('');
 $('wind').onclick=()=>{breeze=!breeze;waterMode()};
 $('waves').onclick=()=>waterView(+locationPicker.value===36?35:36);
 $('pool').onclick=()=>waterView(autoShow==='fireworks'&&poolPlaces.includes(+locationPicker.value)?34:33);
+$('merlion').onclick=()=>{
+ pause();if(autoShow)show('');
+ locationPicker.value='39';jump();document.body.classList.add('showing')
+};
 $('ocean').onclick=()=>waterView(35);
 function waterView(i){
  pause();
@@ -468,7 +498,7 @@ function refresh(){
  document.body.classList.toggle('walking',!active);
  $('flight').textContent=active?(visitor.landing?'Cancel landing':'Land'):'Fly';
  $('walk').hidden=overview&&[35,36].includes(+locationPicker.value);
- $('walk').textContent=overview?([33,37].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===34?'Walk at Apple':+locationPicker.value===38?'Walk at Apple':([27,30].includes(+locationPicker.value)?'Walk to doors':[28,31].includes(+locationPicker.value)?'Walk at Apple':[19,20,21,22,23,24,25,29,32].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===26?'Walk on link':+locationPicker.value===18?'Walk at Apple':'Walk here')):'Overview';
+ $('walk').textContent=overview?(atPark()?'Walk in park':[33,37,43,44,45,46,47].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===34?'Walk at Apple':+locationPicker.value===38?'Walk at Apple':([27,30].includes(+locationPicker.value)?'Walk to doors':[28,31].includes(+locationPicker.value)?'Walk at Apple':[19,20,21,22,23,24,25,29,32].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===26?'Walk on link':+locationPicker.value===18?'Walk at Apple':'Walk here')):'Overview';
  $('stroll').textContent=stroll?'Stop walk':'Walk 100 m';
  $('stroll').classList.toggle('on',!!stroll);
  $('circle').textContent=circle&&!circle.sands?'Stop orbit':'Apple 360°';
@@ -496,8 +526,8 @@ function placeVisitor(air=false){
    visitor.place(V(...from),Math.atan2(to[0]-from[0],to[2]-from[2]),true,-.16)
  }else{
    const portrait=1-T.MathUtils.smoothstep(innerWidth/innerHeight,.5,1.32);
-   visitor.place(terrain.spawn(i),terrain.heading(i)-(i===2?.34:i===16?.32:0)*portrait,false,i===2?.105:atApple()?.116:i===21?-.223:-.125);
-   if(atApple()||i===21||i===26||i===30)visitor.switchView()
+   visitor.place(terrain.spawn(i),terrain.heading(i)-(i===2?.34:i===16?.32:0)*portrait,false,atPark()?.104:i===2?.105:atApple()?.116:i===21?-.223:-.125);
+   if(atPark()||atApple()||i===21||i===26||i===30)visitor.switchView()
  }
  frameLayout();refresh();
  visitor.update(0,keys,nightLevel);
@@ -604,7 +634,7 @@ function jump(){
  controls.update();
  refresh();applySolar()
 }
-for(const i of [18,2,16,17,1,22,23,24,25,26,27,30,28,29,31,32,33,34,35,36,37,38,19,21,20,0,3,4,5,6,7,8,9,10,11,12,13,14,15])
+for(const i of [18,39,40,41,42,43,44,45,46,47,2,16,17,1,22,23,24,25,26,27,30,28,29,31,32,33,34,35,36,37,38,19,21,20,0,3,4,5,6,7,8,9,10,11,12,13,14,15])
  locationPicker.add(new Option(views[i][0],String(i)));
 locationPicker.onchange=()=>{
  if(!visitor)return;
@@ -693,11 +723,12 @@ function frame(now){
  if(fire)displayTime(t);
  fireworks(t,fire);
  fx(t,autoShow==='spectra');groveFx(t,autoShow==='rhapsody');
- greenery(cam.position);
+ roofDetail();greenery(cam.position);
  if(cam.position.distanceToSquared(apple)<160000){
    if(!play)probe(solarKey,now,wm.uniforms.day.value,false);
    else if(now-lastProbe>3500){probe(solarKey,now,wm.uniforms.day.value,true);lastProbe=now}
  }
+ merlion(waterClock,wm.uniforms.day.value,nightLevel,cam);
  poolLight(cam,waterClock,wm.uniforms.day.value,nightLevel,fire,breeze?1:0);
  mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);
  requestAnimationFrame(frame)
@@ -715,6 +746,7 @@ async function init(){
  })]);
 
  $('status').textContent='Mapping the streets and gardens…';await paint();
+ prepareFullerton();
  createLandscape(scene,site,resources,cityBlocks(site));
  addCoast(scene);
  facades=createFacades(scene,site,{...photos,'09':photos.offices,'32':photos.skyline});
@@ -729,6 +761,20 @@ async function init(){
  loaded.Wharf=createWharf(scene,photos,resources);
  loaded.Shoppes=createShoppes(scene,{...photos,'32':photos.skyline},resources);
  plants=plantWharf(scene,resources);
+ const hotel=loaded['Marina-Bay-Sands'];
+ skypark=installSkyPark(scene,hotel,resources);
+ const skin=hotel.getObjectByName('SkyPark | aluminium shell');
+ const panels=hotel.getObjectByName('SkyPark | folded aluminium faces');
+ const flanges=hotel.getObjectByName('SkyPark | folded returns');
+ const deep=skin.material,roofCentre=V(55,185,18);
+ roofDetail=()=>{
+   const close=cam.position.distanceToSquared(roofCentre)<420**2;
+   skin.material=close?deep:panels.material;
+   panels.visible=flanges.visible=close
+ };
+ fullerton=installFullerton(scene,resources,photos);
+ loaded.Fullerton=fullerton.walkable;
+ merlion=installMerlion(scene);
  terrain=createTerrain(scene,loaded);
  nearby=createTransfers(terrain);
  visitor=createVisitor(scene,model,cam,terrain,notify);
@@ -747,7 +793,10 @@ async function init(){
  if(start==='waves')setWavesAtDawn();
  if((start==='pool'||start==='sea'||start==='length'||start==='water')&&!light)time.value=960;
  if(start==='fireworks'||start==='poolshow')time.value=1260;
- const closeViews={pool:33,poolshow:33,fireworks:34,sea:35,waves:36,length:37,water:38,elevation:22,fins:23,gardens:24,balconies:25,link:26,entrance:27,mall:28,glass:29,court:30,shops:31,panorama:32};
+ if(!light&&['merlion','fountain','merlionWalk'].includes(start))time.value=584;
+ if(!light&&['fullerton','park','skypark','soffit','observation'].includes(start))time.value=950;
+ if(!light&&['rooms','windows'].includes(start))time.value=1230;
+ const closeViews={merlion:39,merlionWalk:39,fountain:40,park:41,fullerton:42,rooms:43,windows:44,skypark:45,soffit:46,observation:47,pool:33,poolshow:33,fireworks:34,sea:35,waves:36,length:37,water:38,elevation:22,fins:23,gardens:24,balconies:25,link:26,entrance:27,mall:28,glass:29,court:30,shops:31,panorama:32};
  if(Object.hasOwn(closeViews,start)){
    locationPicker.value=String(closeViews[start]);jump();document.body.classList.add('showing')
  }else if(['sands','hotel','roof','east'].includes(start)){
@@ -758,12 +807,13 @@ async function init(){
  probe=glassProbe(scene,renderer,loaded['Apple-Marina-Bay-Sands'],water,sky,visitor);
  sky.position.copy(cam.position);
  $('status').textContent='Preparing light and reflections…';await paint();
- greenery(cam.position);
+ roofDetail();greenery(cam.position);
  if(cam.position.distanceToSquared(apple)<160000)probe(solarKey,performance.now(),wm.uniforms.day.value,true);
  await renderer.compileAsync(scene,cam);
- greenery(cam.position);poolLight(cam,0,wm.uniforms.day.value,nightLevel,false,0);mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);showEpoch=last=performance.now();$('status').hidden=true;
+ roofDetail();greenery(cam.position);merlion(0,wm.uniforms.day.value,nightLevel,cam);poolLight(cam,0,wm.uniforms.day.value,nightLevel,false,0);mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);showEpoch=last=performance.now();$('status').hidden=true;
  document.body.dataset.ready='yes';$('splash').remove();
  if(start==='fireworks'||start==='poolshow')show('fireworks');
+ if(start==='merlionWalk')placeVisitor();
  if(start==='arrival'){locationPicker.value='30';placeVisitor()}
  if(start==='crossing'){locationPicker.value='26';placeVisitor()}
  if(start==='deck'){locationPicker.value='21';placeVisitor()}

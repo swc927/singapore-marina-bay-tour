@@ -1,5 +1,15 @@
 # Project handover
 
+## Merlion Park, windows and SkyPark v1.7.0
+
+The public release branch is main. [README](README.md) has the playable links. The guide retains 71 photos, 33 locations and 53 sources, with additional evidence for this upgrade in [Merlion](preview/MERLION.md), [Fullerton](preview/FULLERTON17.md), [rooms](preview/ROOMS17.md) and [SkyPark](preview/SKYPARK17.md). The project now has 48 presets. Use 39–42 for the park, 43–44 for the windows and 45–47 for the roof.
+
+The original location list had a fountain record and a photograph. This release places its own sculptural mesh at the map anchor. In preview/scene.js, prepareFullerton adjusts the pier before land generation. The shore and park are registered before terrain indexing. The jet follows the water clock independently of the light shows. The façade shader calculates a separate indoor view at each window. Roof decoration uses the terrace and shell as references. Distant views fall back to a single aluminium skin to avoid subpixel flicker. The walking proxy stays separate from the ornaments.
+
+Run `npm ci` and `python3 package_site.py` with the caches or restore steps below. The packager tests the earlier features, new routes, room mapping and roof, then exports and reopens the two updated GLBs. Check the 139 hosted files, six release assets and exact archive digest. Deploy through the existing Pages workflow using the release tag and site ZIP SHA256. The [previous release](https://github.com/swc927/singapore-marina-bay-tour/releases/tag/v1.6.0) retains the prior hotel. Check the fountain at 09:44, the back view at 15:46, rooms at 21:00 and deck at 15:50 Singapore time on 22 September 2026. Test the park photo switch, both camera modes, a park walk, flight and all three shows at desktop and phone widths.
+
+The sculpture, illumination, buildings and room layouts are approximate. The park has representative façade details and no building interiors. Static exports omit browser-only effects. First load is still slow in cold Chrome sessions. Next priorities are precomputing the dense city and walking data, checking on physical phones, and measuring the park side profiles against orthogonal photographs. Keep the reference images, source notes and attribution intact.
+
 ## Water and fireworks v1.6.0
 
 The release branch is main. [README](README.md) has direct links to the new views and instructions. The existing 33 geographic anchors and 71 guide photographs remain unchanged. The game has 39 camera presets. Camera 33 faces across the pool, 34 frames the fireworks, 35 looks out to sea, 36 opens the fictional sunrise passage, 37 looks along the pool and 38 sits at the Apple waterline.

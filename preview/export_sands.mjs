@@ -1,6 +1,8 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {installSkyPark} from './skypark17.js';
 import {addArrival} from "./arrival.js";
 // Run from the repository root after preparing the photographic and terrain caches.
-// This encoder writes only the indexed, double-sided PBR surfaces finishSands and addArrival build.
+// Encode the indexed, double-sided PBR surfaces of the hotel, arrival court and SkyPark.
 // The same module generates the geometry in the interactive view.
 import assert from 'node:assert/strict';
 import {readFile,writeFile,rename} from 'node:fs/promises';
@@ -87,12 +89,83 @@ terrain['fern_02_alpha_1k.jpg']=new T.Texture();
 const hotel=new T.Group();
 finishSands(hotel,photos,terrain)(1,0);
 addArrival(hotel,photos,terrain)(1,0);
+// The static model uses the same ten embedded images. Keep the board
+// overlay in its warm base colour and the trunks in bark tones.
+installSkyPark(null,hotel,{...terrain,'japanese_cedar_planks_diff_1k.jpg':new T.Texture()})(1,0);
+const boards=hotel.getObjectByName('SkyPark | observation boards');
+boards.material.map=null;
+// Expand the two instanced planting batches into ordinary portable meshes.
+// Bake the original instance colours before the linear material factors.
+function expand(mesh){
+  if(!mesh.isInstancedMesh)return mesh;
+  const instances=[],matrix=new T.Matrix4(),tint=new T.Color();
+  for(let i=0;i<mesh.count;i++){
+    mesh.getMatrixAt(i,matrix);
+    assert(matrix.determinant()>0,mesh.name);
+    mesh.getColorAt(i,tint);
+    const g=mesh.geometry.clone().applyMatrix4(matrix),c=g.attributes.color;
+    for(let k=0;k<c.count;k++)c.setXYZ(k,c.getX(k)*tint.r,c.getY(k)*tint.g,c.getZ(k)*tint.b);
+    instances.push(g)
+  }
+  const baked=new T.Mesh(mergeGeometries(instances),mesh.material);
+  baked.name=mesh.name;return baked
+}
+
+// Replacement furnishings leave intentionally collapsed indices in shared
+// runtime batches. Delete them and any zero-area faces, keeping the same
+// original split normals and UV seams on the surviving triangles.
+function compact(g){
+  const p=g.attributes.position,idx=g.index.array;
+  const a=new T.Vector3(),b=a.clone(),c=a.clone();
+  const remap=new Int32Array(p.count).fill(-1),from=[],to=[];
+  assert(idx.length%3===0&&idx.every(i=>i<p.count));
+  for(let i=0;i<idx.length;i+=3){
+    a.fromBufferAttribute(p,idx[i]);
+    b.fromBufferAttribute(p,idx[i+1]).sub(a);
+    c.fromBufferAttribute(p,idx[i+2]).sub(a);
+    const area=b.cross(c).lengthSq();
+    assert(Number.isFinite(area));
+    if(area<1e-19)continue;
+    for(let k=i;k<i+3;k++){
+      const v=idx[k];
+      if(remap[v]<0)remap[v]=from.push(v)-1;
+      to.push(remap[v])
+    }
+  }
+  assert(to.length>0);
+  if(to.length===idx.length&&from.length===p.count)return;
+  for(const [key,attr] of Object.entries(g.attributes)){
+    const size=attr.itemSize,copy=new attr.array.constructor(size*from.length);
+    for(let i=0;i<from.length;i++){
+      for(let k=0;k<size;k++)copy[size*i+k]=attr.array[size*from[i]+k]
+    }
+    g.setAttribute(key,new T.BufferAttribute(copy,size,attr.normalized))
+  }
+  g.setIndex(to)
+}
+
+const meshes=[];
+hotel.updateMatrixWorld(true);
+hotel.traverseVisible(source=>{
+  if(!source.isMesh)return;
+  assert(source.matrixWorld.equals(new T.Matrix4()),source.name);
+  assert(!source.material.clippingPlanes?.length,source.name);
+  const mesh=expand(source);
+  compact(mesh.geometry);
+  mesh.material.name=mesh.name;
+  meshes.push(mesh)
+});
+assert(meshes.some(m=>m.name==='SkyPark | folded aluminium faces'));
+assert(meshes.some(m=>m.name==='SkyPark | palm pinnate crowns'));
+assert(!meshes.some(m=>m.name==='SkyPark | triangular seams'||m.name==='SkyPark | palms and foliage'));
 let triangles=0;
-for(const mesh of hotel.children){
+for(const mesh of meshes){
   const {geometry:g,material:m,name}=mesh;
   assert(mesh.isMesh&&m.isMeshStandardMaterial&&m.side===T.DoubleSide);
   mesh.updateMatrix();assert(mesh.matrix.equals(new T.Matrix4()));
   const map=m.map&&textures.get(m.map.name);
+  assert(!m.map||map,name);
+  assert(!m.normalMap||textures.has(m.normalMap.name),name);
   const attrs=g.attributes,colour=m.color.toArray();
   const colors=attrs.color.array.map((v,i)=>v*colour[i%3]/(map?.gain??1));
   assert(colors.every(v=>v>=0&&v<=1),name);
@@ -133,15 +206,26 @@ const tmp=target+'.tmp';
 await writeFile(tmp,bytes);
 const disk=await readFile(tmp);
 const roundtrip=await new GLTFLoader().parseAsync(disk.buffer.slice(disk.byteOffset,disk.byteOffset+disk.byteLength),'');
-assert.equal(roundtrip.scene.children.length,hotel.children.length);
+assert.equal(roundtrip.scene.children.length,meshes.length);
 assert.equal(roundtrip.asset.extras.photographs.length,7);
+assert.deepEqual(roundtrip.asset.extras.photographs,credits);
+assert.equal(textures.size,10);
 for(const [i,mesh] of roundtrip.scene.children.entries()){
-  const before=hotel.children[i],g=mesh.geometry,m=mesh.material,orig=before.material;
+  const before=meshes[i],g=mesh.geometry,m=mesh.material,orig=before.material;
   assert.equal(m.name,orig.name);
   assert.equal(m.metalness,orig.metalness);assert.equal(m.roughness,orig.roughness);
   assert.equal(m.side,T.DoubleSide);assert.equal(m.opacity,orig.opacity);
   assert.equal(m.transparent,orig.transparent);assert.equal(m.alphaTest,orig.alphaTest);
   assert.deepEqual(g.index.array,before.geometry.index.array);
+  const pos=g.attributes.position,indices=g.index.array;
+  const tri=new T.Triangle(),normal=new T.Vector3();
+  assert.equal(new Set(indices).size,pos.count,m.name);
+  for(let j=0;j<pos.count;j++)
+    assert(Math.abs(normal.fromBufferAttribute(g.attributes.normal,j).lengthSq()-1)<.0001,m.name);
+  for(let j=0;j<indices.length;j+=3){
+    tri.setFromAttributeAndIndices(pos,indices[j],indices[j+1],indices[j+2]);
+    assert(tri.getArea()>0,m.name);
+  }
   assert(g.index.array.every(k=>k<g.attributes.position.count));
   for(const attr of Object.values(g.attributes)){
     assert.equal(attr.count,g.attributes.position.count);
@@ -160,4 +244,4 @@ for(const [i,mesh] of roundtrip.scene.children.entries()){
   }
 }
 await rename(tmp,target);
-console.log('Verified',target,bytes.length,'bytes,',hotel.children.length,'meshes,',triangles,'triangles,',textures.size,'embedded images.');
+console.log('Verified',target,bytes.length,'bytes,',meshes.length,'meshes,',triangles,'triangles,',textures.size,'embedded images.');

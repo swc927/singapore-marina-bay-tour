@@ -25,13 +25,15 @@ build.build(CACHE, DIST, True)
 for helper in ('visitor_asset.py','character13.py','landscape.py','scans.py','atlas.py'):
     subprocess.run([sys.executable,'preview/'+helper],cwd=ROOT,check=True)
 subprocess.run(['node','preview/atlas.mjs'],cwd=ROOT,check=True)
-for test in ('test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs','export_sands.mjs'):
+for test in ('test_visitor.mjs','test_terrain.mjs','test_sands.mjs','test_reflection.mjs','test_water.mjs','test_pool.mjs','test_fireworks.mjs',
+             'test_fullerton17.mjs','test_rooms17.mjs','test_skypark17.mjs','export_park.mjs','export_sands.mjs'):
     subprocess.run(['node','preview/'+test],cwd=ROOT,check=True)
 subprocess.run(['node', 'preview/pack.mjs'], cwd=ROOT, check=True)
 shutil.copyfile(ROOT / 'preview/home.html', SITE / 'index.html')
 shutil.copyfile(DIST / build.PROMPT, SITE / build.PROMPT)
 shutil.copyfile(ROOT / 'MAP-LICENCE.md', SITE / 'MAP-LICENCE.md')
-docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md','ARRIVAL.md','WATER.md','POOL.md','FIREWORKS.md']
+docs = ['VISITOR-LICENSE.txt','VISITOR.md','LANDSCAPE.md','TERRAIN.md','GROVE.md','FACADES.md','SANDS.md','STADIUM.md','WHARF.md','APPLE.md','SHOPPES.md','WATERFRONT.md','SCANS.md','SANDS-FLIGHT.md','ARRIVAL.md','WATER.md','POOL.md','FIREWORKS.md',
+        'MERLION.md','FULLERTON17.md','ROOMS17.md','SKYPARK17.md']
 (SITE / 'preview').mkdir(exist_ok=True)
 for name in docs:
     shutil.copyfile(ROOT / 'preview' / name, SITE / 'preview' / name)
@@ -62,6 +64,7 @@ guide = re.sub('|'.join(values), lambda m: build.embedded(values[m.group()]), te
 with zipfile.ZipFile(DIST / 'Singapore-Models.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     archive.write(SITE / 'models/Visitor.glb','Visitor.glb')
     archive.write(CACHE / 'atlas/Sands-SkyPark.glb','Sands-SkyPark.glb')
+    archive.write(CACHE / 'atlas/Merlion-Park.glb','Merlion-Park.glb')
     for note in docs:
         archive.write(SITE / 'preview' / note, 'preview/'+note)
     for name in NAMES:
@@ -76,9 +79,10 @@ with zipfile.ZipFile(DIST / 'Singapore-Models.zip', 'w', zipfile.ZIP_DEFLATED) a
         for name in ('Photo-Index.txt', 'Research-Sources.txt'):
             archive.writestr(name, references.read(name))
     archive.writestr('START.txt', '''Open any of the nine .blend studies in Blender or import their .glb files into a 3D scene.
+Merlion-Park.glb includes the waterfront study and fountain sculpture. The jet runs in the browser.
 For the updated hotel, import Sands-SkyPark.glb instead of the earlier Marina-Bay-Sands.glb.
 Read preview/SANDS.md and preview/ARRIVAL.md for the geometry, daylight materials and credits.
-The hotel includes the Tower 1 entrance. The curved mall roofs and dynamic mirrors run in the tour.
+The hotel includes the Tower 1 entrance and SkyPark details. The room interiors run in the browser. The curved mall roofs and dynamic mirrors run in the tour.
 Visitor.glb is the additional rigged character. Keep preview/VISITOR-LICENSE.txt with it.
 The visitor's custom flight controls, maps, façade projections, ground and light effects
 and the detailed Apple waterfront are rendered by the public website code. See preview/VISITOR.md for the animation setup.

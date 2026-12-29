@@ -1,5 +1,7 @@
 # Map references
 
+The [Merlion Park and Fullerton](preview/FULLERTON17.md) study uses the fountain, shore and nearby footprints, including an additional OpenStreetMap extract dated 29 December 2026. The site separates the viewing pier from the land beneath it. Deck heights, parapets and ornamental details are estimates. See [the park mesh](https://github.com/swc927/singapore-marina-bay-tour/blob/main/preview/fullerton17.js) for the derived coordinates. The same map attribution applies to Merlion-Park.glb.
+
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Data in `anchors.tsv` is made available under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Preserve the credit, source link and applicable licence when using it. The photograph licences are separate.
 
 The table is a selection from the 28 December 2026 OpenStreetMap database, queried via [Overpass](https://overpass-api.de/). Each row links to its source object. Labels have been shortened or clarified. Coordinates use WGS 84 latitude, then longitude, rounded to six decimal places. An object marked “bounds centre” is the centre of its bounding rectangle. A bridge segment represents just part of a longer structure.

@@ -2,6 +2,7 @@
 // onto the scene from an eye reflected across that tower's own axis.
 import * as T from 'three';
 import {tower} from './sandsprofile.js';
+import {measureBays,patchBays,balconyRooms} from './rooms17.js';
 const up=new T.Vector3(0,1,0);
 const span=70,height=178;
 export function westPlane(index){
@@ -45,6 +46,7 @@ export function installMirrors(scene,renderer,hotel,water,sky,visitor){
  const enabled={value:0};
  const primaryPass=(_r,_s,camera)=>{enabled.value=Number(camera===mainEye)};
 
+ balconyRooms(hotel,day,enabled,primaryPass);
  for(const name of ['MBS | west curtain wall','MBS | street glazing']){
    const mesh=hotel.getObjectByName(name);
    if(!mesh)continue;
@@ -60,11 +62,13 @@ export function installMirrors(scene,renderer,hotel,water,sky,visitor){
      attr.setXYZ(i,.5+q.sub(m.center).dot(m.right)/span,(h+1)/height,k);
    }
    mesh.geometry.setAttribute('glassUV',attr);
+   measureBays(mesh);
    mesh.onBeforeRender=primaryPass;
    const mat=mesh.material;
    mat.envMapIntensity=.062;mat.roughness=.215;mat.metalness=.07;
-   mat.customProgramCacheKey=()=> 'sands-planar-1';
+   mat.customProgramCacheKey=()=> 'sands-planar-interiors-17';
    mat.onBeforeCompile=s=>{
+     patchBays(s);
      s.uniforms.glassDay=day;s.uniforms.glassLive=enabled;
      mirrors.forEach((m,i)=>s.uniforms['bay'+i]={value:m.rt.texture});
      s.vertexShader='attribute vec3 glassUV; varying vec3 pane;\n'+s.vertexShader.replace(
@@ -87,7 +91,8 @@ export function installMirrors(scene,renderer,hotel,water,sky,visitor){
        float transmission=.57-.34*graze;
        vec3 room=(outgoingLight-totalEmissiveRadiance)*transmission*vec3(.72,.95,1.03);
        float coat=.93+.25*(rnd-.5)*clarity;
-       vec3 glass=room+totalEmissiveRadiance*(.88-.42*graze)
+       room+=totalEmissiveRadiance*(.88-.42*graze);
+       vec3 glass=room17(room,vViewPosition,glassDay,glassLive)
          +ray*vec3(.57,.87,1.)*f*coat*(.9+.1*glassDay);
        outgoingLight=mix(outgoingLight,glass,glassLive);
        #include <opaque_fragment>`);

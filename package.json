@@ -1,1 +1,1 @@
-{"name":"marina-bay-sun-study","version":"1.6.0","private":true,"type":"module","dependencies":{"esbuild":"0.28.2","suncalc":"2.1.4","three":"0.188.0"},"devDependencies":{"sharp":"0.35.6"}}
+{"name":"marina-bay-sun-study","version":"1.7.0","private":true,"type":"module","dependencies":{"esbuild":"0.28.2","suncalc":"2.1.4","three":"0.188.0"},"devDependencies":{"sharp":"0.35.6"}}

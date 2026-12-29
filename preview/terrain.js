@@ -316,6 +316,11 @@ export function createTerrain(scene,loaded){
    [.1,189.64,10.7,173.87],[first.x,first.z,-257,87],[114.5816,-109.0886,-670,258],
    [.1,189.64,10.7,173.87],[first.x,first.z,-257,87],[114.5816,-109.0886,-670,258]
  ];
+ // Waterfront centre lines remain above the corrected stepped decking.
+ starts[39]=[-582.05,-324.73,-611.72,-307.75];
+ starts[40]=[-612.2,-315.5,-611.72,-307.75];
+ starts[41]=[-616.2,-315.5,-606,-301];
+ starts[42]=[-621.8,-325.61,-625,-278];
  function heading(id=0){
    const [x,z,u,w]=starts[id]||starts[0];
    return Math.atan2(u-x,w-z);
