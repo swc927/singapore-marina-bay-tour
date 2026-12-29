@@ -81,7 +81,7 @@ function batches(group){
   return {mat,quad,beam,cuboid,commit}
 }
 
-export function finishSands(group,photos,resources={}){
+export function finishSands(group,photos,resources={},options={}){
   // Remove the old low-resolution picture planes. The map-derived outlines
   // are reused below for both visible structure and collision geometry.
   group.clear();
@@ -390,7 +390,7 @@ export function finishSands(group,photos,resources={}){
     }
   }
   skyPark(batch,photos,{light,ceramic,lantern,glazing,dark,trim,random,nightMap,resources});
-  approach(batch,{glazing,dark,trim,ceramic,lantern,foliage,resources,photos});
+  approach(batch,{glazing,dark,trim,ceramic,lantern,foliage:options.denseBeds?null:foliage,resources,photos});
   batch.commit();
   const update=(day,night)=>{
     for(const [m,power] of dusk)m.emissiveIntensity=night*power;

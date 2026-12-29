@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {podiumRoof,retailArcade,southEnd,eventPlaza} from './mallroof.js';
 
 // Southern arcade of The Shoppes. Coordinates are metres east and south.
 // OSM way 116801003, vertices 34..39 and 44..40. See SHOPPES.md.
@@ -252,9 +253,16 @@ export function createShoppes(scene,photos,resources){
       for(let j=0;j<5;j++)rail(metal,s,s+1,-1.03,16+j*1.04,.089);
     }
   }
+  const updateArcade=retailArcade({finish,panel,bar},photos,metal,frame,glass,wire,lens,roof,soffit);
+  const entryGlass=finish('entrance_reflection',{color:0x82a4aa,roughness:.085,
+    metalness:.65,transparent:true,depthWrite:false,opacity:.19,side:T.FrontSide},false);
+  eventPlaza(scene,resources,{finish,panel,bar},photos,metal,frame,lens,entryGlass);
+  const portalDay=reflectBay(entryGlass.mat,photos['01'],photos['32']);
+  const updatePortal=southEnd({finish,panel,bar},photos,metal,frame,entryGlass,lens);
   build();
   group.userData.light=(day,night)=>{
     daylight.value=day;
+    updateArcade(night);updatePortal(night);portalDay.value=day;
     window.mat.emissiveIntensity=evening?night*.58:0;
     lens.mat.emissiveIntensity=.16+night*2.8;
     glass.mat.opacity=.47+.19*day;
@@ -277,34 +285,8 @@ export function createPodium(scene,rings,photos){
   const frame=finish('podium_frames',{color:0x384142,roughness:.39,metalness:.57});
   const shade=finish('podium_shades',{color:0xc8c8bf,roughness:.49,metalness:.39});
   const reveal=finish('podium_reveals',{color:0x5d5952,roughness:.63});
-  const roofs=[0xe52c1d,0xae2aab,0x14bf66].map((t,i)=>
-    finish('podium_roof_'+i,{color:0x93a0a6,emissive:t,metalness:.31,roughness:.37}));
-  const gable=finish('podium_gables',{color:0x334052,roughness:.37,metalness:.24});
-  for(let id=827847264;id<=827847307;id++){
-    const ring=rings.get(id);
-    if(!ring)continue;
-    const section=id<827847281?0:id<827847295?1:2;
-    const height=[30,31,32,33,34,35,36,35,34,33,32,31,30,29,28,27,26,
-      30,31,32,33,34,35,34,32,31,30,29,28,27,26,30,31,32,33,34,33,32,31,30,29,28,27,26][id-827847264];
-    let i=0;
-    // Short leading edge of the metal roof, at the lowest shade depth.
-    const depth=p=>p.x+[.76,.47,.27][section]*p.y;
-    for(let j=1;j<ring.length;j++){
-      const score=k=>(depth(ring[k])+depth(ring[(k+1)%ring.length]))*.5;
-      if(score(j)<score(i))i=j
-    }
-    const a=ring[i],b=ring[(i+1)%ring.length];
-    if(a.distanceTo(b)<4)continue;
-    const e=(f,d,h)=>V(mix(a.x,b.x,f)-d,h+1.5,-mix(a.y,b.y,f)+d*[.76,.47,.27][section]);
-    const roof=roofs[section];
-    panel(gable,e(0,.085,25),e(1,.085,25),e(1,.085,height),e(0,.085,height));
-    panel(roof,e(0,.09,25.05),e(1,.09,25.05),e(1,2.59,height-.13),e(0,2.59,height-.13));
-    panel(steel,e(0,0,height+.04),e(1,0,height+.04),e(1,2.7,height+.04),e(0,2.7,height+.04));
-    const mid=e(.5,2.7,height+.03);
-    for(const f of [0,1])bar(steel,e(f,.22,25),mid,.107);
-    bar(roof,e(0,2.72,height),e(1,2.72,height),.141);
-  }
   const glow=finish('podium_coves',{color:0xffecd4,emissive:0xffcd83},false);
+  const roofs=podiumRoof(rings,photos,{finish,panel,bar},steel,frame,glow);
   const interior=finish('podium_glazing',{color:0x394f56,roughness:.24,metalness:.35,
     emissiveMap:photos.MBSnight||photos['06']||null,emissive:0xffe3bc},false);
   const coating=finish('podium_reflection',{color:0x758f99,roughness:.13,metalness:.65,

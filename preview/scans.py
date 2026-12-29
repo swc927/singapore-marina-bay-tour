@@ -9,8 +9,18 @@ import json
 
 CACHE=Path(__file__).resolve().parent.parent/'.cache'/'scans'
 BASE='https://dl.polyhaven.org/file/ph-assets/'
-USER_AGENT='MarinaBayTour-reference-preview/1.3 (https://github.com/swc927/singapore-marina-bay-tour)'
+USER_AGENT='MarinaBayTour-reference-preview/1.5 (https://github.com/swc927/singapore-marina-bay-tour)'
 SOURCES={
+  "Models/gltf/1k/pachira_aquatica_01/pachira_aquatica_01_1k.gltf": "e73b77c0ffadd8b9fa686faabfecf37799123fe4bc756f816145a4f8c9f53364",
+  "Models/gltf/8k/pachira_aquatica_01/pachira_aquatica_01.bin": "a803777635a4744cc304bd936806242d8875430cc588295c9fa2792a64747c8e",
+  "Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_diff_1k.jpg": "b3211c240dd2ea7913326e7f21f9db9d029ee487b5e59d58d0e10c8cc77d203f",
+  "Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_alpha_1k.jpg": "d731bbbe0c241842a2293367a0e343af7e0504eaf94ac0aca910502e5217b4e2",
+  "Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_arm_1k.jpg": "42824afde27e7f0111a2e673f0a7cfe0b18bc21d2201b85d9737fce48c1016a3",
+  "Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_nor_gl_1k.jpg": "3a442aa75df0e6f37bb7410f8ae09927b419d2dba202943cda40f52a7194804c",
+  "Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_diff_1k.jpg": "9ca175a1c105a3555c47626ebead36505c29482ea0018f4c6e9a5828ce6d7b25",
+  "Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_nor_gl_1k.jpg": "389b0f8cc3e8bf4ee78ea12c367ff3003d69d8e83de8baf908e6f2e123d1e6a8",
+  "Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3",
+  "Textures/jpg/1k/asphalt_02/asphalt_02_arm_1k.jpg": "56bd8e591a3db579846fcb5185f60b0651e0bd4ea85c3529c339e6746243c9cf",
   "Textures/jpg/1k/japanese_cedar_planks/japanese_cedar_planks_diff_1k.jpg": "cce8e8c5e5e6ba7956a6edf9fa6121c57fa2bfab0ebd672951bede9e053cbec4",
   "Textures/jpg/1k/japanese_cedar_planks/japanese_cedar_planks_nor_gl_1k.jpg": "2537ec9d8589caf8a89ef4e733d015318030d9ee9e2c2fdfa1471154770ebbea",
   "Textures/jpg/1k/japanese_cedar_planks/japanese_cedar_planks_disp_1k.jpg": "e738884ad2156c1655ad193f42ff91b0e563a26aac9297e7069318c75cefc3a1",
@@ -45,12 +55,12 @@ def load(relative):
     if not path.exists():path.write_bytes(data)
     return path
 
-def ferns():
-    # The source glTF lays four plant variants out in a grid. Keep the native
+def plants(asset,count,keep,target_name):
+    # The sources lay plant variants out in a grid. Keep the native
     # local-space geometry only. Strip the demo layout and external image URLs.
-    doc=json.loads((CACHE/'fern_02_1k.gltf').read_text())
-    binary=(CACHE/'fern_02.bin').read_bytes()
-    assert len(doc['meshes'])==4 and doc['buffers'][0]['byteLength']==len(binary)
+    doc=json.loads((CACHE/(asset+'_1k.gltf')).read_text())
+    binary=(CACHE/(asset+'.bin')).read_bytes()
+    assert len(doc['meshes'])==count and doc['buffers'][0]['byteLength']==len(binary)
     def extract(index,kind):
         entry=doc['accessors'][index]
         shape,component,width={'p':('VEC3',5126,12),'n':('VEC3',5126,12),
@@ -64,12 +74,13 @@ def ferns():
         assert len(chunk)==count
         return b64encode(chunk).decode('ascii')
     records=[]
-    for mesh in doc['meshes']:
+    for index in keep:
+        mesh=doc['meshes'][index]
         face,=mesh['primitives']
         attr=face['attributes']
         data={'p':attr['POSITION'],'n':attr['NORMAL'],'uv':attr['TEXCOORD_0'],'i':face['indices']}
         records.append({key:extract(value,key) for key,value in data.items()})
-    target=CACHE/'ferns.json'
+    target=CACHE/target_name
     target.write_text(json.dumps(records,separators=(',',':'))+'\n')
     return target.stat().st_size
 
@@ -80,4 +91,8 @@ if __name__=='__main__':
     images=[p for p in files if p.suffix=='.jpg']
     assert set(images)==set(CACHE.glob('*.jpg'))
     size=sum(p.stat().st_size for p in images)
-    print(f'Verified {len(images)} terrain maps, {size} bytes and four fern meshes, {ferns()} bundled bytes.')
+    fern_size=plants('fern_02',4,range(4),'ferns.json')
+    # Samples A and B are the lightest two leafy meshes. Bark and crown
+    # pairs share their original relative coordinates in the source file.
+    tree_size=plants('pachira_aquatica_01',8,[0,4,1,5],'pachira.json')
+    print(f'Verified {len(images)} terrain maps, {size} bytes. Ferns {fern_size}, Pachira {tree_size} bytes.')

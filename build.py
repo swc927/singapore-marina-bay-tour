@@ -145,6 +145,9 @@ def photo(row, cache, offline=False):
     if number in {"03", "10", "17", "22", "28", "34", "44", "45"}:
         cited = re.sub(r"^(originally posted to Flickr as |Flickr *: *)", "", field("Credit")).rstrip(" .")
         source_title = cited + " · " + source_title
+    if number == "62":
+        # Retain the original Flickr title with the Commons file name.
+        source_title = "Entrance to Marina Bay Sands · " + source_title
     licence = field("LicenseShortName")
     link = field("LicenseUrl").replace("http://", "https://", 1)
     if not link and licence == "Public domain":
@@ -178,8 +181,8 @@ def embedded(value):
 
 def build(cache, out, offline):
     rows = table("photos.tsv", "id group title note source")
-    if [r["id"] for r in rows] != [f"{i:02}" for i in range(1, 62)]:
-        raise ValueError("Expected photos 01 through 61 in order")
+    if [r["id"] for r in rows] != [f"{i:02}" for i in range(1, 72)]:
+        raise ValueError("Expected photos 01 through 71 in order")
     research = table("research.tsv", "section title url note")
     anchors = table("anchors.tsv")
     prompt = (ROOT / "prompt.txt").read_text(encoding="utf-8")

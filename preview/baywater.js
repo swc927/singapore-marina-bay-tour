@@ -118,7 +118,7 @@ export function glassProbe(scene,renderer,dome,water,sky,visitor){
  floor.rotation.x=-Math.PI/2;floor.visible=false;scene.add(floor);
  const omit=[dome,water,visitor.frame,visitor.shadow];
  scene.traverse(o=>{
-   if(o.isInstancedMesh&&/^(Leafy planting|Palms)/.test(o.name))omit.push(o)
+   if(o.isInstancedMesh&&/^(Leafy planting|Palms|Palm stems|Palm crowns|Fern 02|Hotel planting)/.test(o.name))omit.push(o)
  });
  const mats=new Set();
  dome.traverse(o=>{if(o.material?.isMeshStandardMaterial)mats.add(o.material)});

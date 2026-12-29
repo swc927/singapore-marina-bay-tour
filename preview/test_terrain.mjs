@@ -1,3 +1,4 @@
+import {addArrival} from './arrival.js';
 // Reproduce the principal movement checks using the actual nine landmark models.
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -31,7 +32,7 @@ const blocks=cityBlocks(site);
 assert.equal(blocks.length,1881);
 assert(!blocks.some(([id])=>id>=530727673&&id<=530727727));
 createLandscape(scene,site,{},blocks);
-const photos=Object.fromEntries(['01','02','06','07','08','09','49','51','52','54','55','58','MBS','MBSnight'].map(key=>[key,new T.Texture()]));
+const photos=Object.fromEntries(['01','02','06','07','08','09','49','51','52','54','55','58','62','63','64','65','MBS','MBSnight'].map(key=>[key,new T.Texture()]));
 const hotel=loaded['Marina-Bay-Sands'];
 const sun=finishSands(hotel,photos,{});
 sun(1,0);
@@ -53,6 +54,7 @@ finishApple(loaded['Apple-Marina-Bay-Sands'],photos,{})(.5,.5);
 loaded.Shoppes=createShoppes(scene,photos,{});
 loaded.Wharf=createWharf(scene,photos,{});
 for(const group of [loaded.Shoppes,loaded.Wharf])group.userData.light(.5,.5);
+const arrival=addArrival(hotel,photos,{});arrival(1,0);
 const env=createTerrain(scene,loaded),near=createTransfers(env);
 assert(Math.abs(env.spawn(21).y-192.50)<.01);
 for(const [x,z] of [[114.5816,-109.0886],[68.8016,34.5664],[35.8256,118.3774]]){
@@ -165,3 +167,16 @@ for(const [x,z] of [[140.55,154.15],[114.68,143.01],[60.11,120.62],[114.68,143.0
 env.move(linkEnd,new T.Vector3(0,6,0),true);
 assert(env.land(linkEnd)&&Math.abs(linkEnd.y-17.1)<.005,'Garden link landing failed');
 console.log('Hotel approach walked in both directions and flight landing passed.');
+
+const arrivalPoint=env.spawn(30);
+assert(doorDistance(arrivalPoint)<.01&&Math.abs(arrivalPoint.y-1.66)<.01);
+function doorDistance(v){return Math.hypot(v.x-.1,v.z-189.64)}
+for(let i=0;i<100;i++)env.move(arrivalPoint,new T.Vector3(.106,0,-.1577),false);
+const walked=doorDistance(arrivalPoint);
+assert(walked>17.2&&walked<18&&Math.abs(arrivalPoint.y-1.76)<.01);
+const beforeDoor=arrivalPoint.clone();
+env.move(arrivalPoint,new T.Vector3(.212,0,-.3154),false);
+assert(arrivalPoint.distanceTo(beforeDoor)<.12,'Crossed glass doors');
+env.move(arrivalPoint,new T.Vector3(.1-arrivalPoint.x,0,189.64-arrivalPoint.z),false);
+assert(doorDistance(arrivalPoint)<.06);
+console.log('Arrival court walked both ways. Door collision at',walked.toFixed(2),'metres.');

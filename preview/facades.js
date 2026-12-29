@@ -141,6 +141,8 @@ export function createFacades(scene,site,photos){
     const top=dome?20:id===48035153?184:h;
     const outline=points.map(([x,y])=>new T.Vector2(x,y));
     rings.set(id,outline);
+    // Keep all roof footprints for the steel arcades and collision surface.
+    if(id>=827847264&&id<=827847307)continue;
     const body=new T.ExtrudeGeometry(new T.Shape(outline),{depth:top-floor,bevelEnabled:false});
     body.rotateX(-Math.PI/2).translate(0,floor+1.5,0);
     const pos=body.attributes.position,normal=body.attributes.normal;

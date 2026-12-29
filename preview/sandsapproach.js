@@ -94,3 +94,17 @@ export function approach({mat,quad,cuboid,beam},{glazing,dark,trim,ceramic,lante
     }
   }
 }
+
+// World-space centres of the two raised beds for the interactive planting.
+export function linkBeds(){
+  const samples=[];
+  for(let i=0;i<line.length-1;i++){
+    const count=Math.ceil(stations[i].distanceTo(stations[i+1])/1.45);
+    for(const side of [-1,1])for(let k=0;k<count;k++){
+      const s=(k+.5)/count;
+      const p=centre(i,s).addScaledVector(normals[i].clone().lerp(normals[i+1],s),side*2.95);
+      samples.push([p.x,p.z,1.5+15.6+.751])
+    }
+  }
+  return samples
+}

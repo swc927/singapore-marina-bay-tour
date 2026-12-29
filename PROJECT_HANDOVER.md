@@ -1,5 +1,15 @@
 # Project handover
 
+## Entrances and reflections v1.5.0
+
+The release branch is main. Use [README](README.md) for six new menu angles, download links and build steps. Version 1.4.0 retains the previous hotel. The model archive now includes the reconstructed Tower 1 entrance in Sands-SkyPark.glb. The curved Shoppes roof, interactive planting and moving reflections are browser features. The reusable static hotel was reimported with Blender 5.3.1 at 61 meshes, 224,804 triangles, 22 meshes with UVs and ten embedded images.
+
+The game builds the [arrival court](preview/ARRIVAL.md) before indexing terrain. It assembles the [roof and plaza](preview/SHOPPES.md) from the mapped sections in facades.js. The [mirror renderer](preview/sandsmirror.js) reflects the scene separately for the three hotel walls and the arrival glazing. The [scan script](preview/scans.py) verifies two plant models and texture maps, including the new Pachira meshes. Photos 62–65 are new texture sources and 66–71 are additional comparison angles. Check historical dates, especially the 2010 hotel entrance.
+
+Run `python3 package_site.py` to build the six release files. This includes `node preview/test_reflection.mjs` for 48 mirror sightlines, stationary reuse, date changes and visibility restoration, plus `node preview/test_terrain.mjs` for the closed entrance and the 17.66 m walk in both directions. Inspect the court from below the canopy, the shop sign at both times, the plaza decking and the moving roof reflection. The release process below uses the site ZIP checksum.
+
+A site point cloud was documented but unavailable for redistribution. Prioritise a current measured entrance survey or a licensable overlapping series next. Verify clearances, the ramp, the glass and the plaza edge. The interior remains closed. A cold browser load can take several minutes on slow graphics. Profile initial geometry work, texture decoding and mirror rendering on actual devices before raising the quality settings.
+
 ## Hotel elevations v1.4.0
 
 The stable release branch is main. See [README](README.md) for the live views, downloads and setup. Use the six named release files and checksum workflow below. Tag v1.3.0 preserves the previous hotel. The original Blender studies are unchanged. For the updated geometry use the exported Sands-SkyPark.glb or the playable site and offline editions.
@@ -22,10 +32,10 @@ Next work should concentrate on overlapping, licensed street-level and aerial ca
 Develop a documented, photo-informed design for a free walking and flying tour from Singapore’s Marina Bay to Kallang. The target setting is late 2026. Public repository on main. The playable reconstruction covers selected exterior routes.
 
 ## Files and verification
-The plain-text prompt is self-contained. Use the three UTF-8 tab-delimited files for named photos, geographic points and research. Photos 01–61 have been checked visually. Map coordinates were checked against the linked OpenStreetMap objects, including a 2.61 km plan distance between the observation deck and the National Stadium. No installation is required to read the source tables.
+The plain-text prompt is self-contained. Use the three UTF-8 tab-delimited files for named photos, geographic points and research. Photos 01–71 have been checked visually. Map coordinates were checked against the linked OpenStreetMap objects, including a 2.61 km plan distance between the observation deck and the National Stadium. No installation is required to read the source tables.
 
 ## Guide and models
-The guide generator, Blender model generators and derived map data live in this repository. Build instructions and credit links are in the README and models/REBUILD.md. Generated binary assets and the photograph cache stay outside source control. Tested the gallery and spherical view in Chrome, generated 61 indexed photos and 53 research links, checked nine pairs through Blender 5.3.1 and checked all nine GLBs for embedded assets and nonempty reimports. The Helix and conservatory groups have geometry checks. The rendered studies remain approximations.
+The guide generator, Blender model generators and derived map data live in this repository. Build instructions and credit links are in the README and models/REBUILD.md. Generated binary assets and the photograph cache stay outside source control. Tested the gallery and spherical view in Chrome, generated 71 indexed photos and 53 research links, checked nine pairs through Blender 5.3.1 and checked all nine GLBs for embedded assets and nonempty reimports. The Helix and conservatory groups have geometry checks. The rendered studies remain approximations.
 
 ## Current limits and next work
 The source has 1,904 mapped building or part records. The rendered city uses 1,881 volumes after duplicate removal, roof replacement and five additional polygons. The 38 façade sections cover only selected elevations. Further treatments use an aerial panorama and evening photos on the Sands, day and night samples on 12 Supertrees and two camera fits on the stadium roof. The corresponding browser modules and notes sit in preview. Coverage gaps include the stadium bowl, LV roof, street-level shopfronts, tower backs and most interiors. The model supplies no building-by-building guarantee of current appearance.
@@ -44,11 +54,11 @@ The independent silent studies in preview/spectra.js and preview/rhapsody.js use
 
 Use the README build from a clean checkout. The guide generator verifies the numbered images. The Blender runner checks each pair before replacing the selected outputs. The packager bundles the local scene, creates a separate lightweight HTML entry point for hosted assets and tests each ZIP. Inspect the exact staged diff and scan the binaries for local paths and credentials before release.
 
-1. In Chrome check the home links, photo 01, 61 gallery entries, 53 research entries, 33 locations, credit details and the prompt text. Check both light effects, pause, dated sunrise and sunset, the 24-hour slider, third-person walking, the first-person switch, photo comparison, flight, reset and return to overview. Verify viewport fit on a narrow screen. Expect a slower first load on software graphics.
+1. In Chrome check the home links, photo 01, 71 gallery entries, 53 research entries, 33 locations, credit details and the prompt text. Check both light effects, pause, dated sunrise and sunset, the 24-hour slider, third-person walking, the first-person switch, photo comparison, flight, reset and return to overview. Verify viewport fit on a narrow screen. Expect a slower first load on software graphics.
 2. Publish the reviewed commit on main. Create a new versioned GitHub Release containing only the six named deliverables from dist. These are Singapore-Game-Prompt.txt, Singapore-Models.zip, Singapore-Reference-Pack.zip, Singapore-Site.zip, Singapore-Photo-Guide.html and Singapore-Light-Study.html. Keep all author credits, licences and source links. Each public download should match the local SHA256 digest.
-3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.4.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
+3. With Pages configured for GitHub Actions, dispatch the workflow using the versioned tag and the SHA256 for the matching site ZIP. For example, for v1.5.0 use the command below. The workflow verifies the checksum before uploading the static files. It has no build-time service credentials. The second job deploys to the github-pages environment.
 4. Inspect the workflow result and check all three public pages and release links in a fresh browser context. To revert, dispatch the workflow with the previous release and that release’s checksum. Homepage download links follow the latest GitHub Release.
 
 ```sh
-gh workflow run pages.yml --ref main -f tag=v1.4.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
+gh workflow run pages.yml --ref main -f tag=v1.5.0 -f checksum="$(shasum -a 256 dist/Singapore-Site.zip | cut -d' ' -f1)"
 ```

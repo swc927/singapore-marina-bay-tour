@@ -1,6 +1,6 @@
 # The Shoppes at Marina Bay Sands
 
-The waterfront retail arcade stands between Apple and the taller convention hall. The live scene builds its southern section from the Event Plaza end to the southern return. The frontage continues past the 100 m area so that the arcade ends at a real building corner.
+The waterfront retail arcade stands between Apple and the taller convention hall. The live scene follows the southern arcade past Apple, spans Event Plaza and continues north towards the museum. The two new viewpoints show the Event Plaza roof and the southern end entrance.
 
 ## Reference evidence
 
@@ -10,6 +10,18 @@ The waterfront retail arcade stands between Apple and the taller convention hall
 - [Photo 06, Marina Bay Sands at night by Jakub Hałun](https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_at_night,_Singapore,_20240121_2022_2853.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplies a small strip of illuminated glazing. The scene repeats the strip and varies the brightness as the sun sets.
 - [Photo 32, Singapore Night Time Skyline Panorama by Mustang Joe](https://commons.wikimedia.org/wiki/File:Singapore_Night_Time_Skyline_Panorama_(54212129482).jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), supplies a view of the financial district reflected in the glass after dark.
 - [Photo 02 from the bay](https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_Hotel_and_Shopping_Complex,_Singapore_(54146513412).jpg) and [photo 09 from the promenade](https://commons.wikimedia.org/wiki/File:Apple_Store,_Singapore_(54149741336).jpg), both by Mustang Joe, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), guide the roof line, upper shades, divisions in the glass and warm illumination.
+
+## Three roof fans and the retail arcade
+
+[The Arup Journal, pp. 32–34, 67](https://www.arup.com/globalassets/downloads/arup-journal/the-arup-journal-2012-issue-1.pdf#page=32) shows how the three large roofs meet the smaller arcade. [The Singapore Structural Steel Society, p. 19](https://www.ssss.org.sg/~ssssorgs/images/stories/docs/newsletter/SSSS_SN%26N_Jun_Sept_2010_Issue.pdf#page=19) also describes the stayed canopies. Arup describes clear spans of up to 120 m and a largest canopy of approximately 45 × 90 m. These dimensions refer to different parts of the complex. The model uses the mapped plan for each part.
+
+The [roof module](mallroof.js) reads the common edges of ways 827847264 through 827847307 from [the city plan](../models/site.json), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Across the expo centre, casino and theatres, 17, 14 and 13 curved white panels step along the east sides of three roof spines. Shaded recesses, V-shaped metal stays and the ribbed, concave western skins replace the 44 flat roof extrusions in the renderer. The old envelopes remain as approximate collision volumes. The two glazed view corridors use the adjacent podium boundaries. These arches, section heights, panel offsets and ridge curves are reconstructions. Arup's photographs, plans and truss sections do not provide a full fabrication model.
+
+The north arcade stations use corners and interpolated intermediate points along the same outer way 116801003, vertices 0–34 and 47–65. The model includes paired supports and skylight strips along the retail roof, a taller canopy over the Event Plaza recess and a closing wall of glass. The arcade materials reuse photo 01 (2023), including patches of grey metal around pixel (6270, 2189), small glass samples in the 4860–4955 column range and the recessed entrance around columns 5538–5898. Source coordinates refer to the original 8192 × 4096 image. The following views informed the interpretation.
+
+- [05, from the hotel](https://commons.wikimedia.org/wiki/File:Skylines_of_the_Central_Business_District,_Singapore_at_sunset.jpg) shows the northern bend, arcade ribs and skylight strip in 2018. [49, from the Gardens](https://commons.wikimedia.org/wiki/File:Luftbild_Marina_Bay_Sands_Hotel_Singapur_(36365614580)_(2).jpg) shows the rear margins of the panels in 2017.
+- [67, UOB Plaza](https://commons.wikimedia.org/wiki/File:Singapore_Marina_Bay_Sands_viewed_from_UOB_Plaza_1.jpg) and [69, The Stamford](https://commons.wikimedia.org/wiki/File:Singapore_Marina_Bay_Sands_viewed_from_The_Stamford_2.jpg), both by Zairon in 2015, show the white tiers above the three darker surfaces, masts beside the glass bands and the raised roof over Event Plaza. These are visual references.
+- The south entrance uses [65, Bahnfrend, 2014](https://commons.wikimedia.org/wiki/File:The_Shoppes_at_Marina_Bay_Sands,_2014_(01).JPG) for the arched windows and doors and [64, Orderinchaos, 2016](https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_shops_entrance_evening.jpg) for light from the upper glazing. Each has a separate cropped coordinate grid. Both sources and the adapted textures use [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The white ribs, overhanging shade blades, framing and glass reflection are separate surfaces. Their spacing follows the images approximately. Entrance doors remain closed.
 
 ## Podium glazing beyond the arcade
 
@@ -23,6 +35,12 @@ The arcade starts at the upper promenade grade. The 15 m mapped height sets the 
 
 The glass samples the reflected direction as you move. Daylight uses photo 01 with an estimated north bearing near 31.4% of the panorama width, based on the relative positions of the Flyer, ArtScience Museum, hotel towers, LV and Apple. The shader lowers the photographed horizon to approximate a pedestrian view and fades the area of the former floating venue. At night, it samples the visible part of the skyline in photo 32 and excludes the Apple dome already present in that photograph. These reflections have limited parallax. Nearby visitors and trees cannot be reflected individually by this method. The photographs also retain some fixed highlights.
 
-Palms obscure much of the storefront in the source views, so the scene repeats visible glass sections and omits shop names, displays and interiors. It cannot show the exact view through any individual window. The roof and the ends of this section are simplified. The separate full-depth arcade beyond Event Plaza remains unmodelled.
+Palms obscure much of the storefront in the source views, so the scene repeats visible glass sections and omits shop names, displays and interiors. It cannot show the exact view through any individual window. The podium edges, planting and arcade ends remain simplified. No registered site scan underlies the roof or entrance.
 
 For inspection, walk from the Apple bridge towards the mall and turn along the glass, then fly above the canopy and look back towards the convention roof. Compare daylight with a time after sunset to see the two photographic sources separately.
+
+## Event Plaza
+
+The timber apron follows [way 172015629](https://www.openstreetmap.org/way/172015629), with pale jointed paving towards the recessed entrance. Both outlines use the same east/south convention as the arcade, © OpenStreetMap contributors, ODbL 1.0. The board and stone colours, normals and surface roughness come from the same [Poly Haven material scans](SCANS.md) as the Apple waterfront. They are representative materials. Both surfaces join the pedestrian path index. Photo 01 guides the dark stone bands, canopy shading and glass return walls, with a repeated patch of the Event Plaza entrance behind the framing. A gradual darkening approximates contact shadow at the rim, in the corners and under the roof.
+
+The [mapped Rain Oculus](https://www.openstreetmap.org/way/172307481) centre is at approximately (−144.85, 8.3) metres. [Marina Bay Sands Art Path, p. 2](https://jp.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/company-information/media-centre/marina-bay-sands-amenities/Marina-Bay-Sands-Art-Path-Mar-2018.pdf#page=2) gives the 22 m diameter of Ned Kahn's acrylic bowl. The model shows a shallow reflective surface, ribs and rim. The below-grade funnel, interior canal and water discharge are omitted.

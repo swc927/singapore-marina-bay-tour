@@ -312,7 +312,9 @@ export function createTerrain(scene,loaded){
    [atShore.x,atShore.z,mid.x,mid.z],[curve.x,curve.z,door.x,door.z],
    [first.x,first.z,-257,87],
    ...Array.from({length:7},()=>[114.5816,-109.0886,-670,258]),
-   bridgeStart
+   bridgeStart,
+   [.1,189.64,10.7,173.87],[first.x,first.z,-257,87],[114.5816,-109.0886,-670,258],
+   [.1,189.64,10.7,173.87],[first.x,first.z,-257,87],[114.5816,-109.0886,-670,258]
  ];
  function heading(id=0){
    const [x,z,u,w]=starts[id]||starts[0];

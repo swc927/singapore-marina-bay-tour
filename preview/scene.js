@@ -1,3 +1,6 @@
+import {addArrival} from './arrival.js';
+import {installMirrors} from './sandsmirror.js';
+import {plantHotel} from './hotelplants.js';
 import {guidedWalk} from './stroll.js';
 import {lens} from './optics.js';
 import {westLens,westView} from './sandsprofile.js';
@@ -62,7 +65,13 @@ const views=[
  ['Sands • glass fins',[-61,33,103],[5,113,94]],
  ['Sands • looking up',[288,9,136],[61,95,35]],
  ['Sands • balconies',[147,105,126],[84,100,30]],
- ['Sands • garden link',[194,51,170],[65,27,99]]
+ ['Sands • garden link',[194,51,170],[65,27,99]],
+ ['Sands • Tower 1 entrance',[-24.36,5.5,184.74],[9.86,9.8,175.12]],
+ ['Shoppes • Event Plaza',[-253,58,-42],[-143,15,27]],
+ ['Sands • bay reflections',[-242,179,-273],[43,88,20]],
+ ['Sands • arrival court',[.10,3.36,189.64],[10.7,5.6,173.87]],
+ ['Shoppes • south entrance',[-324,8,253],[-302,10,226]],
+ ['Sands • roof panorama',[-822,215,-1000],[26,64,37]]
 ];
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,innerWidth/innerHeight,.55,11000);
 function createRenderer(){
@@ -98,10 +107,14 @@ const notify=msg=>{
 function frameLayout(){
  const w=innerWidth,h=innerHeight;
  const shore=overview&&$('place').value==='18';
+ if(overview&&$('place').value==='32'){
+   cam.near=4;cam.fov=w/h<.8?32:w/h<1.23?20:13.4;
+   cam.setViewOffset(w,h,0,0,w,h);return
+ }
  if(overview&&$('place').value==='22'){
    westLens(cam,w,h);return
  }
- if(overview&&[23,24,25].includes(+$('place').value)){
+ if(overview&&[23,24,25,27,28,29,30,31,32].includes(+$('place').value)){
    cam.near=.24;cam.fov=w/h<.8?82:w/h<1.23?68:54;
    cam.setViewOffset(w,h,0,0,w,h);return
  }
@@ -124,7 +137,7 @@ scene.add(skyLight,sun,sun.target);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.bias=-.00018;sun.shadow.normalBias=.021;
-scene.fog=new T.FogExp2(0xc1d5d6,.00043);
+scene.fog=new T.FogExp2(0xbcdae4,.000248);
 const haze=C(0xdcb58a),zenith=C(0x184569);
 const sky=new T.Mesh(new T.SphereGeometry(9300,48,24),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,
@@ -171,12 +184,12 @@ const sky=new T.Mesh(new T.SphereGeometry(9300,48,24),new T.ShaderMaterial({
 scene.add(sky);
 const water=createBay(sky.material.uniforms.direction.value,haze);
 const wm=water.material;
-let appleLight,plants,probe,solarKey='',circle=null;
+let arrival,mirrors,greenery,appleLight,plants,probe,solarKey='',circle=null;
 scene.add(water);
 const textureLoader=new T.TextureLoader();
 async function setupTextures(){
  await Promise.all(Object.entries(PHOTOS).map(async ([key,src])=>{
-   if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','cloudEast','cloudWest','49','51','52','54','55','58','01','02','04','06','07','08','09','43','46','22','23','24','28','29','30','31','32','35','36','37'].includes(key))return;
+   if(!key.endsWith('.jpg')&&!['MBS','MBSnight','offices','skyline','cloudEast','cloudWest','49','51','52','54','55','58','62','63','64','65','01','02','04','06','07','08','09','43','46','22','23','24','28','29','30','31','32','35','36','37'].includes(key))return;
    const t=await textureLoader.loadAsync(src);
    if(key.endsWith('.jpg'))resources[key]=t;
    else {t.colorSpace=T.SRGBColorSpace;photos[key]=t}
@@ -195,6 +208,10 @@ async function setupTextures(){
 }
 const lights=[],loaded={},keys=new Set(),loader=new GLTFLoader();
 async function addModel([name,blob]){
+ if(name==='Marina-Bay-Sands'){
+   // This landmark is fully rebuilt after the photograph set has loaded.
+   const g=new T.Group();g.name=name;g.position.copy(place[name]);scene.add(g);loaded[name]=g;return
+ }
  const raw=blob.endsWith('.glb') ? new Uint8Array(await fetch(blob).then(r=>{
    if(!r.ok)throw new Error('Unable to load '+name+'. Refresh the page to retry.');
    return r.arrayBuffer()
@@ -208,7 +225,6 @@ async function addModel([name,blob]){
  g.traverse(m=>{
   if(!m.isMesh)return;
   let a=m.material;
-  if(name==='Marina-Bay-Sands')return;
   m.receiveShadow=true;m.castShadow=!a.transparent;
   if(m.name.includes('Measured_view'))m.renderOrder=5;
   if(mats.has(a))return;
@@ -253,16 +269,22 @@ function finishHelix(group){
  })
 }
 const atApple=()=>[2,16,17].includes(+locationPicker.value);
-const atSands=()=>[1,18,19,20,21,22,23,24,25,26].includes(+locationPicker.value);
+const atSands=()=>[1,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32].includes(+locationPicker.value);
 const alternate=()=>atSands()?({
+  27:[31,32,35,39,40],
+  28:[36,38,33,34,35],
+  29:[37,38,36,39,35],
+  30:[32,31,40,39],
+  31:[34,33,35],
+  32:[38,36,37,35],
   26:[18,23,25,24],
-  23:[21,1,22,14,24],
+  23:[21,39,37,36,1,22,14,24],
   24:[25,24,18,19,23,27],
   25:[23,24,25,18,27],
   20:[18,25,19,23,20,1,14,21,22,24,26,27],
   19:[20,18,24,26,27,1,14,19,21,22,23,25],
   21:[20,10,18,24,26,27,1,14,19,21,22,23,25]
- }[locationPicker.value]||[1,14,18,20,19,21,22,23,24,25,26,27]):atApple()?[16,2,17,28,29,30]:[+locationPicker.value];
+ }[locationPicker.value]||[1,14,18,20,19,21,22,23,24,25,26,27,36,37,38,39,40]):atApple()?[16,2,17,28,29,30]:[+locationPicker.value];
 let applePhoto=0;
 $('nextPhoto').onclick=()=>{applePhoto=(applePhoto+1)%alternate().length;openPhoto()};
 $('compare').onclick=()=>{applePhoto=0;openPhoto()};
@@ -295,18 +317,18 @@ function applySolar(){
  nightLevel=night;
  scene.environmentIntensity=.065+.66*day;
  sky.material.uniforms.day.value=day;
- facades(day,night);sands(day,night);
+ facades(day,night);sands(day,night);arrival(day,night);
  sun.intensity=3.04*T.MathUtils.smoothstep(el,-.65,8)+.68*T.MathUtils.smoothstep(el,8,29);
  sun.color.copy(C(0xff9053).lerp(C(0xfff4de),T.MathUtils.smoothstep(el,0,23)));
  sun.castShadow=el>-.5;
  skyLight.intensity=.27+1.28*day+.5*twilight;
  skyLight.color.copy(C(0x9ebbf4).lerp(C(0xd3ecff),day));
  skyLight.groundColor.copy(C(0x51495e).lerp(C(0xb1a59b),day));
- haze.copy(C(0x101c32).lerp(C(0x456bac),twilight).lerp(C(0xcee3ed),day).lerp(C(0xffb487),gold*.42));
+ haze.copy(C(0x101c32).lerp(C(0x456bac),twilight).lerp(C(0x9bbbd1),day).lerp(C(0xffb487),gold*.42));
  zenith.copy(C(0x02071a).lerp(C(0x112654),twilight).lerp(C(0x296aab),day));
  sky.material.uniforms.direction.value.copy(direction);
  sky.material.uniforms.shine.value=T.MathUtils.smoothstep(el,-5,1);
- scene.fog.color.copy(haze);wm.uniforms.day.value=day;
+ scene.fog.color.copy(haze).multiplyScalar(.69);wm.uniforms.day.value=day;
  renderer.toneMappingExposure=.93+night*.38;
  for(const [m,k] of lights)m.emissiveIntensity=k*night;
  appleLight(day,night);plants(day,night);
@@ -367,7 +389,7 @@ function refresh(){
  lastFlight=active;
  document.body.classList.toggle('walking',!active);
  $('flight').textContent=active?(visitor.landing?'Cancel landing':'Land'):'Fly';
- $('walk').textContent=overview?([19,20,21,22,23,24,25].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===26?'Walk on link':+locationPicker.value===18?'Walk at Apple':'Walk here'):'Overview';
+ $('walk').textContent=overview?([27,30].includes(+locationPicker.value)?'Walk to doors':[28,31].includes(+locationPicker.value)?'Walk at Apple':[19,20,21,22,23,24,25,29,32].includes(+locationPicker.value)?'Walk on roof':+locationPicker.value===26?'Walk on link':+locationPicker.value===18?'Walk at Apple':'Walk here'):'Overview';
  $('stroll').textContent=stroll?'Stop walk':'Walk 100 m';
  $('stroll').classList.toggle('on',!!stroll);
  $('circle').textContent=circle&&!circle.sands?'Stop orbit':'Apple 360°';
@@ -383,7 +405,9 @@ function refresh(){
 }
 function placeVisitor(air=false){
  circle=null;stroll=null;
- if(!air&&atSands()&&+locationPicker.value!==26)locationPicker.value=+locationPicker.value>=19?'21':+locationPicker.value===18?'2':'1';
+ if(!air&&['27','30'].includes(locationPicker.value))locationPicker.value='30';
+ else if(!air&&['28','31'].includes(locationPicker.value))locationPicker.value='2';
+ else if(!air&&atSands()&&+locationPicker.value!==26)locationPicker.value=+locationPicker.value>=19?'21':+locationPicker.value===18?'2':'1';
  const i=+locationPicker.value;
  overview=false;controls.enabled=false;keys.clear();
  if(air){
@@ -392,7 +416,7 @@ function placeVisitor(air=false){
  }else{
    const portrait=1-T.MathUtils.smoothstep(innerWidth/innerHeight,.5,1.32);
    visitor.place(terrain.spawn(i),terrain.heading(i)-(i===2?.34:i===16?.32:0)*portrait,false,i===2?.105:atApple()?.116:i===21?-.223:-.125);
-   if(atApple()||i===21||i===26)visitor.switchView()
+   if(atApple()||i===21||i===26||i===30)visitor.switchView()
  }
  frameLayout();refresh();
  visitor.update(0,keys,nightLevel);
@@ -499,7 +523,7 @@ function jump(){
  controls.update();
  refresh();applySolar()
 }
-for(const i of [18,2,16,17,1,22,23,24,25,26,19,21,20,0,3,4,5,6,7,8,9,10,11,12,13,14,15])
+for(const i of [18,2,16,17,1,22,23,24,25,26,27,30,28,29,31,32,19,21,20,0,3,4,5,6,7,8,9,10,11,12,13,14,15])
  locationPicker.add(new Option(views[i][0],String(i)));
 locationPicker.onchange=()=>{
  if(!visitor)return;
@@ -579,11 +603,12 @@ function frame(now){
  wm.uniforms.time.value=now*.001;
  const t=Math.max(0,(pausedAt||now)-showEpoch)*.001;
  fx(t,autoShow==='spectra');groveFx(t,autoShow==='rhapsody');
+ greenery(cam.position);
  if(cam.position.distanceToSquared(apple)<160000){
    if(!play)probe(solarKey,now,wm.uniforms.day.value,false);
    else if(now-lastProbe>3500){probe(solarKey,now,wm.uniforms.day.value,true);lastProbe=now}
  }
- draw(nightLevel);
+ mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);
  requestAnimationFrame(frame)
 }
 const paint=()=>new Promise(r=>setTimeout(r,32));
@@ -602,7 +627,9 @@ async function init(){
  createLandscape(scene,site,resources,cityBlocks(site));
  facades=createFacades(scene,site,{...photos,'09':photos.offices,'32':photos.skyline});
  finishHelix(loaded.Helix);
- sands=finishSands(loaded['Marina-Bay-Sands'],photos,resources);
+ sands=finishSands(loaded['Marina-Bay-Sands'],photos,resources,{denseBeds:true});
+ arrival=addArrival(loaded['Marina-Bay-Sands'],photos,resources);
+ greenery=plantHotel(scene,resources);
  finishStadium(loaded['National-Stadium'],photos);
  lights.push(...finishGrove(loaded['Supertree-Grove'],photos));
  $('status').textContent='Checking the walking surfaces…';await paint();
@@ -623,20 +650,23 @@ async function init(){
  time.value=light==='night'?1260:light==='noon'?mins(localSun.solarNoon):
    light==='gold'?mins(localSun.sunset)-24:mins(localSun.dusk)-9;
  placeVisitor();
- const closeViews={elevation:22,fins:23,gardens:24,balconies:25,link:26};
+ const closeViews={elevation:22,fins:23,gardens:24,balconies:25,link:26,entrance:27,mall:28,glass:29,court:30,shops:31,panorama:32};
  if(Object.hasOwn(closeViews,start)){
    locationPicker.value=String(closeViews[start]);jump();document.body.classList.add('showing')
  }else if(['sands','hotel','roof','east'].includes(start)){
    locationPicker.value=start==='roof'?'19':start==='east'?'20':'18';
    jump();document.body.classList.add('showing')
  }
+ mirrors=installMirrors(scene,renderer,loaded['Marina-Bay-Sands'],water,sky,visitor);
  probe=glassProbe(scene,renderer,loaded['Apple-Marina-Bay-Sands'],water,sky,visitor);
  sky.position.copy(cam.position);
  $('status').textContent='Preparing light and reflections…';await paint();
- probe(solarKey,performance.now(),wm.uniforms.day.value,true);
+ greenery(cam.position);
+ if(cam.position.distanceToSquared(apple)<160000)probe(solarKey,performance.now(),wm.uniforms.day.value,true);
  await renderer.compileAsync(scene,cam);
- draw(nightLevel);showEpoch=last=performance.now();$('status').hidden=true;
+ greenery(cam.position);mirrors(cam,solarKey,wm.uniforms.day.value);draw(nightLevel);showEpoch=last=performance.now();$('status').hidden=true;
  document.body.dataset.ready='yes';$('splash').remove();
+ if(start==='arrival'){locationPicker.value='30';placeVisitor()}
  if(start==='crossing'){locationPicker.value='26';placeVisitor()}
  if(start==='deck'){locationPicker.value='21';placeVisitor()}
  if(start==='orbit')$('circle').click();

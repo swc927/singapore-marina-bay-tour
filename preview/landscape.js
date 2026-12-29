@@ -93,8 +93,17 @@ function paintRoad(mat){
       float off=1.-smoothstep(.03,.08,split);
       float dash=smoothstep(.1,.2,mod(road.y,6.))*(1.-smoothstep(2.6,2.78,mod(road.y,6.)));
       float mark=(max(off*dash*step(1.5,L)*step(.45,d),border)*step(.5,road.w))*(1.-fade);
+      // Curvilinear wear tracks, restrained grain and shallow dark gutters.
+      float lane=fract(x*L);
+      float tyre=abs(abs(lane-.5)-.24);
+      float worn=(1.-smoothstep(.02,.129,tyre))*step(1.,road.w);
+      float stain=sin(road.y*.57+x)*.036+cos(road.y*.173-5.*x)*.081;
+      diffuseColor.rgb*=.98+stain-.25*worn-.48*(1.-smoothstep(.15,.53,d));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.57,.52),mark*.78);
       diffuseColor.rgb+=vec3(.21,.20,.185)*(1.-smoothstep(.04,.16,d));
+    `).replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      roughnessFactor=clamp(roughnessFactor*(.93-.22*worn+stain)+.18*mark,.29,.97);
     `);
   };
 }
@@ -320,10 +329,23 @@ export function createLandscape(scene,site,resources={},blocks=site.buildings){
   }
   const paving=surface(resources,'grey_tiles',2.2,0xbfcfe3,.84,.44);
   const grass=surface(resources,'leafy_grass',2,0x93dfae,.91,.51);
-  const asphalt=surface(resources,'asphalt_02',3,0x727a87,.87);
+  const asphalt=surface(resources,'asphalt_02',3,0x888e96,.91,.46);
   const walks=surface(resources,'grey_tiles',2.2,0xf5f8ff,.78,.57);
-  const deck=surface(resources,'wood_floor_deck',1.8,0xabb7be,.69);
+  const deck=surface(resources,'wood_floor_deck',1.8,0x89908a,.72);
   const cycle=surface(resources,'asphalt_02',3,0xa6a9a8,.91);
+  // Reduce the red cast in the distant paths relative to the neutral
+  // weathered timber visible in the promenade views.
+  deck.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      float grain=dot(diffuseColor.rgb,vec3(.29,.58,.13));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.18,1.01,.84)*grain,.68);
+    `)
+  };
+  const roadARM=texture(resources,'asphalt_02_arm_1k.jpg',3,false);
+  asphalt.roughnessMap=roadARM;
+  const tileARM=texture(resources,'grey_tiles_arm_1k.jpg',2.2,false);
+  paving.roughnessMap=tileARM;walks.roughnessMap=tileARM;
   varyGround(grass,.15);varyGround(paving,.045);paintRoad(asphalt);
   const floor=(name,arr,h,mat)=>{
     const geo=new T.ExtrudeGeometry(arr.map(sheet),{depth:h,bevelEnabled:false});

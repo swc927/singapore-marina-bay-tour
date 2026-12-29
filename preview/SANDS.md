@@ -14,7 +14,7 @@ Open `Sands-SkyPark.glb` from the model archive in a glTF 2.0 viewer. In Blender
 
 The detailed GLB uses metres, with +X east, +Y up, +Z south and grade at Y = 0. For the tour scene place it at (0, 1.5, 0). Blender converts the axes on import. Its equivalent translation is (0, 0, 1.5) in Blender's Z-up coordinates. The real-time viewing positions above use the tour coordinate system.
 
-The file carries the same daytime geometry as the preview, nine embedded images and source credits in `asset.extras`. The six daytime photos are 02, 49, 51, 52, 54 and 55. The remaining textures are the paving colour and normal maps and the fern colour map with its cutout mask. The exporter converts the UV origin and paving repetitions, and distributes colour multipliers between the embedded photos and vertex colours. The viewer supplies the light and environment. The interactive preview adds the clock, evening photo 06, camera-dependent panorama 01, scene shadows and collision behaviour.
+The file carries the same daytime geometry as the preview, ten embedded images and source credits in `asset.extras`. The seven daytime photos are 02, 49, 51, 52, 54, 55 and 62. The remaining textures are the paving colour and normal maps and the fern colour map with its cutout mask. The exporter converts the UV origin and paving repetitions, and distributes colour multipliers between the embedded photos and vertex colours. The viewer supplies the light and environment. The interactive preview adds the clock, evening photo 06, camera-dependent panorama 01, scene shadows and collision behaviour.
 
 ### Rebuild and verify
 
@@ -30,7 +30,7 @@ node preview/atlas.mjs
 node preview/export_sands.mjs
 ```
 
-[The exporter](export_sands.mjs) writes a temporary binary, decodes every image using Sharp and reloads the file with Three.js GLTFLoader. It compares geometry indices, positions, normals, UV transformations, material settings, image dimensions and the foliage mask with the runtime model. It replaces `.cache/atlas/Sands-SkyPark.glb` after validation. A separate Blender import check found 47 meshes, 208,992 triangles, 47 materials, 18 meshes with texture coordinates and nine packed images.
+[The exporter](export_sands.mjs) writes a temporary binary, decodes every image using Sharp and reloads the file with Three.js GLTFLoader. It compares geometry indices, positions, normals, UV transformations, material settings, image dimensions and the foliage mask with the runtime model. It replaces `.cache/atlas/Sands-SkyPark.glb` after validation. A separate Blender import check found 61 meshes, 224,804 triangles, 61 materials, 22 meshes with texture coordinates and ten packed images.
 
 ## Geometry and reference controls
 
@@ -62,6 +62,16 @@ Select **Sands • bay elevation** and **Real photo**. The view fits a central c
 
 On a 1692 × 948 grid, minimise the squared image distances to the six upper corners and six ends of the plant bands. Constrain the camera to a 600 m horizontal radius about (48, 14), 5 m eye elevation, pitch −0.0035 rad and zero roll. Vary position along the circle, yaw, focal length and vertical lens shift. The position is chosen for visibility and repeatability. On the same grid and with each model fitted separately, point RMS fell from 29.84 to 19.94 px on the twelve fitted points, and from 34.27 to 21.11 px on six lower corners left out of the camera solve. Those points also help register the texture. This test evaluates one projection and does not give positional accuracy in metres.
 
+## Reflections in version 1.5
+
+[The mirror renderer](sandsmirror.js) builds a reflected camera for each of the three separately oriented west faces. Its off-centre frustum passes through the glass perimeter. A separate local plane covers the base of Tower 1 at [the arrival court](ARRIVAL.md). The door leaves share one approximate depth. Time changes and camera movement refresh visible mirrors. A stationary view can reuse them. Secondary water and Apple captures fall back to standard materials. The tower captures omit the hotel itself, dense vegetation, visitor and recursive water reflections. The door capture retains the court, supporting trusses and planter geometry. Small changes in panel reflection and brightness are simulated.
+
+[UOB Plaza 1](https://commons.wikimedia.org/wiki/File:Singapore_Marina_Bay_Sands_viewed_from_UOB_Plaza_1.jpg), [UOB Plaza 2](https://commons.wikimedia.org/wiki/File:Singapore_Marina_Bay_Sands_viewed_from_UOB_Plaza_2.jpg) and [The Stamford](https://commons.wikimedia.org/wiki/File:Singapore_Marina_Bay_Sands_viewed_from_The_Stamford_2.jpg) by Zairon, 2015, show the changing reflections and the stepped roof. Compare [the glass from below](https://commons.wikimedia.org/wiki/File:Viewing_up_Marina_Bay_Sands.jpg). These are visual references. The panorama preset is a virtual telephoto view. It is not surveyed to the photographer's position. See [the source list](../photos.tsv) and the photo guide for all credits and dates.
+
+Run `node preview/test_reflection.mjs` to compare 48 mathematical ray intersections with projected coordinates. It also checks invalidation when moving or changing time, visibility restoration and near-door activation. The test addresses mirror geometry only. Some original highlights are fixed in the photographs and off-axis views have limited resolution. The sky, water colour and surface response are simulated.
+
+[ARTESCAN's 2012 brochure, p. 4](https://www.artescan.net/files/temps/documentos/1371475862_artescan_brochure_en_2012_lq.pdf#page=4) illustrates a point cloud of MBS. We found no usable underlying points with redistribution rights. No dimensions were inferred from that illustration. [The scan register](SCANS.md) describes the representative plant assets.
+
 ## Photographic surfaces
 
 [The tower module](sandsfinish.js) registers separate corner controls for each tower at its crown, mechanical band and lowest visible band. The high-resolution day crop of 02 spans x 3200–7430 and y 700–3070 in the original image. The evening crop of 06 uses x 465–938 and y 24–348 on a 1280 × 703 reference grid. Lower glazing uses the unobscured street view in 52 as a repeated sample. The central strip of 54 supplies balcony doors and planted edges. Upper glazing, end cladding, the glazed ribbon and rear clerestory use samples of 55. Strips of 49 supply the folded east glass between the towers. The panoramic reflection in 01 varies with view angle. Reflections already in a source image remain fixed.
@@ -77,6 +87,8 @@ Call `finishSands(group, photos, resources)` once after textures load and before
 Checked individual mesh indices, finite positions, texture bounds, the day and night emissive states, and landing and walking on the terrace. The pool blocked a test landing. Isolated browser views covered both elevations, the roof, the view from below and the illuminated western elevation. These checks establish rendering and navigation behaviour. Real-world accuracy still depends on the visible parts of the references.
 
 ## Credits for projected photographs
+
+The Tower 1 entrance uses [photos 62 and 63](ARRIVAL.md#evidence), by William Cho and Jacklee respectively. Their crops retain the original CC BY-SA 2.0 and CC BY-SA 3.0 terms. Only 62 is included in the static model. See [The Shoppes](SHOPPES.md) for 64 and 65.
 
 The image adaptations use the source licences linked below. Retain attribution and share-alike terms for the applicable images and their adaptations.
 

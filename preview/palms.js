@@ -5,7 +5,7 @@ import {wharfPoint} from './wharf.js';
 
 import fernData from '../.cache/scans/ferns.json' with {type:'json'};
 
-function fernGeometry(data){
+export function scanGeometry(data){
   const g=new T.BufferGeometry();
   for(const [k,attribute,n] of [['p','position',3],['n','normal',3],['uv','uv',2],['i','index',1]]){
     const raw=Uint8Array.fromBase64?Uint8Array.fromBase64(data[k]):Uint8Array.from(atob(data[k]),c=>c.charCodeAt(0));
@@ -157,7 +157,7 @@ export function plantWharf(scene,resources={}){
    const k=i%7===0?i%2:2+i%2,scale=(k<2?.91:1.14)+rand()*.21;
    plants[k].push([wharfPoint(s,8.91+.21*rand(),2.305),scale,(k<2?1.01:1.43)+.36*rand()])
  }
- fernData.forEach((data,i)=>repeated(fernGeometry(data),fernMaterial,plants[i],'Fern 02 | clump '+(i+1)));
+ fernData.forEach((data,i)=>repeated(scanGeometry(data),fernMaterial,plants[i],'Fern 02 | clump '+(i+1)));
  return (day,night)=>{
    strength.value=night*.69;
    fernMaterial.color.setRGB(1.86,1.82,1.34);
