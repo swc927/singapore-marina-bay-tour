@@ -2,6 +2,8 @@
 
 [Enter the public tour](https://swc927.github.io/singapore-marina-bay-tour/) · [Open the 3D view](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.18.0) · [View the 360° photograph](https://swc927.github.io/singapore-marina-bay-tour/guide.html) · [Download models and offline editions](https://github.com/swc927/singapore-marina-bay-tour/releases/latest)
 
+[Play on siuwengchun.com](https://siuwengchun.com/#play/singapore-tour) and choose **Luxury yacht** to leave Marina Bay. Use **Full screen** for a wider view or **Open separately** to play in a new tab.
+
 ## Walk aboard a luxury yacht
 
 [Drive the yacht](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.18.0&start=yacht) · [Start on the aft terrace](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.18.0&start=yacht&camera=deck) · [Cruise at sunset](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.18.0&start=yacht&light=gold)

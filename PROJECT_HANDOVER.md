@@ -1,5 +1,14 @@
 # Project handover
 
+## Website player
+
+The [Singapore card on siuwengchun.com](https://siuwengchun.com/#play/singapore-tour) embeds the GitHub Pages player. The card and **Open separately** share the same URL. The homepage currently pins `light.html?v=1.18.0` for the [v1.18.0 release](https://github.com/swc927/singapore-marina-bay-tour/releases/tag/v1.18.0) built from `41a4356`.
+
+1. Publish the reviewed `Singapore-Site.zip` through `pages.yml` with its release tag and SHA-256. Pushing source alone leaves the player unchanged.
+2. When the release changes, update the existing `singapore-tour` entry in the homepage directory to match. Keep its public link stable.
+3. With the published archive in `dist/`, run `python3 verify_site.py --all` to compare the homepage entry and every hosted file against the latest release. Omit `--all` for a quick check of the entry and player. Use the original archive, since a fresh build can have a different ZIP digest.
+4. Also test the site signed out. Open the card, wait for Marina Bay, choose **Luxury yacht**, then close and reopen from search. Check the direct website link at mobile width. File comparisons alone cannot test WebGL rendering.
+
 ## Reflections on the Grande 27M · v1.18.0
 
 Continue on main with [the yacht](https://swc927.github.io/singapore-marina-bay-tour/light.html?v=1.18.0&start=yacht). The original route, cameras and controls are unchanged. Use [YACHT.md](preview/YACHT.md) for the lighting reference and the limits on the second bounce and mirror contents.
